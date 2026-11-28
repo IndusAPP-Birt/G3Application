@@ -2,18 +2,17 @@ package eus.birtlh.g3.incident;
 
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
-import eus.birtlh.g3.incident.dto.AssignMaintenanceTechnicianToIncidentRequest;
-import eus.birtlh.g3.incident.dto.CreateIncidentRequest;
-import eus.birtlh.g3.incident.dto.IncidentResponse;
+import eus.birtlh.g3.incident.dto.*;
 import eus.birtlh.g3.incident.event.IncidentAssignedEvent;
 import eus.birtlh.g3.incident.exception.*;
+import eus.birtlh.g3.incident.mapper.IncidentActionMapper;
 import eus.birtlh.g3.incident.mapper.IncidentMapper;
 import eus.birtlh.g3.incident.mapper.IncidentSeverityMapper;
 import eus.birtlh.g3.incident.mapper.IncidentStatusMapper;
+import eus.birtlh.g3.incident.repository.IncidentActionRepository;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
 import eus.birtlh.g3.preventive.Preventive;
 import eus.birtlh.g3.preventive.PreventiveStatus;
-import eus.birtlh.g3.preventive.event.PreventiveAssignedEvent;
 import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exceptions.execution.InvalidPreventiveStatusTransitionException;
 import eus.birtlh.g3.preventive.exceptions.execution.PreventiveNotFoundException;
@@ -46,6 +45,7 @@ public class IncidentService {
     private final PreventiveRepository preventiveRepository;
     private final UserRepository userRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
+    private final IncidentActionRepository incidentActionRepository;
 
     /**
      * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
@@ -537,7 +537,58 @@ public class IncidentService {
         return IncidentMapper.toResponse(incident);
     }
 
-    private void validateMaintenanceTechnicianAssignment(
+    /**
+     * Registra una actuación de trabajo en una incidencia cuya reparación está en curso.
+     *
+     * <p>Solo el técnico de mantenimiento actualmente asignado puede registrar la actuación.
+     * Cada solicitud crea un registro inmutable asociado a la incidencia, sin modificar su
+     * estado.</p>
+     *
+     * @param id identificador de la incidencia sobre la que se registra el trabajo
+     * @param request descripción ya validada del trabajo realizado
+     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @return representación pública de la actuación creada
+     * @throws IncidentNotFoundException si no existe la incidencia indicada
+     * @throws UserNotFoundException si no existe el técnico autenticado
+     * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
+     *                                                              a la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia no está en progreso
+     */
+    @Transactional
+    public IncidentActionResponse recordWorkPerformed(
+            long id,
+            RecordIncidentActionRequest request,
+            String authenticatedMaintenanceTechnicianEmail
+    ) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + id + " no encontrada."
+                ));
+
+        User maintenanceTechnician =  validateMaintenanceTechnicianAssignment(
+                incident,
+                authenticatedMaintenanceTechnicianEmail
+        );
+
+        if (incident.getStatus() != IncidentStatus.IN_PROGRESS) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "Solo se puede guardar un trabajo en una incidencia en progreso."
+            );
+        }
+
+        IncidentAction incidentAction = incidentActionRepository.save(
+                new IncidentAction(
+                        incident,
+                        request.workPerformed(),
+                        maintenanceTechnician
+                )
+        );
+        incidentActionRepository.flush();
+
+        return IncidentActionMapper.toResponse(incidentAction);
+    }
+
+    private User validateMaintenanceTechnicianAssignment(
             Incident incident,
             String authenticatedMaintenanceTechnicianEmail
     ) {
@@ -554,5 +605,7 @@ public class IncidentService {
                     "La incidencia no está asignada al técnico de mantenimiento autenticado."
             );
         }
+
+        return authenticatedMaintenanceTechnician;
     }
 }

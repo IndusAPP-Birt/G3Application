@@ -78,6 +78,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/preventives/*/incidents").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.PUT, "/api/incidents/*/assignment").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.PUT, "/api/incidents/*/start").hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
+                        .requestMatchers(HttpMethod.POST, "/api/incidents/*/actions").hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .anyRequest().denyAll()
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2

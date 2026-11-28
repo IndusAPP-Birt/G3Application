@@ -8,7 +8,9 @@ import eus.birtlh.g3.incident.IncidentService;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.dto.AssignMaintenanceTechnicianToIncidentRequest;
+import eus.birtlh.g3.incident.dto.IncidentActionResponse;
 import eus.birtlh.g3.incident.dto.IncidentResponse;
+import eus.birtlh.g3.incident.dto.RecordIncidentActionRequest;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -18,6 +20,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.*;
+import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
@@ -473,6 +476,49 @@ public class IncidentController {
                 ApiSuccessResponse.success(
                         incidentService.startIncident(id, jwt.getSubject()),
                         "Incidencia iniciada correctamente."
+                )
+        );
+    }
+
+    /**
+     * Registra una actuación realizada durante la reparación de una incidencia.
+     *
+     * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
+     * comprueba que sea el técnico asignado y que la incidencia esté en progreso. La respuesta
+     * incluye HTTP 201 y la cabecera {@code Location} de la actuación creada.</p>
+     *
+     * @param id identificador positivo de la incidencia sobre la que se registra el trabajo
+     * @param request descripción validada del trabajo realizado
+     * @param jwt token JWT del técnico de mantenimiento autenticado
+     * @return respuesta HTTP 201 con la actuación creada, su marca temporal y su ubicación
+     */
+    @PostMapping("/{id}/actions")
+    public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> recordWorkPerformed(
+            @PathVariable
+            @Positive(message = "El identificador debe ser mayor que cero.")
+            Long id,
+
+            @Valid
+            @RequestBody RecordIncidentActionRequest request,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        IncidentActionResponse incidentAction = incidentService.recordWorkPerformed(
+                id,
+                request,
+                jwt.getSubject()
+        );
+
+        return ResponseEntity.created(
+                ServletUriComponentsBuilder.fromCurrentRequest()
+                        .path("/{actionId}")
+                        .buildAndExpand(incidentAction.id())
+                        .toUri()
+        ).body(
+                ApiSuccessResponse.success(
+                        incidentAction,
+                        "Trabajo registrado correctamente."
                 )
         );
     }
