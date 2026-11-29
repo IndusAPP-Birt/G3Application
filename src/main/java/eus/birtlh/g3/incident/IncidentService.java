@@ -588,6 +588,67 @@ public class IncidentService {
         return IncidentActionMapper.toResponse(incidentAction);
     }
 
+    /**
+     * Marca como resuelta una incidencia cuya reparación ha terminado.
+     *
+     * <p>Solo el técnico de mantenimiento actualmente asignado puede resolver la incidencia. La
+     * operación exige que esté en progreso y que tenga al menos una actuación registrada antes de
+     * cambiar su estado de {@link IncidentStatus#IN_PROGRESS} a
+     * {@link IncidentStatus#RESOLVED}.</p>
+     *
+     * @param id identificador de la incidencia que se quiere resolver
+     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @return representación pública de la incidencia resuelta
+     * @throws IncidentNotFoundException si no existe la incidencia indicada
+     * @throws UserNotFoundException si no existe el técnico autenticado
+     * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
+     *                                                              a la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia no está en progreso
+     * @throws IncidentActionRequiredException si no existe ninguna actuación registrada
+     */
+    @Transactional
+    public IncidentResponse resolveIncident(
+            long id,
+            String authenticatedMaintenanceTechnicianEmail
+    ) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + id + " no encontrada."
+                ));
+
+        validateMaintenanceTechnicianAssignment(
+                incident,
+                authenticatedMaintenanceTechnicianEmail
+        );
+
+        if (incident.getStatus() != IncidentStatus.IN_PROGRESS) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "Solo se puede resolver una incidencia en progreso."
+            );
+        }
+
+        if (!incidentActionRepository.existsByIncidentId(id)) {
+            throw new IncidentActionRequiredException(
+                    "Debe registrarse al menos un trabajo antes de resolver la incidencia."
+            );
+        }
+
+        incident.resolve();
+        incidentRepository.flush();
+
+        return IncidentMapper.toResponse(incident);
+    }
+
+    /**
+     * Comprueba que el técnico autenticado sea el actualmente asignado a la incidencia.
+     *
+     * @param incident incidencia sobre la que se solicita una operación de reparación
+     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @return técnico de mantenimiento autenticado y validado
+     * @throws UserNotFoundException si no existe el técnico identificado por el token
+     * @throws MaintenanceTechnicianNotAssignedToIncidentException si la incidencia no está
+     *                                                              asignada al técnico
+     */
     private User validateMaintenanceTechnicianAssignment(
             Incident incident,
             String authenticatedMaintenanceTechnicianEmail

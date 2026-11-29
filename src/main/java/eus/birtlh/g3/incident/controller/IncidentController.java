@@ -522,4 +522,32 @@ public class IncidentController {
                 )
         );
     }
+
+    /**
+     * Marca como resuelta una incidencia cuya reparación ha finalizado.
+     *
+     * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
+     * comprueba que sea el técnico asignado, que la incidencia esté en progreso y que exista al
+     * menos una actuación registrada.</p>
+     *
+     * @param id identificador positivo de la incidencia que se resuelve
+     * @param jwt token JWT del técnico de mantenimiento autenticado
+     * @return respuesta HTTP 200 con la incidencia resuelta y su marca temporal
+     */
+    @PutMapping("/{id}/resolve")
+    public ResponseEntity<ApiSuccessResponse<IncidentResponse>> resolveIncident(
+            @PathVariable
+            @Positive(message = "El identificador debe ser mayor que cero.")
+            Long id,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.resolveIncident(id, jwt.getSubject()),
+                        "Incidencia resuelta correctamente."
+                )
+        );
+    }
 }
