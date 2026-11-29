@@ -76,7 +76,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-technician/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/*").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/*/incidents").hasAuthority("ROLE_INSPECTOR")
-                        .requestMatchers(HttpMethod.PUT, "/api/incidents/*/assignment").hasAuthority("ROLE_INSPECTOR")
+                        .requestMatchers(HttpMethod.PUT, "/api/incidents/*/assignment", "/api/incidents/*/close").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.PUT, "/api/incidents/*/start", "/api/incidents/*/resolve").hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.POST, "/api/incidents/*/actions").hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .anyRequest().denyAll()

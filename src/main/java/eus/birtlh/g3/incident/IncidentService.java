@@ -640,6 +640,45 @@ public class IncidentService {
     }
 
     /**
+     * Cierra una incidencia resuelta tras la validación del inspector que la comunicó.
+     *
+     * <p>Solo el inspector comunicador puede cerrar la incidencia. La operación exige que esté
+     * resuelta y cambia su estado de {@link IncidentStatus#RESOLVED} a
+     * {@link IncidentStatus#CLOSED}.</p>
+     *
+     * @param id identificador de la incidencia que se quiere cerrar
+     * @param authenticatedInspectorEmail correo del inspector autenticado
+     * @return representación pública de la incidencia cerrada
+     * @throws IncidentNotFoundException si no existe la incidencia indicada
+     * @throws UserNotFoundException si no existe el inspector autenticado
+     * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia no está resuelta
+     */
+    @Transactional
+    public IncidentResponse closeIncident(
+            long id,
+            String authenticatedInspectorEmail
+    ) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + id + " no encontrada."
+                ));
+
+        validateInspectorCanCloseIncident(incident, authenticatedInspectorEmail);
+
+        if (incident.getStatus() != IncidentStatus.RESOLVED) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "Solo se puede cerrar una incidencia resuelta."
+            );
+        }
+
+        incident.close();
+        incidentRepository.flush();
+
+        return IncidentMapper.toResponse(incident);
+    }
+
+    /**
      * Comprueba que el técnico autenticado sea el actualmente asignado a la incidencia.
      *
      * @param incident incidencia sobre la que se solicita una operación de reparación
@@ -668,5 +707,31 @@ public class IncidentService {
         }
 
         return authenticatedMaintenanceTechnician;
+    }
+
+    /**
+     * Comprueba que el inspector autenticado sea quien comunicó la incidencia.
+     *
+     * @param incident incidencia que se desea cerrar
+     * @param authenticatedInspectorEmail correo del inspector autenticado
+     * @throws UserNotFoundException si no existe el inspector identificado por el token
+     * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
+     */
+    private void validateInspectorCanCloseIncident(
+            Incident incident,
+            String authenticatedInspectorEmail
+    ) {
+        User authenticatedInspector = userRepository.findByEmail(authenticatedInspectorEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Inspector autenticado no encontrado."
+                ));
+
+        if (!incident.getReportedByInspector().getId()
+                .equals(authenticatedInspector.getId())
+        ) {
+            throw new IncidentAccessDeniedException(
+                    "Solo el inspector que comunicó la incidencia puede cerrarla."
+            );
+        }
     }
 }

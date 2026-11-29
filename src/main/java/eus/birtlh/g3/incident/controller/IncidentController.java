@@ -550,4 +550,31 @@ public class IncidentController {
                 )
         );
     }
+
+    /**
+     * Cierra una incidencia resuelta tras la validación del inspector que la comunicó.
+     *
+     * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
+     * quien comunicó la incidencia y que esta se encuentre resuelta.</p>
+     *
+     * @param id identificador positivo de la incidencia que se cierra
+     * @param jwt token JWT del inspector autenticado
+     * @return respuesta HTTP 200 con la incidencia cerrada y su marca temporal
+     */
+    @PutMapping("/{id}/close")
+    public ResponseEntity<ApiSuccessResponse<IncidentResponse>> closeIncident(
+            @PathVariable
+            @Positive(message = "El identificador debe ser mayor que cero.")
+            Long id,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.closeIncident(id, jwt.getSubject()),
+                        "Incidencia cerrada correctamente."
+                )
+        );
+    }
 }
