@@ -11,6 +11,11 @@ import eus.birtlh.g3.user.dto.ResetUserPasswordRequest;
 import eus.birtlh.g3.user.dto.UpdateUserRequest;
 import eus.birtlh.g3.user.dto.UserResponse;
 import eus.birtlh.g3.user.UserService;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
@@ -28,6 +33,10 @@ import java.util.List;
  * <p>Delega los casos de uso en {@link UserService} y devuelve sus resultados mediante el
  * contrato estándar {@link ApiSuccessResponse}.</p>
  */
+@Tag(
+        name = "Usuarios",
+        description = "Gestión de usuarios, perfiles, credenciales y roles de la aplicación."
+)
 @RestController
 @RequestMapping("/api/users")
 @RequiredArgsConstructor
@@ -40,6 +49,24 @@ public class UserController {
      *
      * @return respuesta HTTP 200 con las opciones de catálogo de roles y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene los roles disponibles",
+            description = "Devuelve el catálogo de roles que puede asignarse a un usuario."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Roles obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido"
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/roles")
     public ResponseEntity<ApiSuccessResponse<List<CatalogOptionResponse>>> listAllRoles() {
         return ResponseEntity.ok(
@@ -57,8 +84,34 @@ public class UserController {
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con la página de usuarios y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene usuarios paginados",
+            description = "Devuelve una página de usuarios registrados ordenada por identificador."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuarios obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findAllUsers(
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
@@ -68,6 +121,10 @@ public class UserController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
             @RequestParam(name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
             @Min(
@@ -94,8 +151,38 @@ public class UserController {
      * @param id identificador positivo del usuario solicitado
      * @return respuesta HTTP 200 con el usuario y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene un usuario por identificador",
+            description = "Devuelve los datos del usuario solicitado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuario obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador no es válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un usuario con el identificador indicado."
+            )
+    })
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<UserResponse>> findUserById(
+            @Parameter(
+                    description = "Identificador técnico del usuario.",
+                    example = "1"
+            )
             @PathVariable
             @Positive (message = "El identificador debe ser mayor que cero.")
             Long id
@@ -114,6 +201,24 @@ public class UserController {
      * @param jwt token JWT validado del que se obtiene el email del usuario autenticado
      * @return respuesta HTTP 200 con el usuario autenticado y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene el perfil del usuario autenticado",
+            description = "Devuelve los datos públicos del usuario identificado por el JWT de la petición."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuario obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el usuario identificado por el JWT."
+            )
+    })
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<UserResponse>> getAuthenticatedUser(
             @AuthenticationPrincipal Jwt jwt
@@ -137,8 +242,37 @@ public class UserController {
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con la página de usuarios coincidentes y su marca temporal
      */
+    @Operation(
+            summary = "Busca usuarios por correo electrónico",
+            description = """
+                Devuelve usuarios cuyo correo contiene el texto indicado.
+                La búsqueda no exige una dirección de correo completa.
+                """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuarios obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-email")
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findUsersByEmail(
+            @Parameter(
+                    description = "Texto parcial que debe contener el correo electrónico.",
+                    example = "birtlh"
+            )
             @RequestParam("email")
             @NotBlank(message = "La dirección de correo electrónico es obligatoria.")
             @Size(
@@ -147,6 +281,10 @@ public class UserController {
             )
             String email,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -157,6 +295,10 @@ public class UserController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -187,11 +329,41 @@ public class UserController {
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con la página de usuarios y su marca temporal
      */
+    @Operation(
+            summary = "Filtra usuarios por estado de acceso",
+            description = "Devuelve una página de usuarios habilitados o deshabilitados."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuarios obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de filtrado o paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-status")
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findUsersByEnabled(
+            @Parameter(
+                    description = "Indica si se buscan usuarios habilitados.",
+                    example = "true"
+            )
             @RequestParam("enabled")
             boolean enabled,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -202,6 +374,10 @@ public class UserController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -232,11 +408,41 @@ public class UserController {
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con la página de usuarios coincidentes y su marca temporal
      */
+    @Operation(
+            summary = "Filtra usuarios por rol",
+            description = "Devuelve una página de usuarios con el rol indicado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuarios obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El rol o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-role")
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findUsersByRole(
+            @Parameter(
+                    description = "Rol por el que se filtran los usuarios.",
+                    example = "ROLE_INSPECTOR"
+            )
             @RequestParam("role")
             Role role,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -247,6 +453,10 @@ public class UserController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -276,6 +486,35 @@ public class UserController {
      * @return respuesta HTTP 201 con el usuario creado y la cabecera {@code Location} del recurso
      */
     @PostMapping
+    @Operation(
+            summary = "Crea un usuario",
+            description = """
+                Registra un usuario con el rol indicado.
+                La contraseña se almacena como hash y el correo se normaliza a minúsculas.
+                """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Usuario creado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El cuerpo de la solicitud contiene datos inválidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "Ya existe un usuario con el correo electrónico indicado."
+            )
+    })
     public ResponseEntity<ApiSuccessResponse<UserResponse>> createUser(
             @Valid
             @RequestBody CreateUserRequest request
@@ -302,8 +541,45 @@ public class UserController {
      * @param request datos administrables que sustituyen los datos actuales del usuario
      * @return respuesta HTTP 200 con el usuario actualizado y su marca temporal
      */
+    @Operation(
+            summary = "Actualiza un usuario",
+            description = """
+                Sustituye los datos administrativos del usuario, excepto su contraseña.
+                El correo se normaliza a minúsculas.
+                """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuario actualizado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador o el cuerpo de la solicitud no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un usuario con el identificador indicado."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "El correo electrónico pertenece a otro usuario."
+            )
+    })
     @PutMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<UserResponse>> updateUser(
+            @Parameter(
+                    description = "Identificador técnico del usuario que se actualiza.",
+                    example = "1"
+            )
             @PathVariable
             @Positive (message = "El identificador debe ser mayor que cero.")
             Long id,
@@ -326,8 +602,41 @@ public class UserController {
      * @param request nueva contraseña validada
      * @return respuesta HTTP 200 con el usuario actualizado y su marca temporal
      */
+    @Operation(
+            summary = "Restablece la contraseña de un usuario",
+            description = """
+                Sustituye la contraseña del usuario indicado.
+                La contraseña recibida se almacena como hash.
+                """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Contraseña restablecida correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador o la nueva contraseña no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un usuario con el identificador indicado."
+            )
+    })
     @PutMapping("/{id}/password")
     public ResponseEntity<ApiSuccessResponse<UserResponse>> resetUserPassword(
+            @Parameter(
+                    description = "Identificador técnico del usuario cuya contraseña se restablece.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
