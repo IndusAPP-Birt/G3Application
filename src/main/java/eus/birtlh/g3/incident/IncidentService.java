@@ -99,20 +99,25 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene una incidencia por su identificador como DTO de respuesta.
+     * Obtiene el detalle de una incidencia por su identificador.
+     *
+     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente.</p>
      *
      * @param id identificador de la incidencia solicitada
-     * @return DTO público de la incidencia encontrada
+     * @return DTO público de detalle de la incidencia encontrada
      * @throws IncidentNotFoundException si no existe una incidencia con el identificador indicado
      */
     @Transactional(readOnly = true)
-    public IncidentResponse getIncidentById(Long id) {
+    public IncidentDetailResponse getIncidentById(Long id) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
                         "Incidencia con id " + id + " no encontrada."
                 ));
 
-        return IncidentMapper.toResponse(incident);
+        List<IncidentAction> actions =
+                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(id);
+
+        return IncidentMapper.toDetailResponse(incident, actions);
     }
 
     /**

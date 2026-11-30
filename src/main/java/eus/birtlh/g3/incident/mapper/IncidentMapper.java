@@ -1,18 +1,23 @@
 package eus.birtlh.g3.incident.mapper;
 
 import eus.birtlh.g3.incident.Incident;
+import eus.birtlh.g3.incident.IncidentAction;
+import eus.birtlh.g3.incident.dto.IncidentDetailResponse;
 import eus.birtlh.g3.incident.dto.IncidentResponse;
 import eus.birtlh.g3.preventive.mapper.PreventiveMapper;
 import eus.birtlh.g3.user.mapper.UserMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
+import java.util.List;
+
 /**
  * Convierte entidades {@link Incident} persistidas en sus DTOs públicos de respuesta.
  *
  * <p>Transforma el preventivo, los usuarios relacionados y los valores de catálogo de la
  * incidencia mediante sus mappers correspondientes. Cuando no existe técnico asignado, la
- * respuesta conserva ese valor como {@code null}.</p>
+ * respuesta conserva ese valor como {@code null}. El detalle incorpora además el histórico de
+ * actuaciones de trabajo.</p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentMapper {
@@ -49,6 +54,48 @@ public final class IncidentMapper {
                 incident.getCreatedAt(),
                 incident.getUpdatedAt()
 
+        );
+    }
+
+    /**
+     * Transforma una incidencia y sus actuaciones en su representación pública de detalle.
+     *
+     * <p>Conserva los datos ordinarios de la incidencia y añade las actuaciones en el orden
+     * recibido, que debe ser cronológico.</p>
+     *
+     * @param incident incidencia que se desea exponer
+     * @param incidentActions actuaciones de trabajo asociadas a la incidencia
+     * @return DTO público de detalle con el historial de actuaciones
+     * @throws IllegalArgumentException si la incidencia o su lista de actuaciones es
+     *                                  {@code null}, o si la incidencia no está persistida
+     */
+    public static IncidentDetailResponse toDetailResponse(
+            Incident incident,
+            List<IncidentAction> incidentActions
+    ) {
+        if (incidentActions == null) {
+            throw new IllegalArgumentException("Las actuaciones de la incidencia son obligatorias.");
+        }
+
+        IncidentResponse incidentResponse = toResponse(incident);
+
+        return new IncidentDetailResponse(
+                incidentResponse.id(),
+                incidentResponse.preventive(),
+                incidentResponse.description(),
+                incidentResponse.severity(),
+                incidentResponse.status(),
+                incidentResponse.reportedByInspector(),
+                incidentResponse.assignedTechnician(),
+                incidentResponse.assignedAt(),
+                incidentResponse.startedAt(),
+                incidentResponse.resolvedAt(),
+                incidentResponse.closedAt(),
+                incidentActions.stream()
+                        .map(IncidentActionMapper::toResponse)
+                        .toList(),
+                incidentResponse.createdAt(),
+                incidentResponse.updatedAt()
         );
     }
 }

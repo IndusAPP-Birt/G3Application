@@ -7,10 +7,7 @@ import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.IncidentService;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
-import eus.birtlh.g3.incident.dto.AssignMaintenanceTechnicianToIncidentRequest;
-import eus.birtlh.g3.incident.dto.IncidentActionResponse;
-import eus.birtlh.g3.incident.dto.IncidentResponse;
-import eus.birtlh.g3.incident.dto.RecordIncidentActionRequest;
+import eus.birtlh.g3.incident.dto.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -106,13 +103,15 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una incidencia por su identificador.
+     * Obtiene el detalle de una incidencia por su identificador.
+     *
+     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico.</p>
      *
      * @param id identificador positivo de la incidencia solicitada
-     * @return respuesta HTTP 200 con la incidencia y su marca temporal
+     * @return respuesta HTTP 200 con el detalle de la incidencia y su marca temporal
      */
     @GetMapping("/{id}")
-    public ResponseEntity<ApiSuccessResponse<IncidentResponse>> findIncidentById(
+    public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentById(
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id
