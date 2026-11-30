@@ -7,6 +7,8 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 /**
  * Repositorio de persistencia para las entidades {@link Incident}.
  *
@@ -22,6 +24,14 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
      */
     boolean existsByIncidentCode(String incidentCode);
+
+    /**
+     * Obtiene una incidencia a partir de su código de negocio.
+     *
+     * @param incidentCode código de negocio de la incidencia solicitada
+     * @return incidencia con el código indicado, si existe
+     */
+    Optional<Incident> findByIncidentCode(String incidentCode);
 
     /**
      * Obtiene una página de incidencias asociadas a un preventivo.

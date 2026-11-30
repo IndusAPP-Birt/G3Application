@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Servicio de aplicación que coordina los casos de uso de incidencias.
@@ -124,6 +125,38 @@ public class IncidentService {
 
         List<IncidentAction> actions =
                 incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(id);
+
+        return IncidentMapper.toDetailResponse(incident, actions);
+    }
+
+    /**
+     * Obtiene el detalle de una incidencia por su código de negocio.
+     *
+     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
+     * está disponible para administración, para el inspector que comunicó la incidencia y para
+     * el técnico actualmente asignado.</p>
+     *
+     * @param incidentCode código de negocio de la incidencia solicitada
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @return DTO público de detalle de la incidencia encontrada
+     * @throws IncidentNotFoundException si no existe una incidencia con el código indicado
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    @Transactional(readOnly = true)
+    public IncidentDetailResponse getIncidentByCode(
+            String incidentCode,
+            String authenticatedUserEmail
+    ) {
+        Incident incident = incidentRepository.findByIncidentCode(incidentCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con código " + incidentCode + " no encontrada."
+                ));
+
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
+
+        List<IncidentAction> actions =
+                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(incident.getId());
 
         return IncidentMapper.toDetailResponse(incident, actions);
     }

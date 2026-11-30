@@ -11,6 +11,7 @@ import eus.birtlh.g3.incident.dto.*;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -124,6 +125,37 @@ public class IncidentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         incidentService.getIncidentById(id, jwt.getSubject()),
+                        "Incidencia obtenida correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene el detalle de una incidencia por su código de negocio.
+     *
+     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
+     * consultarla administración, el inspector que comunicó la incidencia o el técnico asignado.
+     * El código admite mayúsculas o minúsculas y se normaliza en el servicio.</p>
+     *
+     * @param incidentCode código de negocio con el formato {@code INC} seguido de siete dígitos
+     * @param jwt token JWT del usuario autenticado
+     * @return respuesta HTTP 200 con el detalle de la incidencia y su marca temporal
+     */
+    @GetMapping("/by-code/{incidentCode}")
+    public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentByCode(
+        @PathVariable
+        @Pattern(
+                regexp = "(?i)INC\\d{7}",
+                message = "El código debe tener el formato INC seguido de siete dígitos."
+        )
+        String incidentCode,
+
+        @AuthenticationPrincipal
+        Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getIncidentByCode(incidentCode, jwt.getSubject()),
                         "Incidencia obtenida correctamente."
                 )
         );
