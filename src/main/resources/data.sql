@@ -210,6 +210,7 @@ WHERE machine.id BETWEEN 1 AND 12
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -224,6 +225,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0004323',
     'Desgaste crítico en el acoplamiento elástico del eje de transmisión.',
     'HIGH',
     'IN_PROGRESS',
@@ -244,6 +246,7 @@ WHERE machine.asset_code = 'MAQ-0002'
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -258,6 +261,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0027814',
     'Desgaste superficial en la protección de la correa principal.',
     'LOW',
     'OPEN',
@@ -277,6 +281,7 @@ WHERE machine.asset_code = 'MAQ-0002'
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -291,6 +296,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0010965',
     'Nivel de lubricante inferior al recomendado en el grupo de arrastre.',
     'MEDIUM',
     'ASSIGNED',
@@ -311,6 +317,7 @@ WHERE machine.asset_code = 'MAQ-0006'
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -325,6 +332,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0086342',
     'Desviación de calibración fuera de tolerancia en el eje de posicionamiento.',
     'CRITICAL',
     'RESOLVED',
@@ -345,6 +353,7 @@ WHERE machine.asset_code = 'MAQ-0006'
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -359,6 +368,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0042179',
     'Conexión floja detectada en el bornero del cuadro eléctrico.',
     'MEDIUM',
     'CLOSED',
@@ -379,6 +389,7 @@ WHERE machine.asset_code = 'MAQ-0003'
 
 INSERT INTO incidents (
     preventive_id,
+    incident_code,
     description,
     severity,
     status,
@@ -393,6 +404,7 @@ INSERT INTO incidents (
 )
 SELECT
     preventive.id,
+    'INC0095501',
     'Holgura anómala en el acoplamiento del motor principal.',
     'LOW',
     'CLOSED',

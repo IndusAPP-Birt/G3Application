@@ -16,6 +16,14 @@ import org.springframework.data.jpa.repository.JpaRepository;
 public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     /**
+     * Comprueba si ya existe una incidencia con el código de negocio indicado.
+     *
+     * @param incidentCode código de negocio que se desea comprobar
+     * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
+     */
+    boolean existsByIncidentCode(String incidentCode);
+
+    /**
      * Obtiene una página de incidencias asociadas a un preventivo.
      *
      * @param preventiveId identificador del preventivo de origen

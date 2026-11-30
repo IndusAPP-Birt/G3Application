@@ -14,6 +14,7 @@ import java.time.Instant;
  * reservará para la respuesta de detalle de la incidencia.</p>
  *
  * @param id identificador único de la incidencia
+ * @param incidentCode código de negocio único e inmutable de la incidencia
  * @param preventive preventivo en el que se detectó la incidencia
  * @param description descripción del problema detectado
  * @param severity nivel de gravedad como opción de catálogo
@@ -29,6 +30,7 @@ import java.time.Instant;
  */
 public record IncidentResponse(
     long id,
+    String incidentCode,
     PreventiveResponse preventive,
     String description,
     CatalogOptionResponse severity,

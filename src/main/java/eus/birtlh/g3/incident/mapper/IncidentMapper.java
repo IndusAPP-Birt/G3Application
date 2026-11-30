@@ -14,10 +14,10 @@ import java.util.List;
 /**
  * Convierte entidades {@link Incident} persistidas en sus DTOs públicos de respuesta.
  *
- * <p>Transforma el preventivo, los usuarios relacionados y los valores de catálogo de la
- * incidencia mediante sus mappers correspondientes. Cuando no existe técnico asignado, la
- * respuesta conserva ese valor como {@code null}. El detalle incorpora además el histórico de
- * actuaciones de trabajo.</p>
+ * <p>Expone el código de negocio, el preventivo, los usuarios relacionados y los valores de
+ * catálogo mediante sus mappers correspondientes. Cuando no existe técnico asignado, la respuesta
+ * conserva ese valor como {@code null}. El detalle incorpora además el histórico de actuaciones
+ * de trabajo.</p>
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentMapper {
@@ -26,7 +26,7 @@ public final class IncidentMapper {
      * Transforma una incidencia persistida en su representación pública.
      *
      * @param incident incidencia que se desea exponer
-     * @return DTO público correspondiente a la incidencia
+     * @return DTO público correspondiente a la incidencia, incluido su código de negocio
      * @throws IllegalArgumentException si la incidencia es {@code null} o no está persistida
      */
     public static IncidentResponse toResponse(Incident incident) {
@@ -40,6 +40,7 @@ public final class IncidentMapper {
 
         return new IncidentResponse(
                 incident.getId(),
+                incident.getIncidentCode(),
                 PreventiveMapper.toResponse(incident.getPreventive()),
                 incident.getDescription(),
                 IncidentSeverityMapper.toResponse(incident.getSeverity()),
@@ -81,6 +82,7 @@ public final class IncidentMapper {
 
         return new IncidentDetailResponse(
                 incidentResponse.id(),
+                incidentResponse.incidentCode(),
                 incidentResponse.preventive(),
                 incidentResponse.description(),
                 incidentResponse.severity(),

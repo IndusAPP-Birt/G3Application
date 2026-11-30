@@ -46,6 +46,7 @@ public class IncidentService {
     private final UserRepository userRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final IncidentActionRepository incidentActionRepository;
+    private final IncidentCodeGenerator incidentCodeGenerator;
 
     /**
      * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
@@ -378,8 +379,8 @@ public class IncidentService {
      *
      * <p>El correo autenticado identifica al inspector que comunica la incidencia. Solo se
      * permite la creación si dicho inspector es el asignado al preventivo y este se encuentra en
-     * {@link PreventiveStatus#IN_PROGRESS}. La incidencia se persiste inicialmente con estado
-     * {@link IncidentStatus#OPEN}.</p>
+     * {@link PreventiveStatus#IN_PROGRESS}. Antes de persistirla, se genera su código de negocio
+     * único. La incidencia se crea inicialmente con estado {@link IncidentStatus#OPEN}.</p>
      *
      * @param preventiveId identificador del preventivo en el que se ha detectado el problema
      * @param request descripción y gravedad ya validadas de la incidencia
@@ -422,8 +423,11 @@ public class IncidentService {
             );
         }
 
+        String incidentCode = incidentCodeGenerator.generateIncidentCode();
+
         Incident incident = incidentRepository.save(
                 new Incident(
+                        incidentCode,
                         preventive,
                         request.description(),
                         request.severity(),

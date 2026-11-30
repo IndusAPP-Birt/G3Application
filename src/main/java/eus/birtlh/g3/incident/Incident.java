@@ -12,14 +12,16 @@ import java.time.Instant;
 /**
  * Incidencia detectada durante la ejecución de un mantenimiento preventivo.
  *
- * <p>La incidencia identifica el problema comunicado por el inspector, su gravedad y el técnico
- * responsable de resolverlo. Su ciclo de trabajo avanza de abierta a asignada, en progreso,
- * resuelta y cerrada.</p>
+ * <p>La incidencia se identifica públicamente mediante un código de negocio inmutable, además de
+ * registrar el problema comunicado por el inspector, su gravedad y el técnico responsable de
+ * resolverlo. Su ciclo de trabajo avanza de abierta a asignada, en progreso, resuelta y
+ * cerrada.</p>
  */
 @Entity
 @Table(
         name = "incidents",
         indexes = {
+                @Index(name = "incidents_incident_code_key", columnList = "incident_code", unique = true),
                 @Index(name = "incidents_preventive_key", columnList = "preventive_id"),
                 @Index(
                         name = "incidents_technician_status_key",
@@ -34,6 +36,9 @@ public class Incident {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "incident_code", nullable = false, updatable = false, length = 10)
+    private String incidentCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "preventive_id", nullable = false, updatable = false)
@@ -79,12 +84,20 @@ public class Incident {
     /**
      * Crea una incidencia abierta asociada a un preventivo en ejecución.
      *
+     * @param incidentCode código de negocio único e inmutable de la incidencia
      * @param preventive preventivo en el que se detecta la incidencia
      * @param description descripción del problema detectado
      * @param severity gravedad asignada a la incidencia
      * @param reportedByInspector inspector que comunica la incidencia
      */
-    Incident(Preventive preventive, String description, IncidentSeverity severity, User reportedByInspector) {
+    Incident(
+            String incidentCode,
+            Preventive preventive,
+            String description,
+            IncidentSeverity severity,
+            User reportedByInspector
+    ) {
+        this.incidentCode = incidentCode;
         this.preventive = preventive;
         this.description = description;
         this.severity = severity;

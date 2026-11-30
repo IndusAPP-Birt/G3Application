@@ -11,6 +11,7 @@ import java.util.List;
  * Datos completos de una incidencia persistida, incluidos su historial de actuaciones de trabajo.
  *
  * @param id identificador único de la incidencia
+ * @param incidentCode código de negocio único e inmutable de la incidencia
  * @param preventive preventivo en el que se detectó la incidencia
  * @param description descripción del problema detectado
  * @param severity nivel de gravedad como opción de catálogo
@@ -27,6 +28,7 @@ import java.util.List;
  */
 public record IncidentDetailResponse(
         long id,
+        String incidentCode,
         PreventiveResponse preventive,
         String description,
         CatalogOptionResponse severity,
