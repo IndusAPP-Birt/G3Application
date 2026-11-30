@@ -1,7 +1,7 @@
 package eus.birtlh.g3.common.exception;
 
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
-import eus.birtlh.g3.incident.exception.IncidentNotFoundException;
+import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
 import eus.birtlh.g3.machine.exception.MachineNotFoundException;
@@ -157,6 +157,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Devuelve una respuesta HTTP 400 cuando el usuario seleccionado para una asignación no es
+     * un técnico de mantenimiento habilitado.
+     *
+     * @param ex excepción que identifica el rol o estado no válido del técnico
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(UserIsNotMaintenanceTechnicianException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserIsNotMaintenanceTechnicianException(
+            UserIsNotMaintenanceTechnicianException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
      * Devuelve una respuesta HTTP 403 cuando un inspector intenta operar un preventivo que no
      * tiene asignado.
      *
@@ -166,6 +181,36 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InspectorNotAssignedToPreventiveException.class)
     public ResponseEntity<ApiErrorResponse> handleInspectorNotAssignedToPreventiveException(
             InspectorNotAssignedToPreventiveException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 403 cuando un inspector intenta operar una incidencia que no
+     * ha comunicado.
+     *
+     * @param ex excepción que identifica la falta de autorización del inspector autenticado
+     * @return respuesta de error con estado HTTP 403
+     */
+    @ExceptionHandler(IncidentAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentAccessDeniedException(
+            IncidentAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 403 cuando un técnico intenta operar una incidencia que no
+     * tiene asignada.
+     *
+     * @param ex excepción que identifica la falta de asignación del técnico autenticado
+     * @return respuesta de error con estado HTTP 403
+     */
+    @ExceptionHandler(MaintenanceTechnicianNotAssignedToIncidentException.class)
+    public ResponseEntity<ApiErrorResponse> handleMaintenanceTechnicianNotAssignedToIncidentException(
+            MaintenanceTechnicianNotAssignedToIncidentException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -187,6 +232,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Devuelve una respuesta HTTP 400 cuando se intenta resolver una incidencia sin registrar
+     * ninguna actuación de trabajo.
+     *
+     * @param ex excepción que identifica la ausencia de actuaciones registradas
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(IncidentActionRequiredException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentActionRequiredException(
+            IncidentActionRequiredException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
      * Devuelve una respuesta HTTP 409 cuando la operación solicitada no es válida para el estado
      * actual del preventivo.
      *
@@ -196,6 +256,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidPreventiveStatusTransitionException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidPreventiveStatusTransitionException(
             InvalidPreventiveStatusTransitionException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 409 cuando la operación solicitada no es válida para el estado
+     * actual de la incidencia.
+     *
+     * @param ex excepción que identifica la transición de estado no permitida
+     * @return respuesta de error con estado HTTP 409
+     */
+    @ExceptionHandler(InvalidIncidentStatusTransitionException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidIncidentStatusTransitionException(
+            InvalidIncidentStatusTransitionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
