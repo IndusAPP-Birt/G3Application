@@ -167,7 +167,7 @@ Representa las ejecuciones generadas desde una asignación preventiva y su ciclo
 
 ### Incidencias
 
-Representa los problemas detectados durante la ejecución de un preventivo. Permite comunicar incidencias en preventivos en curso, asignarlas a un técnico habilitado, iniciar la reparación, registrar sus actuaciones, resolverlas y cerrarlas. El detalle incluye el historial cronológico de actuaciones. Además, dispone de catálogos, listado paginado, consulta por preventivo y bandejas personales. El listado, el detalle y los filtros por estado, gravedad, inspector comunicador o técnico asignado están reservados a administración; la consulta por preventivo está disponible para administración e inspección. Al asignar un técnico, la aplicación le envía una notificación por correo tras confirmar la transacción.
+Representa los problemas detectados durante la ejecución de un preventivo. Cada incidencia recibe un código de negocio único con el formato `INC` seguido de siete dígitos. Permite comunicar incidencias en preventivos en curso, asignarlas a un técnico habilitado, iniciar la reparación, registrar sus actuaciones, resolverlas y cerrarlas. El detalle incluye el historial cronológico de actuaciones. Además, dispone de catálogos, listado paginado, consulta por preventivo y bandejas personales. El listado y los filtros por estado, gravedad, inspector comunicador o técnico asignado están reservados a administración; el detalle puede consultarlo administración, el inspector que comunicó la incidencia y el técnico actualmente asignado. La consulta por preventivo está disponible para administración e inspección. Al asignar un técnico, la aplicación le envía una notificación por correo tras confirmar la transacción.
 
 | Método | Ruta | Operación |
 |---|---|---|
@@ -175,6 +175,7 @@ Representa los problemas detectados durante la ejecución de un preventivo. Perm
 | `GET` | `/api/incidents/severities` | Obtiene el catálogo de niveles de gravedad de incidencias. |
 | `GET` | `/api/incidents` | Obtiene incidencias paginadas. |
 | `GET` | `/api/incidents/{id}` | Obtiene el detalle de una incidencia, incluido su historial de actuaciones. |
+| `GET` | `/api/incidents/by-code/{incidentCode}` | Obtiene el detalle de una incidencia mediante su código de negocio. |
 | `GET` | `/api/preventives/{preventiveId}/incidents` | Obtiene las incidencias paginadas asociadas a un preventivo. |
 | `GET` | `/api/incidents/me` | Obtiene las incidencias paginadas asignadas al técnico autenticado. |
 | `GET` | `/api/incidents/reported-by-me` | Obtiene las incidencias paginadas comunicadas por el inspector autenticado. |
