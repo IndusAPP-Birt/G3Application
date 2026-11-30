@@ -105,20 +105,25 @@ public class IncidentController {
     /**
      * Obtiene el detalle de una incidencia por su identificador.
      *
-     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico.</p>
+     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
+     * consultarla administración, el inspector que comunicó la incidencia o el técnico asignado.</p>
      *
      * @param id identificador positivo de la incidencia solicitada
+     * @param jwt token JWT del usuario autenticado
      * @return respuesta HTTP 200 con el detalle de la incidencia y su marca temporal
      */
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentById(
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
-            Long id
+            Long id,
+
+            @AuthenticationPrincipal
+            Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentById(id),
+                        incidentService.getIncidentById(id, jwt.getSubject()),
                         "Incidencia obtenida correctamente."
                 )
         );

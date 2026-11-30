@@ -101,18 +101,25 @@ public class IncidentService {
     /**
      * Obtiene el detalle de una incidencia por su identificador.
      *
-     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente.</p>
+     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
+     * está disponible para administración, para el inspector que comunicó la incidencia y para
+     * el técnico actualmente asignado.</p>
      *
      * @param id identificador de la incidencia solicitada
+     * @param authenticatedUserEmail correo del usuario autenticado
      * @return DTO público de detalle de la incidencia encontrada
      * @throws IncidentNotFoundException si no existe una incidencia con el identificador indicado
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
      */
     @Transactional(readOnly = true)
-    public IncidentDetailResponse getIncidentById(Long id) {
+    public IncidentDetailResponse getIncidentById(Long id, String authenticatedUserEmail) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
                         "Incidencia con id " + id + " no encontrada."
                 ));
+
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
 
         List<IncidentAction> actions =
                 incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(id);
@@ -736,6 +743,46 @@ public class IncidentService {
         ) {
             throw new IncidentAccessDeniedException(
                     "Solo el inspector que comunicó la incidencia puede cerrarla."
+            );
+        }
+    }
+
+    /**
+     * Comprueba que el usuario autenticado pueda consultar el detalle de la incidencia.
+     *
+     * <p>La consulta está permitida para administración, para el inspector que comunicó la
+     * incidencia y para el técnico actualmente asignado.</p>
+     *
+     * @param incident incidencia cuyo detalle se quiere consultar
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    private void validateUserCanViewIncident(
+            Incident incident,
+            String authenticatedUserEmail
+    ) {
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        if (authenticatedUser.getRole() == Role.ROLE_ADMINISTRATOR) {
+            return;
+        }
+
+        boolean isReportingInspector =
+                authenticatedUser.getRole() == Role.ROLE_INSPECTOR
+                        && incident.getReportedByInspector().getId().equals(authenticatedUser.getId());
+
+        boolean isAssignedMaintenanceTechnician =
+                authenticatedUser.getRole() == Role.ROLE_MAINTENANCE_TECHNICIAN
+                        && incident.getAssignedTechnician() != null
+                        && incident.getAssignedTechnician().getId().equals(authenticatedUser.getId());
+
+        if (!isReportingInspector && !isAssignedMaintenanceTechnician) {
+            throw new IncidentAccessDeniedException(
+                    "El usuario autenticado no puede consultar esta incidencia."
             );
         }
     }

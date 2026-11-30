@@ -1,8 +1,7 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que el usuario autenticado no puede realizar la operación solicitada sobre una
- * incidencia.
+ * Indica que el usuario autenticado no puede consultar u operar la incidencia solicitada.
  */
 public class IncidentAccessDeniedException extends RuntimeException {
 
