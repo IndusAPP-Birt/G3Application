@@ -17,7 +17,7 @@ Incident
 
 Una máquina y una plantilla preventiva existen de forma independiente. `PreventivePlanAssignment` las vincula y configura el calendario de mantenimiento. Desde una asignación activa, el proceso programado genera ejecuciones `Preventive` que un inspector asignado puede iniciar, documentar y completar.
 
-`Incident` representa una incidencia detectada durante la ejecución de un preventivo. Define su gravedad y ciclo de trabajo; actualmente permite comunicarla, asignarla a un técnico e iniciar su reparación.
+`Incident` representa una incidencia detectada durante la ejecución de un preventivo. Define su gravedad y ciclo de trabajo: permite comunicarla, asignarla a un técnico, iniciar su reparación, registrar las actuaciones realizadas, resolverla y cerrarla.
 
 ## Documentación
 
@@ -67,8 +67,8 @@ El token contiene el correo electrónico como sujeto y el rol en el claim `role`
 | Bandeja de incidencias asignadas | — | — | Sí |
 | Incidencias comunicadas por el inspector | — | Sí | — |
 | Filtros de incidencias por estado, gravedad, inspector o técnico | Sí | — | — |
-| Comunicación y asignación de incidencias | — | Sí* | — |
-| Inicio de incidencias asignadas | — | — | Sí* |
+| Comunicación, asignación y cierre de incidencias | — | Sí* | — |
+| Inicio, registro de actuaciones y resolución de incidencias | — | — | Sí* |
 | Inicio, registro de trabajo y cierre de preventivos | — | Sí* | — |
 
 `*` La capa de servicio comprueba además la relación del usuario autenticado con el recurso.
@@ -167,14 +167,14 @@ Representa las ejecuciones generadas desde una asignación preventiva y su ciclo
 
 ### Incidencias
 
-Representa los problemas detectados durante la ejecución de un preventivo. Permite comunicar incidencias en preventivos en curso, asignarlas a un técnico habilitado e iniciar su reparación, además de consultar sus catálogos, listado paginado, detalle, incidencias por preventivo y bandejas personales. El listado, el detalle y los filtros por estado, gravedad, inspector comunicador o técnico asignado están reservados a administración; la consulta por preventivo está disponible para administración e inspección. Al asignar un técnico, la aplicación le envía una notificación por correo tras confirmar la transacción.
+Representa los problemas detectados durante la ejecución de un preventivo. Permite comunicar incidencias en preventivos en curso, asignarlas a un técnico habilitado, iniciar la reparación, registrar sus actuaciones, resolverlas y cerrarlas. El detalle incluye el historial cronológico de actuaciones. Además, dispone de catálogos, listado paginado, consulta por preventivo y bandejas personales. El listado, el detalle y los filtros por estado, gravedad, inspector comunicador o técnico asignado están reservados a administración; la consulta por preventivo está disponible para administración e inspección. Al asignar un técnico, la aplicación le envía una notificación por correo tras confirmar la transacción.
 
 | Método | Ruta | Operación |
 |---|---|---|
 | `GET` | `/api/incidents/statuses` | Obtiene el catálogo de estados de incidencias. |
 | `GET` | `/api/incidents/severities` | Obtiene el catálogo de niveles de gravedad de incidencias. |
 | `GET` | `/api/incidents` | Obtiene incidencias paginadas. |
-| `GET` | `/api/incidents/{id}` | Obtiene una incidencia por identificador. |
+| `GET` | `/api/incidents/{id}` | Obtiene el detalle de una incidencia, incluido su historial de actuaciones. |
 | `GET` | `/api/preventives/{preventiveId}/incidents` | Obtiene las incidencias paginadas asociadas a un preventivo. |
 | `GET` | `/api/incidents/me` | Obtiene las incidencias paginadas asignadas al técnico autenticado. |
 | `GET` | `/api/incidents/reported-by-me` | Obtiene las incidencias paginadas comunicadas por el inspector autenticado. |
@@ -185,8 +185,11 @@ Representa los problemas detectados durante la ejecución de un preventivo. Perm
 | `POST` | `/api/preventives/{preventiveId}/incidents` | Comunica una incidencia en un preventivo en progreso. |
 | `PUT` | `/api/incidents/{id}/assignment` | Asigna un técnico habilitado a una incidencia abierta. |
 | `PUT` | `/api/incidents/{id}/start` | Inicia la reparación de una incidencia asignada. |
+| `POST` | `/api/incidents/{id}/actions` | Registra una actuación de trabajo en una incidencia en progreso. |
+| `PUT` | `/api/incidents/{id}/resolve` | Marca como resuelta una incidencia en progreso con actuaciones registradas. |
+| `PUT` | `/api/incidents/{id}/close` | Cierra una incidencia resuelta. |
 
-El flujo disponible es `OPEN → ASSIGNED → IN_PROGRESS`: el inspector asignado al preventivo comunica la incidencia; el inspector que la comunicó asigna el técnico; y el técnico asignado inicia la reparación.
+El flujo disponible es `OPEN → ASSIGNED → IN_PROGRESS → RESOLVED → CLOSED`: el inspector asignado al preventivo comunica la incidencia; el inspector que la comunicó asigna el técnico; el técnico asignado inicia la reparación, registra al menos una actuación y la resuelve; finalmente, el inspector que la comunicó la cierra.
 
 ## Colecciones Postman
 
@@ -197,7 +200,7 @@ Las colecciones incluyen las rutas publicadas, variables de identificadores, fil
 | `postman/G3Application.postman_collection.json` | Desarrollo local | `http://localhost:8080` |
 | `postman/G3Application_Render.postman_collection.json` | Servicio desplegado | URL pública del servicio |
 
-Cada colección comienza con `Autenticación > Iniciar sesión`, que guarda el JWT en la variable `accessToken` para las peticiones protegidas. Para el flujo de incidencias, usa un token de inspector al comunicar o asignar y uno del técnico asignado al iniciar la reparación.
+Cada colección comienza con `Autenticación > Iniciar sesión`, que guarda el JWT en la variable `accessToken` para las peticiones protegidas. Para el flujo de incidencias, usa un token de inspector al comunicar, asignar o cerrar; y uno del técnico asignado al iniciar, registrar actuaciones o resolver.
 
 ## Configuración operativa
 
