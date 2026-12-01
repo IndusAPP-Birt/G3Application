@@ -9,6 +9,11 @@ import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.dto.execution.AssignInspectorToPreventiveRequest;
 import eus.birtlh.g3.preventive.dto.execution.PreventiveResponse;
 import eus.birtlh.g3.preventive.dto.execution.RecordPreventiveWorkRequest;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -29,6 +34,10 @@ import java.util.List;
  * <p>Delega los casos de uso en {@link PreventiveService} y devuelve sus resultados mediante el
  * contrato estándar {@link ApiSuccessResponse}.</p>
  */
+@Tag(
+        name = "Preventivos",
+        description = "Consulta y ciclo de ejecución de los mantenimientos preventivos."
+)
 @RestController
 @RequestMapping("/api/preventives")
 @RequiredArgsConstructor
@@ -41,6 +50,24 @@ public class PreventiveController {
      *
      * @return respuesta HTTP 200 con las opciones de catálogo de estados y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene los estados de preventivos",
+            description = "Devuelve el catálogo de estados disponibles para las ejecuciones preventivas."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Estados de preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador o inspector."
+            )
+    })
     @GetMapping("/statuses")
     public ResponseEntity<ApiSuccessResponse<List<CatalogOptionResponse>>> getAllStatuses() {
         return ResponseEntity.ok(
@@ -58,8 +85,34 @@ public class PreventiveController {
      * @param size número de preventivos por página
      * @return respuesta HTTP 200 con la página de preventivos y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene preventivos paginados",
+            description = "Devuelve una página de ejecuciones preventivas ordenada por identificador."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findAllPreventives(
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
@@ -69,6 +122,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
             @Min(
@@ -95,8 +152,38 @@ public class PreventiveController {
      * @param id identificador positivo del preventivo solicitado
      * @return respuesta HTTP 200 con el preventivo y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene un preventivo por identificador",
+            description = "Devuelve los datos de la ejecución preventiva solicitada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivo obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador no es válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un preventivo con el identificador indicado."
+            )
+    })
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> findPreventiveById(
+            @Parameter(
+                    description = "Identificador técnico del preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id
@@ -117,12 +204,42 @@ public class PreventiveController {
      * @param size número de preventivos por página
      * @return respuesta HTTP 200 con la página de preventivos y su marca temporal
      */
+    @Operation(
+            summary = "Filtra preventivos por plantilla",
+            description = "Devuelve una página de preventivos asociados a la plantilla preventiva indicada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador de plantilla o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-plan/{preventivePlanId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByPreventivePlanId(
+            @Parameter(
+                    description = "Identificador técnico de la plantilla preventiva.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long preventivePlanId,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -133,6 +250,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -163,11 +284,41 @@ public class PreventiveController {
      * @param size número de preventivos por página
      * @return respuesta HTTP 200 con la página de preventivos y su marca temporal
      */
+    @Operation(
+            summary = "Filtra preventivos por estado",
+            description = "Devuelve una página de preventivos que se encuentran en el estado indicado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El estado o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-status")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByStatus(
+            @Parameter(
+                    description = "Estado de ejecución por el que filtrar.",
+                    example = "PENDING"
+            )
             @RequestParam("status")
             PreventiveStatus status,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -178,6 +329,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -208,12 +363,42 @@ public class PreventiveController {
      * @param size número de preventivos por página
      * @return respuesta HTTP 200 con la página de preventivos y su marca temporal
      */
+    @Operation(
+            summary = "Filtra preventivos por inspector asignado",
+            description = "Devuelve una página de preventivos asignados al inspector indicado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador del inspector o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-inspector/{inspectorId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByAssignedInspectorId(
+            @Parameter(
+                    description = "Identificador técnico del inspector asignado.",
+                    example = "2"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long inspectorId,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -224,6 +409,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -257,8 +446,34 @@ public class PreventiveController {
      * @param jwt token del inspector autenticado
      * @return respuesta HTTP 200 con la página de preventivos del inspector y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene mis preventivos asignados",
+            description = "Devuelve una página de preventivos asignados al inspector autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByAuthenticatedAssignedInspector(
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -269,6 +484,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -310,8 +529,34 @@ public class PreventiveController {
      * @return respuesta HTTP 200 con la página de preventivos asignados por el administrador y su
      *         marca temporal
      */
+    @Operation(
+            summary = "Obtiene los preventivos asignados por mí",
+            description = "Devuelve una página de preventivos cuya asignación fue realizada por el administrador autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/assigned-by-me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesAssignedByAuthenticatedAdministrator(
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -322,6 +567,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -352,7 +601,7 @@ public class PreventiveController {
     }
 
 
-            /**
+    /**
              * Obtiene una página de preventivos cuya fecha prevista está comprendida en un rango
              * inclusivo.
              *
@@ -362,16 +611,50 @@ public class PreventiveController {
              * @param size número de preventivos por página
              * @return respuesta HTTP 200 con la página de preventivos y su marca temporal
              */
+    @Operation(
+            summary = "Filtra preventivos por fecha prevista",
+            description = "Devuelve una página de preventivos cuya fecha prevista está incluida en el rango indicado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Las fechas, el rango de fechas o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-due-date")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByDueDate(
+            @Parameter(
+                    description = "Fecha inicial del rango, incluida, en formato ISO-8601.",
+                    example = "2026-12-01"
+            )
             @RequestParam("from")
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate from,
 
+            @Parameter(
+                    description = "Fecha final del rango, incluida, en formato ISO-8601.",
+                    example = "2026-12-31"
+            )
             @RequestParam("to")
             @DateTimeFormat(iso = DateTimeFormat.ISO.DATE)
             LocalDate to,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -382,6 +665,10 @@ public class PreventiveController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -413,8 +700,42 @@ public class PreventiveController {
      * @param request identificador validado del inspector que recibirá la asignación
      * @return respuesta HTTP 200 con el preventivo actualizado y su marca temporal
      */
+    @Operation(
+            summary = "Asigna un inspector a un preventivo",
+            description = "Asigna el inspector indicado a un preventivo pendiente."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Inspector asignado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador, la solicitud o el inspector indicado no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el preventivo, el inspector o el administrador autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "El preventivo no está pendiente de asignación."
+            )
+    })
     @PutMapping("/{id}/assignment")
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> assignInspectorToPreventive(
+            @Parameter(
+                    description = "Identificador técnico del preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
@@ -440,8 +761,42 @@ public class PreventiveController {
      * @param jwt token del inspector autenticado que solicita el inicio
      * @return respuesta HTTP 200 con el preventivo iniciado y su marca temporal
      */
+    @Operation(
+            summary = "Inicia un preventivo asignado",
+            description = "Inicia la ejecución de un preventivo asignado al inspector autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivo iniciado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador no es válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector o el preventivo no está asignado al inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el preventivo o el inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "El preventivo no está en estado asignado."
+            )
+    })
     @PutMapping("/{id}/start")
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> startPreventive(
+            @Parameter(
+                    description = "Identificador técnico del preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
@@ -465,8 +820,42 @@ public class PreventiveController {
      * @param jwt token del inspector autenticado que registra el trabajo
      * @return respuesta HTTP 200 con el preventivo actualizado y su marca temporal
      */
+    @Operation(
+            summary = "Registra el trabajo realizado en un preventivo",
+            description = "Registra o corrige el informe de trabajo de un preventivo en curso asignado al inspector autenticado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Trabajo registrado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador o el informe de trabajo no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector o el preventivo no está asignado al inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el preventivo o el inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "El preventivo no está en curso."
+            )
+    })
     @PutMapping("/{id}/work-performed")
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> recordWorkPerformed(
+            @Parameter(
+                    description = "Identificador técnico del preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
@@ -492,8 +881,42 @@ public class PreventiveController {
      * @param jwt token del inspector autenticado que solicita la finalización
      * @return respuesta HTTP 200 con el preventivo completado y su marca temporal
      */
+    @Operation(
+            summary = "Completa un preventivo en curso",
+            description = "Completa un preventivo en curso asignado al inspector autenticado, siempre que tenga trabajo registrado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivo completado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador no es válido o no se ha registrado trabajo realizado."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector o el preventivo no está asignado al inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el preventivo o el inspector autenticado."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "El preventivo no está en curso."
+            )
+    })
     @PutMapping("/{id}/completion")
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> completePreventive(
+            @Parameter(
+                    description = "Identificador técnico del preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
