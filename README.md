@@ -23,9 +23,6 @@ Una máquina y una plantilla preventiva existen de forma independiente. `Prevent
 
 | Recurso | Contenido |
 |---|---|
-| [Lógica de negocio](docs/logica-de-negocio_0.1.docx) | Entidades, relaciones, reglas verificadas, excepciones, pruebas y flujo completo de mantenimiento preventivo. |
-| [Esquema de base de datos](docs/esquema-base-datos.svg) | Tablas persistentes, claves, restricciones y relaciones del modelo de datos. |
-| [Auditoría técnica](docs/auditoria-aplicacion.md) | Hallazgos técnicos, prioridades y acciones de mejora. |
 | [Colección Postman local](postman/G3Application.postman_collection.json) | Consultas contra el servicio local. |
 | [Colección Postman Render](postman/G3Application_Render.postman_collection.json) | Consultas contra el servicio desplegado. |
 
@@ -260,7 +257,3 @@ Las respuestas de error incluyen:
 | `409` | Conflicto con un valor que debe ser único o transición de estado no permitida. |
 | `415` | Tipo de contenido no compatible. |
 | `500` | Error interno no previsto. |
-
-## Lógica de negocio
-
-La descripción completa de entidades, relaciones, reglas verificadas, excepciones, pruebas y flujo de mantenimiento preventivo está disponible en [Lógica de negocio](docs/logica-de-negocio_0.1.docx).
