@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive.dto.assignment;
 
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 import jakarta.validation.constraints.PositiveOrZero;
@@ -17,16 +18,40 @@ import java.time.LocalDate;
  * @param nextDueDate próxima fecha prevista de generación
  * @param active estado de activación que el administrador asigna a la planificación
  */
+@Schema(
+        description = "Datos necesarios para actualizar el calendario y la activación de una asignación preventiva."
+)
 public record UpdatePreventivePlanAssignmentRequest(
+        @Schema(
+                description = "Número de días entre mantenimientos preventivos consecutivos.",
+                example = "90",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @Positive(message = "El intervalo debe ser mayor que cero.")
         int intervalDays,
 
+        @Schema(
+                description = "Días de antelación para generar el mantenimiento preventivo.",
+                example = "15",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @PositiveOrZero(message = "El margen de aviso debe ser cero o mayor.")
         int noticeDays,
 
+        @Schema(
+                description = "Próxima fecha prevista de generación, en formato ISO-8601.",
+                example = "2027-01-15",
+                format = "date",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotNull(message = "La próxima fecha prevista es obligatoria.")
         LocalDate nextDueDate,
 
+        @Schema(
+                description = "Disponibilidad de la asignación preventiva para generar preventivos.",
+                example = "true",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotNull(message = "El estado es obligatorio.")
         Boolean active
 ) {
