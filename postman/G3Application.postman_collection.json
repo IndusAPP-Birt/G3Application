@@ -46,7 +46,8 @@
     {
       "name": "Observabilidad",
       "item": [
-        {"name": "Comprobar salud", "request": {"auth": {"type": "noauth"}, "method": "GET", "header": [], "url": "{{baseUrl}}/actuator/health"}}
+        {"name": "Comprobar salud", "request": {"auth": {"type": "noauth"}, "method": "GET", "header": [], "url": "{{baseUrl}}/actuator/health"}},
+        {"name": "Listar métricas (administrador)", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/actuator/metrics"}}
       ]
     },
     {

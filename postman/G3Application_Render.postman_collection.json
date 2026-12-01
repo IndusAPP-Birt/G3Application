@@ -20,7 +20,8 @@
   "auth":{"type":"bearer","bearer":[{"key":"token","value":"{{accessToken}}","type":"string"}]},
   "item": [
     {"name":"Observabilidad","item":[
-      {"name":"Comprobar salud","request":{"auth":{"type":"noauth"},"method":"GET","header":[],"url":"{{baseUrl}}/actuator/health"}}
+      {"name":"Comprobar salud","request":{"auth":{"type":"noauth"},"method":"GET","header":[],"url":"{{baseUrl}}/actuator/health"}},
+      {"name":"Listar métricas (administrador)","request":{"method":"GET","header":[],"url":"{{baseUrl}}/actuator/metrics"}}
     ]},
     {"name":"Autenticación","item":[
       {"name":"Iniciar sesión","event":[{"listen":"test","script":{"type":"text/javascript","exec":["const response = pm.response.json();","pm.test(\"La respuesta incluye un token JWT\", () => pm.expect(response.data.accessToken).to.be.a(\"string\").and.not.empty);","pm.collectionVariables.set(\"accessToken\", response.data.accessToken);"]}}],"request":{"auth":{"type":"noauth"},"method":"POST","header":[{"key":"Content-Type","value":"application/json"}],"body":{"mode":"raw","raw":"{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"},"url":"{{baseUrl}}/api/auth/login"}}
