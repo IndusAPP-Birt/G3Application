@@ -8,6 +8,11 @@ import eus.birtlh.g3.preventive.PreventiveValidationConstraints;
 import eus.birtlh.g3.preventive.dto.plan.CreatePreventivePlanRequest;
 import eus.birtlh.g3.preventive.dto.plan.UpdatePreventivePlanRequest;
 import eus.birtlh.g3.preventive.dto.plan.PreventivePlanResponse;
+import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
+import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
@@ -25,6 +30,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  * <p>Delega los casos de uso en {@link PreventivePlanService} y devuelve sus resultados mediante
  * el contrato estándar {@link ApiSuccessResponse}.</p>
  */
+@Tag(
+        name = "Planes preventivos",
+        description = "Gestión de las plantillas que definen los mantenimientos preventivos."
+)
 @RestController
 @RequestMapping("/api/preventive-plans")
 @RequiredArgsConstructor
@@ -39,8 +48,34 @@ public class PreventivePlanController {
      * @param size número de plantillas preventivas por página
      * @return respuesta HTTP 200 con la página de plantillas y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene planes preventivos paginados",
+            description = "Devuelve una página de plantillas preventivas ordenada por identificador."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Planes preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanResponse>>> findAllPreventivePlans(
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
@@ -50,6 +85,10 @@ public class PreventivePlanController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de planes preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
             @Min(
@@ -76,8 +115,38 @@ public class PreventivePlanController {
      * @param id identificador positivo de la plantilla preventiva solicitada
      * @return respuesta HTTP 200 con la plantilla y su marca temporal
      */
+    @Operation(
+            summary = "Obtiene un plan preventivo por identificador",
+            description = "Devuelve los datos de la plantilla preventiva solicitada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Plan preventivo obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador no es válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un plan preventivo con el identificador indicado."
+            )
+    })
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<PreventivePlanResponse>> findPreventivePlanById(
+            @Parameter(
+                    description = "Identificador técnico del plan preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id
@@ -99,11 +168,41 @@ public class PreventivePlanController {
      * @param size número de plantillas preventivas por página
      * @return respuesta HTTP 200 con la página de plantillas y su marca temporal
      */
+    @Operation(
+            summary = "Filtra planes preventivos por disponibilidad",
+            description = "Devuelve una página de plantillas preventivas según estén activas o inactivas para nuevas asignaciones."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Planes preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El estado o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-status")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanResponse>>> findPreventivePlansByActive(
+            @Parameter(
+                    description = "Disponibilidad del plan para nuevas asignaciones.",
+                    example = "true"
+            )
             @RequestParam("active")
             boolean active,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -114,6 +213,10 @@ public class PreventivePlanController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de planes preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -148,8 +251,34 @@ public class PreventivePlanController {
      * @return respuesta HTTP 200 con la página de plantillas coincidentes y su marca
      * temporal
      */
+    @Operation(
+            summary = "Filtra planes preventivos por nombre",
+            description = "Devuelve una página de plantillas preventivas cuyo nombre contiene el texto indicado, sin distinguir mayúsculas de minúsculas."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Planes preventivos obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El nombre o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @GetMapping("/by-name")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanResponse>>> findPreventivePlansByName(
+            @Parameter(
+                    description = "Texto parcial por el que filtrar el nombre del plan preventivo.",
+                    example = "revisión"
+            )
             @RequestParam("name")
             @NotBlank(message = "El nombre es obligatorio")
             @Size(
@@ -159,6 +288,10 @@ public class PreventivePlanController {
             )
             String name,
 
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
             @RequestParam(
                     name = "page",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
@@ -169,6 +302,10 @@ public class PreventivePlanController {
             )
             int page,
 
+            @Parameter(
+                    description = "Número de planes preventivos por página.",
+                    example = "20"
+            )
             @RequestParam(
                     name = "size",
                     defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
@@ -198,6 +335,28 @@ public class PreventivePlanController {
      * @return respuesta HTTP 201 con la plantilla creada y la cabecera {@code Location} del
      * recurso
      */
+    @Operation(
+            summary = "Crea un plan preventivo",
+            description = "Crea una plantilla preventiva independiente de los activos y devuelve su ubicación en la cabecera Location."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "201",
+                    description = "Plan preventivo creado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "La solicitud no es válida."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
     @PostMapping
     public ResponseEntity<ApiSuccessResponse<PreventivePlanResponse>> createPreventivePlan(
             @Valid
@@ -225,8 +384,38 @@ public class PreventivePlanController {
      * @param request datos validados con los que actualizar la plantilla
      * @return respuesta HTTP 200 con la plantilla actualizada y su marca temporal
      */
+    @Operation(
+            summary = "Actualiza un plan preventivo",
+            description = "Actualiza completamente los datos y la disponibilidad de una plantilla preventiva."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Plan preventivo actualizado correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El identificador o la solicitud no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un plan preventivo con el identificador indicado."
+            )
+    })
     @PutMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<PreventivePlanResponse>> updatePreventivePlan(
+            @Parameter(
+                    description = "Identificador técnico del plan preventivo.",
+                    example = "1"
+            )
             @PathVariable
             @Positive(message = "El identificador debe ser mayor que cero.")
             Long id,
