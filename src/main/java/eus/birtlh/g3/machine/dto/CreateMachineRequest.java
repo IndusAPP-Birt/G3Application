@@ -1,6 +1,7 @@
 package eus.birtlh.g3.machine.dto;
 
 import eus.birtlh.g3.machine.MachineValidationConstraints;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PastOrPresent;
@@ -24,7 +25,15 @@ import java.util.Locale;
  * @param location ubicación de la máquina; puede ser {@code null}
  * @param commissionedAt fecha de puesta en servicio de la máquina
  */
+@Schema(
+        description = "Datos necesarios para registrar una máquina industrial."
+)
 public record CreateMachineRequest(
+        @Schema(
+                description = "Código patrimonial único de la máquina.",
+                example = "MAQ-0001",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotBlank(message = "El código patrimonial es obligatorio.")
         @Size(
                 min = MachineValidationConstraints.MIN_ASSET_CODE_LENGTH,
@@ -33,6 +42,11 @@ public record CreateMachineRequest(
         )
         String assetCode,
 
+        @Schema(
+                description = "Nombre descriptivo de la máquina.",
+                example = "Torno CNC 1",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotBlank(message = "El nombre es obligatorio.")
         @Size(
                 min = MachineValidationConstraints.MIN_NAME_LENGTH,
@@ -41,6 +55,10 @@ public record CreateMachineRequest(
         )
         String name,
 
+        @Schema(
+                description = "Fabricante de la máquina.",
+                example = "Fagor Automation"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_MANUFACTURER_LENGTH,
                 max = MachineValidationConstraints.MAX_MANUFACTURER_LENGTH,
@@ -48,6 +66,10 @@ public record CreateMachineRequest(
         )
         String manufacturer,
 
+        @Schema(
+                description = "Modelo de la máquina.",
+                example = "Modelo-001"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_MODEL_LENGTH,
                 max = MachineValidationConstraints.MAX_MODEL_LENGTH,
@@ -55,6 +77,10 @@ public record CreateMachineRequest(
         )
         String model,
 
+        @Schema(
+                description = "Número de serie de la máquina.",
+                example = "SN-MAQ-0001"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_SERIAL_NUMBER_LENGTH,
                 max = MachineValidationConstraints.MAX_SERIAL_NUMBER_LENGTH,
@@ -62,6 +88,10 @@ public record CreateMachineRequest(
         )
         String serialNumber,
 
+        @Schema(
+                description = "Ubicación física de la máquina.",
+                example = "Planta 1 - Nave 1"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_LOCATION_LENGTH,
                 max = MachineValidationConstraints.MAX_LOCATION_LENGTH,
@@ -69,6 +99,11 @@ public record CreateMachineRequest(
         )
         String location,
 
+        @Schema(
+                description = "Fecha de puesta en servicio.",
+                example = "2025-01-15",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotNull(message = "La fecha de puesta en servicio es obligatoria.")
         @PastOrPresent(message = "La fecha de puesta en servicio no puede ser futura.")
         LocalDate commissionedAt

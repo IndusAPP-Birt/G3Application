@@ -3,6 +3,7 @@ package eus.birtlh.g3.machine.dto;
 import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.machine.MachineValidationConstraints;
+import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -22,7 +23,15 @@ import jakarta.validation.constraints.Size;
  * @param location ubicación de la máquina; puede ser {@code null}
  * @param status estado operativo que el administrador asigna a la máquina
  */
+@Schema(
+        description = "Datos administrativos con los que se actualiza una máquina."
+)
 public record UpdateMachineRequest(
+        @Schema(
+                description = "Nombre descriptivo de la máquina.",
+                example = "Torno CNC 1",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotBlank(message = "El nombre es obligatorio.")
         @Size(
                 min = MachineValidationConstraints.MIN_NAME_LENGTH,
@@ -31,6 +40,10 @@ public record UpdateMachineRequest(
         )
         String name,
 
+        @Schema(
+                description = "Fabricante de la máquina.",
+                example = "Fagor Automation"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_MANUFACTURER_LENGTH,
                 max = MachineValidationConstraints.MAX_MANUFACTURER_LENGTH,
@@ -38,6 +51,10 @@ public record UpdateMachineRequest(
         )
         String manufacturer,
 
+        @Schema(
+                description = "Modelo de la máquina.",
+                example = "Modelo-001"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_MODEL_LENGTH,
                 max = MachineValidationConstraints.MAX_MODEL_LENGTH,
@@ -45,6 +62,10 @@ public record UpdateMachineRequest(
         )
         String model,
 
+        @Schema(
+                description = "Número de serie de la máquina.",
+                example = "SN-MAQ-0001"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_SERIAL_NUMBER_LENGTH,
                 max = MachineValidationConstraints.MAX_SERIAL_NUMBER_LENGTH,
@@ -52,6 +73,10 @@ public record UpdateMachineRequest(
         )
         String serialNumber,
 
+        @Schema(
+                description = "Ubicación física de la máquina.",
+                example = "Planta 1 - Nave 1"
+        )
         @Size(
                 min = MachineValidationConstraints.MIN_LOCATION_LENGTH,
                 max = MachineValidationConstraints.MAX_LOCATION_LENGTH,
@@ -59,6 +84,11 @@ public record UpdateMachineRequest(
         )
         String location,
 
+        @Schema(
+                description = "Estado operativo de la máquina.",
+                example = "ACTIVE",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
         @NotNull(message = "El estado es obligatorio.")
         MachineStatus status
 ) {
