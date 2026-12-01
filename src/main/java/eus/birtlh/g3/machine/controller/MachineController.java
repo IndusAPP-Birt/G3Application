@@ -382,7 +382,7 @@ public class MachineController {
             )
     })
     @GetMapping("/by-status")
-    public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findByMachineStatus(
+    public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findMachinesByStatus(
             @Parameter(
                     description = "Estado operativo por el que se filtran las máquinas.",
                     example = "ACTIVE"
