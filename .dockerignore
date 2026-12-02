@@ -1,5 +1,28 @@
+# Control de versiones
 .git
+
+# Entornos de desarrollo
 .idea
-target
+.vscode
 *.iml
+*.iws
+*.ipr
+
+# Artefactos de compilación
+target/
+
+# Archivos locales
+.DS_Store
+
+# Configuración externa y secretos
+.env
+.env.*
+
+# Documentación
 README.md
+README_.md
+HELP.md
+docs/
+
+# Colecciones de peticiones HTTP
+postman/

@@ -10,9 +10,12 @@
 	</parent>
 	<groupId>eus.birtlh</groupId>
 	<artifactId>g3</artifactId>
-	<version>0.0.1-SNAPSHOT</version>
-	<name/>
-	<description/>
+	<version>0.1.0</version>
+	<name>G3 - IndusAPP Backend</name>
+	<description>
+		API REST para la gestión del mantenimiento preventivo
+		de activos industriales y sus incidencias asociadas.
+	</description>
 	<url/>
 	<licenses>
 		<license/>
@@ -116,6 +119,14 @@
 			<plugin>
 				<groupId>org.springframework.boot</groupId>
 				<artifactId>spring-boot-maven-plugin</artifactId>
+				<executions>
+					<execution>
+						<id>build-info</id>
+						<goals>
+							<goal>build-info</goal>
+						</goals>
+					</execution>
+				</executions>
 			</plugin>
 			<plugin>
 				<groupId>org.apache.maven.plugins</groupId>
