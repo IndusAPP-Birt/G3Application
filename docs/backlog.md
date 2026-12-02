@@ -1,0 +1,84 @@
+# G3 — Backlog técnico
+
+Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental.
+
+## Seguridad y restricciones funcionales
+
+| ID | Mejora | Prioridad | Estado |
+|---|---|---|---|
+| SEG-01 | Protección de cuentas administrativas | Alta | Pendiente |
+| SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
+| SEG-03 | Habilitación del inspector destinatario | Alta | Pendiente |
+| SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
+| SEG-05 | Consulta de incidencias por inspector asignado | Alta | Pendiente |
+| SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
+| SEG-07 | Política CORS | Alta | Pendiente |
+| SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
+| SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
+
+### SEG-01 — Cuentas administrativas
+
+`UserService`: impedir que el administrador se deshabilite o cambie su propio rol. Permitir deshabilitar o cambiar el rol de otro administrador solo si permanece al menos uno habilitado. Garantizar esta condición también ante operaciones concurrentes.
+
+### SEG-02 — Activación de asignaciones
+
+`PUT /api/preventive-plan-assignments/{id}`: permitir la activación solo con plan activo y máquina `ACTIVE`. Permitir la desactivación independientemente de ambos estados. Tras validar, reclasificar la actualización como C.
+
+### SEG-03 — Inspector habilitado
+
+`PUT /api/preventives/{id}/assignment`: exigir inspector existente, habilitado y con rol adecuado. Aplicar también a SEG-08. Si falla la validación, no modificar el recurso ni publicar el evento de asignación.
+
+### SEG-04 — Generación automática
+
+`PreventiveGenerationService`: generar únicamente cuando la asignación y el plan estén activos, la máquina esté `ACTIVE` y se cumplan las condiciones temporales. Si no procede la generación, no avanzar `nextDueDate`. Mantener el avance habitual tras una generación correcta.
+
+### SEG-05 — Consulta de incidencias del preventivo
+
+`GET /api/preventives/{preventiveId}/incidents`: mantener acceso global del administrador; limitar al inspector actualmente asignado, comprobando la identidad en el servicio. Denegar con 403 al inspector ajeno; mantener denegación al técnico. Reclasificar el permiso del inspector como C. La consulta del conjunto no concede permisos de gestión individual.
+
+### SEG-06 — Invalidación anticipada de JWT
+
+Invalidar tokens anteriores al deshabilitar cuentas, modificar roles o cambiar contraseñas. La rehabilitación no debe reactivar tokens invalidados. Mantener la validación criptográfica, temporal y de emisor. Solución técnica pendiente; revocación por logout fuera del alcance. Reevaluar prioridad antes de producción real.
+
+### SEG-07 — CORS
+
+Configurar orígenes explícitos y externalizados por entorno; métodos GET, POST, PUT y preflight OPTIONS; cabeceras Authorization, Content-Type y Accept; exposición de Location cuando sea necesaria. Evitar comodines indiscriminados y cookies de autenticación. Integrar con Spring Security sin ampliar permisos. Validar orígenes autorizados y no autorizados antes de completar la integración.
+
+### SEG-08 — Reasignación de inspectores
+
+Permitir al administrador reasignar puntualmente preventivos en `ASSIGNED` o `IN_PROGRESS` a inspectores habilitados. `PENDING` conserva la asignación inicial y `COMPLETED` no admite reasignación. Mantener estado, trabajo, fecha de inicio e incidencias. El inspector anterior pierde los permisos derivados de la asignación y el nuevo los adquiere; actualizar las consultas correspondientes.
+
+No transferir automáticamente las incidencias vinculadas, ni alterar sus técnicos o estados. Se recomienda notificar al nuevo inspector; endpoint, evento y notificación al anterior pendientes de diseño.
+
+### SEG-09 — Reasignación de técnicos
+
+Permitir al inspector asociado vigente reasignar puntualmente técnicos habilitados en `ASSIGNED` o `IN_PROGRESS`. `OPEN` conserva la asignación inicial; `RESOLVED` y `CLOSED` no admiten reasignación. Conservar estado, actuaciones y autores. Actualizar permisos y consultas del técnico anterior y del nuevo. Se recomienda notificar al nuevo técnico; endpoint y detalles del evento pendientes de diseño.
+
+Contemplar el cambio puntual del inspector asociado a una incidencia utilizando la relación existente, sin añadir campos a `Incident`. El inspector vigente podrá asignar y reasignar técnicos. El rol autorizado para cambiar el inspector y los estados compatibles quedan pendientes de definición; revisar también las consultas por comunicador y los permisos afectados. El cambio no se propaga desde el preventivo. Se acepta la posible pérdida de referencia al comunicador original (EVO-02).
+
+Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. El histórico de reasignaciones no es requisito actual.
+
+## Contrato REST
+
+| ID | Observación | Prioridad / estado |
+|---|---|---|
+| API-01 | `POST /api/incidents/{id}/actions` devuelve Location hacia `/api/incidents/{id}/actions/{actionId}`, sin GET individual disponible. Revisar la respuesta o incorporar la consulta. | Baja propuesta / pendiente de revisión |
+| API-02 | Incorporar `WWW-Authenticate: Bearer` a las respuestas 401 del `RestAuthenticationEntryPoint`, conservando el contrato JSON. | Baja / pendiente |
+
+## Evoluciones futuras (fuera del alcance actual)
+
+| ID | Evolución |
+|---|---|
+| EVO-01 | Histórico de asignaciones, reasignaciones y cambios de inspector asociado: recurso, responsable anterior/nuevo, actor, fecha, estado y posible motivo. |
+| EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
+| EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
+
+Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras SEG.
+
+## Seguimiento
+
+Orden recomendado (no obligatorio): SEG-07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09.
+
+Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
+
+Cerrar cada mejora tras verificar los requisitos descritos, casos permitidos y denegados, transiciones, regresiones y concurrencia cuando corresponda; registrar evidencias y actualizar código, documentación, OpenAPI y Postman según impacto. Las pruebas manuales complementan las automatizadas.
