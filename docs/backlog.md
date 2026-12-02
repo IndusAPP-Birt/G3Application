@@ -1,6 +1,6 @@
 # G3 — Backlog técnico
 
-Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental.
+Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental. Las nuevas mejoras FUN y sus decisiones de diseño se registran como propuestas pendientes de confirmación.
 
 ## Seguridad y restricciones funcionales
 
@@ -58,6 +58,29 @@ Contemplar el cambio puntual del inspector asociado a una incidencia utilizando 
 
 Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. El histórico de reasignaciones no es requisito actual.
 
+## Mejoras funcionales e integración
+
+| ID | Mejora | Prioridad propuesta | Estado |
+|---|---|---|---|
+| FUN-01 | Consulta de usuarios habilitados por rol | Alta | Implementada |
+| FUN-02 | Códigos funcionales de entidades | Alta | Pendiente de definición |
+| FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
+
+### FUN-01 — Usuarios habilitados por rol
+
+Implementado `GET /api/users/active-by-role?role=...`, que devuelve una página de usuarios
+habilitados con el rol solicitado. El administrador puede consultar cualquier rol; el inspector
+solo técnicos de mantenimiento; el técnico no puede acceder. La consulta no sustituye las
+validaciones de asignación del backend. Coordinar su uso con SEG-03, SEG-08 y SEG-09.
+
+### FUN-02 — Códigos funcionales
+
+Incorporar códigos funcionales únicos y estables por tipo de entidad para su presentación y localización desde el frontend, manteniendo los IDs técnicos como claves primarias y referencias internas de la API. Reutilizar `assetCode` de máquinas y el código de incidencias existente; definir códigos para usuarios, planes, asignaciones y preventivos, y valorar los de actuaciones. Determinar formatos, generación concurrente, inicialización de datos existentes y consultas por código. No sustituir las comprobaciones de autorización. Alcance y formatos definitivos pendientes de diseño.
+
+### FUN-03 — No conformidad con la resolución
+
+Permitir al inspector asociado vigente rechazar la resolución de una incidencia en estado `RESOLVED`, devolviéndola a `IN_PROGRESS` y notificando la no conformidad al técnico asignado. Mantener técnico, actuaciones y autores; no permitir el rechazo desde `CLOSED`. Propuesta: `PUT /api/incidents/{id}/reject-resolution`. Valorar motivo obligatorio, su conservación y la exigencia de una nueva actuación antes de volver a resolver. Revisar el tratamiento de la fecha de resolución al retroceder de estado, el evento de notificación y la posibilidad de rechazos sucesivos. Coordinar con SEG-09. No requiere nuevos estados; contrato y persistencia de la no conformidad pendientes de diseño.
+
 ## Contrato REST
 
 | ID | Observación | Prioridad / estado |
@@ -77,7 +100,7 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09.
+Orden recomendado (no obligatorio): SEG-07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar su uso con las asignaciones. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance; coordinar FUN-03 con SEG-09.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

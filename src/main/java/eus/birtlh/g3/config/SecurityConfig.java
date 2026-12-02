@@ -58,6 +58,7 @@ public class SecurityConfig {
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
+                        .requestMatchers(HttpMethod.GET, "/api/users/active-by-role").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers("/api/users", "/api/users/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/machines", "/api/machines/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/machines").hasAuthority("ROLE_ADMINISTRATOR")

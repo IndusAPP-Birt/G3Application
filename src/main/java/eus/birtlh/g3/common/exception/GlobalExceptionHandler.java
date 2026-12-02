@@ -13,6 +13,7 @@ import eus.birtlh.g3.preventive.exceptions.execution.*;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanInactiveException;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanNotFoundException;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
+import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
@@ -169,6 +170,21 @@ public class GlobalExceptionHandler {
             UserIsNotMaintenanceTechnicianException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 403 cuando el usuario autenticado no puede realizar una
+     * operación sobre usuarios.
+     *
+     * @param ex excepción que identifica la falta de autorización del usuario autenticado
+     * @return respuesta de error con estado HTTP 403
+     */
+    @ExceptionHandler(UserAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserAccessDeniedException(
+            UserAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
 

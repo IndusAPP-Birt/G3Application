@@ -7,6 +7,7 @@ import eus.birtlh.g3.user.dto.ResetUserPasswordRequest;
 import eus.birtlh.g3.user.dto.UpdateUserRequest;
 import eus.birtlh.g3.user.dto.UserResponse;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
+import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import eus.birtlh.g3.user.mapper.RoleMapper;
 import eus.birtlh.g3.user.mapper.UserMapper;
@@ -209,6 +210,51 @@ public class UserService {
     }
 
     /**
+     * Obtiene una página de usuarios habilitados con el rol solicitado.
+     *
+     * <p>Los administradores pueden consultar cualquier rol. Los inspectores solo pueden
+     * consultar técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
+     *
+     * @param page índice de página basado en cero
+     * @param size número de usuarios por página
+     * @param role rol de los usuarios habilitados que se desea consultar
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @return página de usuarios habilitados con el rol indicado; su contenido puede estar vacío
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws UserAccessDeniedException si el usuario no puede consultar el rol solicitado
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> getActiveUsersByRole(
+            int page,
+            int size,
+            Role role,
+            String authenticatedUserEmail
+    ) {
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        validateActiveUsersByRoleAccess(authenticatedUser, role);
+
+        Page<User> users = userRepository.findByRoleAndEnabledTrue(
+                role,
+                PageRequest.of(page, size, Sort.by("id").ascending())
+        );
+
+        return new PageResponse<>(
+                users.getContent()
+                        .stream()
+                        .map(UserMapper::toResponse)
+                        .toList(),
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalElements(),
+                users.getTotalPages()
+        );
+    }
+
+    /**
      * Crea un usuario a partir de los datos validados de una solicitud administrativa.
      *
      * <p>Codifica la contraseña antes de persistirla y devuelve el usuario creado sin exponer su
@@ -308,5 +354,35 @@ public class UserService {
         userRepository.flush();
 
         return UserMapper.toResponse(user);
+    }
+
+    /**
+     * Comprueba que el usuario autenticado pueda consultar usuarios habilitados con el rol
+     * solicitado.
+     *
+     * <p>La administración puede consultar cualquier rol; un inspector solo puede consultar
+     * técnicos de mantenimiento habilitados.</p>
+     *
+     * @param authenticatedUser usuario autenticado obtenido desde el sujeto del JWT
+     * @param requestRole rol solicitado en la consulta
+     * @throws UserAccessDeniedException si el usuario no tiene permiso para consultar el rol
+     */
+    private void validateActiveUsersByRoleAccess(
+            User authenticatedUser,
+            Role requestRole
+    ) {
+        if (authenticatedUser.getRole() == Role.ROLE_ADMINISTRATOR) {
+            return;
+        }
+
+        boolean isInspectorRequestingMaintenanceTechnicians =
+                authenticatedUser.getRole() == Role.ROLE_INSPECTOR
+                        && requestRole == Role.ROLE_MAINTENANCE_TECHNICIAN;
+
+        if (!isInspectorRequestingMaintenanceTechnicians) {
+            throw new UserAccessDeniedException(
+                    "El usuario autenticado no puede consultar usuarios habilitados con el rol solicitado."
+            );
+        }
     }
 }

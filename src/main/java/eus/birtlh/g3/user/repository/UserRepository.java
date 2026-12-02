@@ -52,6 +52,15 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByRole(Role role, Pageable pageable);
 
     /**
+     * Busca usuarios habilitados según el rol que tienen asignado.
+     *
+     * @param role rol con el que filtrar los usuarios habilitados
+     * @param pageable configuración de página, tamaño y orden solicitados
+     * @return página de usuarios habilitados con el rol indicado; puede no contener resultados
+     */
+    Page<User> findByRoleAndEnabledTrue(Role role, Pageable pageable);
+
+    /**
      * Comprueba si ya existe un usuario con la dirección de correo electrónico indicada.
      *
      * @param email dirección de correo electrónico normalizada que se desea comprobar
