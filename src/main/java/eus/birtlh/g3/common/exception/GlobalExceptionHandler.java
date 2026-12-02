@@ -18,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
@@ -526,6 +527,23 @@ public class GlobalExceptionHandler {
                 .body(ApiErrorResponse.error(
                         "La aplicación no puede devolver una respuesta en el formato solicitado."
                 ));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 401 cuando las credenciales de inicio de sesión no son válidas.
+     *
+     * <p>El mensaje es deliberadamente genérico para no revelar si el correo existe, si la
+     * contraseña es incorrecta o si la cuenta está deshabilitada.</p>
+     *
+     * @param ex excepción de autenticación producida por Spring Security
+     * @return respuesta de error con estado HTTP 401
+     */
+    @ExceptionHandler(AuthenticationException.class)
+    public ResponseEntity<ApiErrorResponse> handleAuthenticationException(
+            AuthenticationException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
+                .body(ApiErrorResponse.error("Credenciales no válidas."));
     }
 
     /**
