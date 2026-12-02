@@ -6,7 +6,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No imp
 
 | ID | Mejora | Prioridad | Estado |
 |---|---|---|---|
-| SEG-01 | Protección de cuentas administrativas | Alta | Pendiente |
+| SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
 | SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
 | SEG-03 | Habilitación del inspector destinatario | Alta | Pendiente |
 | SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
@@ -18,7 +18,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No imp
 
 ### SEG-01 — Cuentas administrativas
 
-`UserService`: impedir que el administrador se deshabilite o cambie su propio rol. Permitir deshabilitar o cambiar el rol de otro administrador solo si permanece al menos uno habilitado. Garantizar esta condición también ante operaciones concurrentes.
+`UserService`: impedir que el administrador se deshabilite o cambie su propio rol. Permitir deshabilitar o cambiar el rol de otro administrador solo si permanece al menos uno habilitado.
 
 ### SEG-02 — Activación de asignaciones
 

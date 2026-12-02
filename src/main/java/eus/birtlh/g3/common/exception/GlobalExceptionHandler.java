@@ -12,6 +12,7 @@ import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentNo
 import eus.birtlh.g3.preventive.exceptions.execution.*;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanInactiveException;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanNotFoundException;
+import eus.birtlh.g3.user.exception.AdministrativeAccountProtectionException;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
 import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
@@ -288,6 +289,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidIncidentStatusTransitionException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidIncidentStatusTransitionException(
             InvalidIncidentStatusTransitionException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 409 cuando una actualización vulnera la protección de una
+     * cuenta administrativa.
+     *
+     * @param ex excepción que identifica la regla administrativa vulnerada
+     * @return respuesta de error con estado HTTP 409
+     */
+    @ExceptionHandler(AdministrativeAccountProtectionException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdministrativeAccountProtectionException(
+            AdministrativeAccountProtectionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));

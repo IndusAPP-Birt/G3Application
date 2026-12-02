@@ -61,6 +61,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByRoleAndEnabledTrue(Role role, Pageable pageable);
 
     /**
+     * Cuenta los usuarios habilitados que tienen asignado el rol indicado.
+     *
+     * @param role rol de los usuarios habilitados que se desea contar
+     * @return número de usuarios habilitados con el rol indicado
+     */
+    long countByRoleAndEnabledTrue(Role role);
+
+    /**
      * Comprueba si ya existe un usuario con la dirección de correo electrónico indicada.
      *
      * @param email dirección de correo electrónico normalizada que se desea comprobar

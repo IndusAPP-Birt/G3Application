@@ -665,7 +665,7 @@ public class UserController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El correo electrónico pertenece a otro usuario."
+                    description = "El correo electrónico pertenece a otro usuario o la actualización vulnera la protección de cuentas administrativas."
             )
     })
     @PutMapping("/{id}")
@@ -679,11 +679,14 @@ public class UserController {
             Long id,
 
             @Valid
-            @RequestBody UpdateUserRequest request
+            @RequestBody UpdateUserRequest request,
+
+            @AuthenticationPrincipal
+            Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.updateUser(id, request),
+                        userService.updateUser(id, request, jwt.getSubject()),
                         "Usuario actualizado correctamente."
                 )
         );
