@@ -16,7 +16,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 public record AuthResponse(
         @Schema(
                 description = "Token JWT que debe enviarse en las peticiones autenticadas.",
-                example = "eyJhbGciOiJSUzI1NiJ9..."
+                example = "eyJhbGciOiJIUzI1NiJ9..."
         )
         String accessToken,
 
@@ -28,7 +28,7 @@ public record AuthResponse(
 
         @Schema(
                 description = "Duración de validez del token, expresada en segundos.",
-                example = "3600",
+                example = "900",
                 format = "int64"
         )
         long expiresIn
