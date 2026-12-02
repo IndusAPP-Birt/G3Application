@@ -55,7 +55,7 @@
       "item": [
         {
           "name": "Iniciar sesión",
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["const response = pm.response.json();", "pm.test(\"La respuesta incluye un token JWT\", () => pm.expect(response.data.accessToken).to.be.a(\"string\").and.not.empty);", "pm.collectionVariables.set(\"accessToken\", response.data.accessToken);"]}}],
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.unset(\"accessToken\");", "", "pm.test(\"El inicio de sesión devuelve HTTP 200\", function () {", "    pm.response.to.have.status(200);", "});", "", "if (pm.response.code === 200) {", "    const response = pm.response.json();", "    const accessToken = response.data?.accessToken;", "", "    pm.test(\"La respuesta incluye un token JWT\", function () {", "        pm.expect(accessToken).to.be.a(\"string\").and.not.empty;", "    });", "", "    if (typeof accessToken === \"string\" && accessToken.length > 0) {", "        pm.collectionVariables.set(\"accessToken\", accessToken);", "    }", "}"]}}],
           "request": {"auth": {"type": "noauth"}, "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"}, "url": "{{baseUrl}}/api/auth/login"}
         }
       ]
