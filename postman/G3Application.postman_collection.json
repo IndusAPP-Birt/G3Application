@@ -1,15 +1,11 @@
 {
   "info": {
     "_postman_id": "f194a86d-ef88-4a50-a079-d662dc4030f2",
-    "name": "G3 API - Local",
-    "description": "Colección completa para el servicio local. Ajusta las variables antes de ejecutar operaciones que dependen de identificadores existentes. Para el flujo de incidencias, usa un token de inspector al comunicar, asignar o cerrar y uno del técnico asignado al iniciar, registrar actuaciones o resolver.",
+    "name": "G3 API",
+    "description": "Colección completa para G3. Selecciona un entorno de Postman antes de usarla y ajusta las variables que dependan de identificadores existentes. Para el flujo de incidencias, usa un token de inspector al comunicar, asignar o cerrar y uno del técnico asignado al iniciar, registrar actuaciones o resolver.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
-    {"key": "baseUrl", "value": "http://localhost:8080"},
-    {"key": "accessToken", "value": ""},
-    {"key": "loginEmail", "value": ""},
-    {"key": "loginPassword", "value": ""},
     {"key": "page", "value": "0"},
     {"key": "size", "value": "20"},
     {"key": "userId", "value": "1"},
@@ -55,7 +51,7 @@
       "item": [
         {
           "name": "Iniciar sesión",
-          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.collectionVariables.unset(\"accessToken\");", "", "pm.test(\"El inicio de sesión devuelve HTTP 200\", function () {", "    pm.response.to.have.status(200);", "});", "", "if (pm.response.code === 200) {", "    const response = pm.response.json();", "    const accessToken = response.data?.accessToken;", "", "    pm.test(\"La respuesta incluye un token JWT\", function () {", "        pm.expect(accessToken).to.be.a(\"string\").and.not.empty;", "    });", "", "    if (typeof accessToken === \"string\" && accessToken.length > 0) {", "        pm.collectionVariables.set(\"accessToken\", accessToken);", "    }", "}"]}}],
+          "event": [{"listen": "test", "script": {"type": "text/javascript", "exec": ["pm.environment.unset(\"accessToken\");", "", "pm.test(\"El inicio de sesión devuelve HTTP 200\", function () {", "    pm.response.to.have.status(200);", "});", "", "if (pm.response.code === 200) {", "    const response = pm.response.json();", "    const accessToken = response.data?.accessToken;", "", "    pm.test(\"La respuesta incluye un token JWT\", function () {", "        pm.expect(accessToken).to.be.a(\"string\").and.not.empty;", "    });", "", "    if (typeof accessToken === \"string\" && accessToken.length > 0) {", "        pm.environment.set(\"accessToken\", accessToken);", "    }", "}"]}}],
           "request": {"auth": {"type": "noauth"}, "method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"email\": \"{{loginEmail}}\",\n  \"password\": \"{{loginPassword}}\"\n}"}, "url": "{{baseUrl}}/api/auth/login"}
         }
       ]
