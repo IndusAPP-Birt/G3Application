@@ -16,7 +16,6 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
-import lombok.extern.slf4j.Slf4j;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -34,7 +33,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @RequestMapping("/api/auth")
 @RequiredArgsConstructor
-@Slf4j
 public class AuthController {
 
     private final AuthService authService;
@@ -115,6 +113,12 @@ public class AuthController {
      * <p>En producción usa {@code CF-Connecting-IP}; en entornos sin proxy, como el
      * desarrollo local, usa la dirección remota de la conexión.</p>
      *
+     * <p>La cabecera {@code CF-Connecting-IP} se utiliza únicamente en el despliegue
+     * tras Cloudflare, donde representa la dirección pública del cliente. Su uso fue
+     * verificado en Render comparando temporalmente el valor recibido con la IP pública
+     * del cliente. No se conserva dicho registro para evitar almacenar IPs en los logs
+     * de producción.</p>
+     *
      * @param request petición HTTP entrante
      * @return dirección IP del cliente
      */
@@ -122,12 +126,10 @@ public class AuthController {
         String cloudflareClientIp = request.getHeader("CF-Connecting-IP");
 
         if (cloudflareClientIp != null && !cloudflareClientIp.isBlank()) {
-            log.info("IP cliente obtenida de CF-Connecting-IP: {}", cloudflareClientIp);
             return cloudflareClientIp;
         }
 
         String remoteAddress = request.getRemoteAddr();
-        log.info("IP cliente obtenida de la conexión directa: {}", remoteAddress);
         return remoteAddress;
     }
 }
