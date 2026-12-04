@@ -1,0 +1,24 @@
+# Changelog
+
+## [0.2.0] - 2026-12-04
+
+### Added
+
+- **SEG-01:** protección de cuentas administrativas: un administrador no puede
+  deshabilitarse ni cambiar su propio rol, y debe permanecer al menos un
+  administrador habilitado.
+- **FUN-01:** consulta paginada de usuarios habilitados por rol mediante
+  `GET /api/users/active-by-role` con las restricciones de acceso definidas.
+- **SEG-03:** validación de que el inspector asignado a un preventivo está
+  habilitado, además de existir y tener el rol adecuado.
+- **SEG-10:** límite temporal de intentos fallidos de inicio de sesión por
+  correo electrónico normalizado e IP cliente, con respuesta `429` y cabecera
+  `Retry-After`.
+- **SEG-11:** notificación por correo a los administradores habilitados cuando
+  una combinación de correo electrónico e IP pasa a estar bloqueada.
+
+### Changed
+
+- La protección de inicio de sesión usa `CF-Connecting-IP` detrás de
+  Cloudflare en Render para identificar la IP pública del cliente y conserva
+  la dirección remota de la conexión como alternativa en local.

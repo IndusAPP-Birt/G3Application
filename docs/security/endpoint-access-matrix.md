@@ -1,6 +1,6 @@
 # G3 — Matriz de acceso a endpoints
 
-Backend 0.1.0 · Permisos implementados (revisión estática).
+Backend 0.2.0 · Permisos implementados (revisión estática).
 
 A: administrador · I: inspector · T: técnico de mantenimiento.
 

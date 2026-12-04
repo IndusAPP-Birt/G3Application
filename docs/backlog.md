@@ -1,6 +1,6 @@
 # G3 — Backlog técnico
 
-Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental. Las nuevas mejoras FUN y sus decisiones de diseño se registran como propuestas pendientes de confirmación.
+Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental. Las nuevas mejoras FUN y sus decisiones de diseño se registran como propuestas pendientes de confirmación.
 
 ## Seguridad y restricciones funcionales
 

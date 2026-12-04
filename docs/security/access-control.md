@@ -1,6 +1,6 @@
 # G3 — Modelo de control de acceso
 
-**Versión de referencia:** `0.1.0` · Análisis estático; validación automatizada pendiente.
+**Versión de referencia:** `0.2.0` · Análisis estático; validación automatizada pendiente.
 
 G3 utiliza Spring Security, JWT y control de acceso basado en roles (RBAC), complementado con comprobaciones sobre los recursos en la capa de servicios.
 
