@@ -711,7 +711,7 @@ public class PreventiveController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador, la solicitud o el inspector indicado no son válidos."
+                    description = "El identificador, la solicitud o el inspector indicado no son válidos, o el inspector está deshabilitado."
             ),
             @ApiResponse(
                     responseCode = "401",

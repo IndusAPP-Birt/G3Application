@@ -1,24 +1,26 @@
 # G3 — Backlog técnico
 
-Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental.
+Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No implica implementación ni validación. Prioridades y estados según la última revisión documental. Las nuevas mejoras FUN y sus decisiones de diseño se registran como propuestas pendientes de confirmación.
 
 ## Seguridad y restricciones funcionales
 
 | ID | Mejora | Prioridad | Estado |
 |---|---|---|---|
-| SEG-01 | Protección de cuentas administrativas | Alta | Pendiente |
+| SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
 | SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
-| SEG-03 | Habilitación del inspector destinatario | Alta | Pendiente |
+| SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
 | SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
 | SEG-05 | Consulta de incidencias por inspector asignado | Alta | Pendiente |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
+| SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
+| SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
 
 ### SEG-01 — Cuentas administrativas
 
-`UserService`: impedir que el administrador se deshabilite o cambie su propio rol. Permitir deshabilitar o cambiar el rol de otro administrador solo si permanece al menos uno habilitado. Garantizar esta condición también ante operaciones concurrentes.
+`UserService`: impedir que el administrador se deshabilite o cambie su propio rol. Permitir deshabilitar o cambiar el rol de otro administrador solo si permanece al menos uno habilitado.
 
 ### SEG-02 — Activación de asignaciones
 
@@ -56,7 +58,42 @@ Permitir al inspector asociado vigente reasignar puntualmente técnicos habilita
 
 Contemplar el cambio puntual del inspector asociado a una incidencia utilizando la relación existente, sin añadir campos a `Incident`. El inspector vigente podrá asignar y reasignar técnicos. El rol autorizado para cambiar el inspector y los estados compatibles quedan pendientes de definición; revisar también las consultas por comunicador y los permisos afectados. El cambio no se propaga desde el preventivo. Se acepta la posible pérdida de referencia al comunicador original (EVO-02).
 
-Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. El histórico de reasignaciones no es requisito actual.
+Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. Coordinar la validación del técnico con API-03. El histórico de reasignaciones no es requisito actual.
+
+### SEG-10 — Limitación temporal de inicio de sesión
+
+Limitar los intentos fallidos de `POST /api/auth/login` mediante una caché local Caffeine. Contabilizar los fallos por correo electrónico normalizado e IP cliente; tras alcanzar el umbral configurado dentro de una ventana temporal, bloquear nuevos intentos durante un periodo limitado. En caso de bloqueo, devolver HTTP 429 con `Retry-After`; eliminar el contador tras un inicio de sesión correcto.
+
+Externalizar umbral, ventana, duración del bloqueo y tamaño máximo de caché. No registrar contraseñas ni datos sensibles en logs. La solución es válida con una única instancia de la API: se reinicia al redeploy o reinicio y no se comparte entre réplicas. Si se escala horizontalmente, sustituir el estado local por Redis o aplicar el límite en un proxy/WAF. No deshabilita cuentas ni revoca JWT.
+
+### SEG-11 — Notificación de bloqueos temporales de inicio de sesión
+
+Al pasar una combinación de correo electrónico e IP cliente de no bloqueada a bloqueada por SEG-10, publicar un único evento de dominio con el correo normalizado, la IP, el instante y el fin del bloqueo. No publicar eventos adicionales mientras el mismo bloqueo siga vigente, ni incluir contraseñas o credenciales en eventos, logs o notificaciones.
+
+Notificar el bloqueo a los administradores habilitados y valorar también el chat central de Telegram. Definir destinatarios, canal o canales, contenido y tratamiento de errores sin afectar al bloqueo ni a la respuesta de login. El bloqueo es temporal para la combinación de correo e IP; no implica deshabilitar la cuenta. Depende de SEG-10.
+
+## Mejoras funcionales e integración
+
+| ID | Mejora | Prioridad propuesta | Estado |
+|---|---|---|---|
+| FUN-01 | Consulta de usuarios habilitados por rol | Alta | Implementada |
+| FUN-02 | Códigos funcionales de entidades | Alta | Pendiente de definición |
+| FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
+
+### FUN-01 — Usuarios habilitados por rol
+
+Implementado `GET /api/users/active-by-role?role=...`, que devuelve una página de usuarios
+habilitados con el rol solicitado. El administrador puede consultar cualquier rol; el inspector
+solo técnicos de mantenimiento; el técnico no puede acceder. La consulta no sustituye las
+validaciones de asignación del backend. Coordinar su uso con SEG-03, SEG-08 y SEG-09.
+
+### FUN-02 — Códigos funcionales
+
+Incorporar códigos funcionales únicos y estables por tipo de entidad para su presentación y localización desde el frontend, manteniendo los IDs técnicos como claves primarias y referencias internas de la API. Reutilizar `assetCode` de máquinas y el código de incidencias existente; definir códigos para usuarios, planes, asignaciones y preventivos, y valorar los de actuaciones. Determinar formatos, generación concurrente, inicialización de datos existentes y consultas por código. No sustituir las comprobaciones de autorización. Alcance y formatos definitivos pendientes de diseño.
+
+### FUN-03 — No conformidad con la resolución
+
+Permitir al inspector asociado vigente rechazar la resolución de una incidencia en estado `RESOLVED`, devolviéndola a `IN_PROGRESS` y notificando la no conformidad al técnico asignado. Mantener técnico, actuaciones y autores; no permitir el rechazo desde `CLOSED`. Propuesta: `PUT /api/incidents/{id}/reject-resolution`. Valorar motivo obligatorio, su conservación y la exigencia de una nueva actuación antes de volver a resolver. Revisar el tratamiento de la fecha de resolución al retroceder de estado, el evento de notificación y la posibilidad de rechazos sucesivos. Coordinar con SEG-09. No requiere nuevos estados; contrato y persistencia de la no conformidad pendientes de diseño.
 
 ## Contrato REST
 
@@ -64,6 +101,11 @@ Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunqu
 |---|---|---|
 | API-01 | `POST /api/incidents/{id}/actions` devuelve Location hacia `/api/incidents/{id}/actions/{actionId}`, sin GET individual disponible. Revisar la respuesta o incorporar la consulta. | Baja propuesta / pendiente de revisión |
 | API-02 | Incorporar `WWW-Authenticate: Bearer` a las respuestas 401 del `RestAuthenticationEntryPoint`, conservando el contrato JSON. | Baja / pendiente |
+| API-03 | Distinguir técnico sin rol adecuado de técnico deshabilitado al asignar incidencias. | Baja propuesta / pendiente |
+
+### API-03 — Elegibilidad del técnico asignado
+
+En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la futura reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
 
 ## Evoluciones futuras (fuera del alcance actual)
 
@@ -77,7 +119,7 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09.
+Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar FUN-03 con SEG-09. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

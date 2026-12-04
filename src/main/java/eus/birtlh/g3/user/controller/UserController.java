@@ -480,6 +480,100 @@ public class UserController {
     }
 
     /**
+     * Obtiene usuarios habilitados con el rol solicitado.
+     *
+     * <p>La administración puede consultar cualquier rol. Un inspector solo puede consultar
+     * técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
+     *
+     * @param role rol de los usuarios habilitados que se desea consultar
+     * @param page índice de página basado en cero
+     * @param size número de usuarios por página
+     * @param jwt token JWT validado del que se obtiene el usuario autenticado
+     * @return respuesta HTTP 200 con la página de usuarios habilitados y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene usuarios habilitados por rol",
+            description = """
+                Devuelve usuarios habilitados con el rol solicitado.
+                La administración puede consultar cualquier rol y un inspector solo técnicos de
+                mantenimiento habilitados.
+                """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuarios habilitados obtenidos correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El rol o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "El usuario autenticado no puede consultar usuarios habilitados con el rol solicitado."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe el usuario identificado por el JWT."
+            )
+    })
+    @GetMapping("/active-by-role")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findActiveUsersByRole(
+            @Parameter(
+                    description = "Rol por el que se filtran los usuarios.",
+                    example = "ROLE_INSPECTOR"
+            )
+            @RequestParam("role")
+            Role role,
+
+            @Parameter(
+                    description = "Índice de página basado en cero.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        userService.getActiveUsersByRole(page, size, role, jwt.getSubject()),
+                        "Usuarios obtenidos correctamente."
+                )
+        );
+    }
+
+    /**
      * Crea un usuario a partir de una solicitud administrativa validada.
      *
      * @param request datos del usuario que se desea crear
@@ -571,7 +665,7 @@ public class UserController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El correo electrónico pertenece a otro usuario."
+                    description = "El correo electrónico pertenece a otro usuario o la actualización vulnera la protección de cuentas administrativas."
             )
     })
     @PutMapping("/{id}")
@@ -585,11 +679,14 @@ public class UserController {
             Long id,
 
             @Valid
-            @RequestBody UpdateUserRequest request
+            @RequestBody UpdateUserRequest request,
+
+            @AuthenticationPrincipal
+            Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.updateUser(id, request),
+                        userService.updateUser(id, request, jwt.getSubject()),
                         "Usuario actualizado correctamente."
                 )
         );

@@ -6,7 +6,9 @@ import eus.birtlh.g3.user.dto.CreateUserRequest;
 import eus.birtlh.g3.user.dto.ResetUserPasswordRequest;
 import eus.birtlh.g3.user.dto.UpdateUserRequest;
 import eus.birtlh.g3.user.dto.UserResponse;
+import eus.birtlh.g3.user.exception.AdministrativeAccountProtectionException;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
+import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import eus.birtlh.g3.user.mapper.RoleMapper;
 import eus.birtlh.g3.user.mapper.UserMapper;
@@ -209,6 +211,51 @@ public class UserService {
     }
 
     /**
+     * Obtiene una página de usuarios habilitados con el rol solicitado.
+     *
+     * <p>Los administradores pueden consultar cualquier rol. Los inspectores solo pueden
+     * consultar técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
+     *
+     * @param page índice de página basado en cero
+     * @param size número de usuarios por página
+     * @param role rol de los usuarios habilitados que se desea consultar
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @return página de usuarios habilitados con el rol indicado; su contenido puede estar vacío
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws UserAccessDeniedException si el usuario no puede consultar el rol solicitado
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<UserResponse> getActiveUsersByRole(
+            int page,
+            int size,
+            Role role,
+            String authenticatedUserEmail
+    ) {
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        validateActiveUsersByRoleAccess(authenticatedUser, role);
+
+        Page<User> users = userRepository.findByRoleAndEnabledTrue(
+                role,
+                PageRequest.of(page, size, Sort.by("id").ascending())
+        );
+
+        return new PageResponse<>(
+                users.getContent()
+                        .stream()
+                        .map(UserMapper::toResponse)
+                        .toList(),
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalElements(),
+                users.getTotalPages()
+        );
+    }
+
+    /**
      * Crea un usuario a partir de los datos validados de una solicitud administrativa.
      *
      * <p>Codifica la contraseña antes de persistirla y devuelve el usuario creado sin exponer su
@@ -242,23 +289,38 @@ public class UserService {
     /**
      * Actualiza los datos administrativos de un usuario, excepto su contraseña.
      *
-     * <p>Comprueba que el correo electrónico no pertenezca a otro usuario y actualiza sus datos,
-     * rol y estado de acceso. La contraseña se actualiza mediante un caso de uso independiente.
-     * Fuerza la sincronización con la base de datos antes de construir la respuesta para incluir
-     * la fecha {@code updatedAt} actualizada.</p>
+     * <p>Comprueba que el correo electrónico no pertenezca a otro usuario y protege las cuentas
+     * administrativas: el administrador autenticado no puede deshabilitarse ni cambiar su propio
+     * rol, y debe permanecer al menos un administrador habilitado. La contraseña se actualiza
+     * mediante un caso de uso independiente. Fuerza la sincronización con la base de datos antes
+     * de construir la respuesta para incluir la fecha {@code updatedAt} actualizada.</p>
      *
      * @param id identificador del usuario que se desea actualizar
      * @param request datos normalizados y validados que sustituyen los datos administrables
+     * @param authenticatedUserEmail correo electrónico incluido como sujeto del JWT administrativo
      * @return DTO público del usuario actualizado
      * @throws UserNotFoundException si no existe un usuario con el identificador indicado
      * @throws EmailAlreadyInUseException si el correo electrónico pertenece a otro usuario
+     * @throws AdministrativeAccountProtectionException si el cambio vulnera la protección de las
+     * cuentas administrativas
      */
     @Transactional
-    public UserResponse updateUser(Long id, UpdateUserRequest request) {
+    public UserResponse updateUser(
+            Long id,
+            UpdateUserRequest request,
+            String authenticatedUserEmail
+    ) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
                         "Usuario con " + id + " no encontrado."
                 ));
+
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        validateAdministrativeAccountUpdate(authenticatedUser, user, request);
 
         if (userRepository.existsByEmailAndIdNot(request.email(), id)) {
             throw new EmailAlreadyInUseException(
@@ -308,5 +370,74 @@ public class UserService {
         userRepository.flush();
 
         return UserMapper.toResponse(user);
+    }
+
+    /**
+     * Comprueba que el usuario autenticado pueda consultar usuarios habilitados con el rol
+     * solicitado.
+     *
+     * <p>La administración puede consultar cualquier rol; un inspector solo puede consultar
+     * técnicos de mantenimiento habilitados.</p>
+     *
+     * @param authenticatedUser usuario autenticado obtenido desde el sujeto del JWT
+     * @param requestRole rol solicitado en la consulta
+     * @throws UserAccessDeniedException si el usuario no tiene permiso para consultar el rol
+     */
+    private void validateActiveUsersByRoleAccess(
+            User authenticatedUser,
+            Role requestRole
+    ) {
+        if (authenticatedUser.getRole() == Role.ROLE_ADMINISTRATOR) {
+            return;
+        }
+
+        boolean isInspectorRequestingMaintenanceTechnicians =
+                authenticatedUser.getRole() == Role.ROLE_INSPECTOR
+                        && requestRole == Role.ROLE_MAINTENANCE_TECHNICIAN;
+
+        if (!isInspectorRequestingMaintenanceTechnicians) {
+            throw new UserAccessDeniedException(
+                    "El usuario autenticado no puede consultar usuarios habilitados con el rol solicitado."
+            );
+        }
+    }
+
+    /**
+     * Comprueba que la actualización no retire el acceso administrativo al propio solicitante ni
+     * deje al sistema sin administradores habilitados.
+     *
+     * @param authenticatedUser administrador autenticado que solicita el cambio
+     * @param targetUser usuario cuyos datos se desean modificar
+     * @param request datos administrativos solicitados
+     * @throws AdministrativeAccountProtectionException si el cambio vulnera una regla de
+     * protección administrativa
+     */
+    private void validateAdministrativeAccountUpdate(
+            User authenticatedUser,
+            User targetUser,
+            UpdateUserRequest request
+    ) {
+        boolean keepsAdministratorEnabled =
+                request.role() == Role.ROLE_ADMINISTRATOR && request.enabled();
+
+        boolean isOwnAccount = authenticatedUser.getId().equals(targetUser.getId());
+
+        if (isOwnAccount && !keepsAdministratorEnabled) {
+            throw new AdministrativeAccountProtectionException(
+                    "Un administrador no puede deshabilitarse ni cambiar su propio rol."
+            );
+        }
+
+        boolean removesEnabledAdministrator =
+                targetUser.getRole() == Role.ROLE_ADMINISTRATOR
+                        && targetUser.isEnabled()
+                        && !keepsAdministratorEnabled;
+
+        if (removesEnabledAdministrator
+                && userRepository.countByRoleAndEnabledTrue(Role.ROLE_ADMINISTRATOR) <= 1) {
+            throw new AdministrativeAccountProtectionException(
+                    "Debe permanecer al menos un administrador habilitado."
+            );
+        }
     }
 }

@@ -6,6 +6,7 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -50,6 +51,31 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * @return página de usuarios con el rol indicado; puede no contener resultados
      */
     Page<User> findByRole(Role role, Pageable pageable);
+
+    /**
+     * Busca usuarios habilitados según el rol que tienen asignado.
+     *
+     * @param role rol con el que filtrar los usuarios habilitados
+     * @param pageable configuración de página, tamaño y orden solicitados
+     * @return página de usuarios habilitados con el rol indicado; puede no contener resultados
+     */
+    Page<User> findByRoleAndEnabledTrue(Role role, Pageable pageable);
+
+    /**
+     * Busca todos los usuarios habilitados con el rol indicado.
+     *
+     * @param role rol con el que filtrar los usuarios habilitados
+     * @return usuarios habilitados que tienen el rol solicitado; puede no contener resultados
+     */
+    List<User> findAllByRoleAndEnabledTrue(Role role);
+
+    /**
+     * Cuenta los usuarios habilitados que tienen asignado el rol indicado.
+     *
+     * @param role rol de los usuarios habilitados que se desea contar
+     * @return número de usuarios habilitados con el rol indicado
+     */
+    long countByRoleAndEnabledTrue(Role role);
 
     /**
      * Comprueba si ya existe un usuario con la dirección de correo electrónico indicada.

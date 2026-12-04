@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>eus.birtlh</groupId>
 	<artifactId>g3</artifactId>
-	<version>0.1.0</version>
+	<version>0.2.0</version>
 	<name>G3 - IndusAPP Backend</name>
 	<description>
 		API REST para la gestión del mantenimiento preventivo
@@ -111,6 +111,10 @@
 			<groupId>org.springdoc</groupId>
 			<artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
 			<version>3.2.1</version>
+		</dependency>
+		<dependency>
+			<groupId>com.github.ben-manes.caffeine</groupId>
+			<artifactId>caffeine</artifactId>
 		</dependency>
 	</dependencies>
 

@@ -6,6 +6,7 @@ import eus.birtlh.g3.preventive.dto.execution.AssignInspectorToPreventiveRequest
 import eus.birtlh.g3.preventive.dto.execution.PreventiveResponse;
 import eus.birtlh.g3.preventive.dto.execution.RecordPreventiveWorkRequest;
 import eus.birtlh.g3.preventive.event.PreventiveAssignedEvent;
+import eus.birtlh.g3.preventive.exceptions.assignment.InspectorDisabledException;
 import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exceptions.execution.InvalidPreventiveDateRangeException;
 import eus.birtlh.g3.preventive.exceptions.execution.InvalidPreventiveStatusTransitionException;
@@ -324,9 +325,9 @@ public class PreventiveService {
      * Asigna un inspector a un preventivo pendiente.
      *
      * <p>Comprueba que el preventivo, el inspector y el administrador autenticado existan, que el
-     * inspector tenga ese rol y que el preventivo esté pendiente. La entidad registra al
-     * inspector y al administrador responsable de la asignación, y cambia su estado a
-     * {@link PreventiveStatus#ASSIGNED}. Tras sincronizar el cambio, publica un
+     * inspector tenga ese rol, esté habilitado y que el preventivo esté pendiente. La entidad
+     * registra al inspector y al administrador responsable de la asignación, y cambia su estado
+     * a {@link PreventiveStatus#ASSIGNED}. Tras sincronizar el cambio, publica un
      * {@link PreventiveAssignedEvent} para que otros módulos reaccionen a la asignación.</p>
      *
      * @param id identificador del preventivo al que se asignará el inspector
@@ -337,6 +338,7 @@ public class PreventiveService {
      * @throws UserNotFoundException si no existe el inspector indicado o el administrador
      *                               autenticado
      * @throws UserIsNotInspectorException si el usuario indicado no tiene el rol de inspector
+     * @throws InspectorDisabledException si el inspector indicado está deshabilitado
      * @throws InvalidPreventiveStatusTransitionException si el preventivo no está pendiente
      */
     @Transactional
@@ -364,6 +366,12 @@ public class PreventiveService {
         if (inspector.getRole() != Role.ROLE_INSPECTOR) {
             throw new UserIsNotInspectorException(
                     "El usuario indicado no tiene el rol de inspector."
+            );
+        }
+
+        if (!inspector.isEnabled()) {
+            throw new InspectorDisabledException(
+                    "El inspector asignado no está habilitado."
             );
         }
 

@@ -1,6 +1,6 @@
 # G3 — Matriz de acceso a endpoints
 
-Backend 0.1.0 · Permisos implementados (revisión estática).
+Backend 0.2.0 · Permisos implementados (revisión estática).
 
 A: administrador · I: inspector · T: técnico de mantenimiento.
 
@@ -144,7 +144,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 
 ## Condiciones y notas
 
-- **[01]** Credenciales válidas para obtener JWT.
+- **[01]** Credenciales válidas para obtener JWT. Los fallos repetidos por correo electrónico e IP cliente activan un bloqueo temporal con `429` y `Retry-After`, y avisan por correo a los administradores habilitados.
 - **[02]** Sin detalles.
 - **[03]** Swagger UI (familia de rutas).
 - **[04]** OpenAPI (familia de rutas).
@@ -155,7 +155,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 - **[09]** Activación sin comprobar plan/máquina (SEG-02).
 - **[10]** Solo asignados al inspector.
 - **[11]** Solo asignados por el administrador autenticado.
-- **[12]** PENDING; rol inspector. Habilitación y reasignación pendientes (SEG-03, SEG-08).
+- **[12]** PENDING; inspector habilitado y con rol adecuado. Reasignación pendiente (SEG-08).
 - **[13]** Inspector asignado; ASSIGNED.
 - **[14]** Inspector asignado; IN_PROGRESS.
 - **[15]** Inspector asignado; IN_PROGRESS; trabajo registrado.
@@ -174,7 +174,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 
 ## Uso
 
-- `401`: autenticación ausente o inválida; `403`: acceso denegado; `409`: conflicto de estado, cuando corresponda.
+- `401`: autenticación ausente o inválida; `403`: acceso denegado; `409`: conflicto de estado, cuando corresponda; `429`: límite temporal de intentos de inicio de sesión superado.
 - Swagger y OpenAPI son familias de rutas; GET indica su uso habitual, no una restricción de método.
 - Las peticiones sin regla de autorización coincidente se deniegan. No se incluyen operaciones futuras.
 - Fuentes: `SecurityConfig.java`, controladores REST, servicios y `application.properties`. Sin pruebas dinámicas ni comprobación del despliegue.

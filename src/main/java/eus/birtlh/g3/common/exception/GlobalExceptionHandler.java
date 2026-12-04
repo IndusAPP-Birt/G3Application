@@ -1,20 +1,25 @@
 package eus.birtlh.g3.common.exception;
 
+import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
 import eus.birtlh.g3.machine.exception.MachineNotFoundException;
 import eus.birtlh.g3.machine.exception.SerialNumberAlreadyInUseException;
+import eus.birtlh.g3.preventive.exceptions.assignment.InspectorDisabledException;
 import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentAlreadyExistsException;
 import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentNotFoundException;
 import eus.birtlh.g3.preventive.exceptions.execution.*;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanInactiveException;
 import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanNotFoundException;
+import eus.birtlh.g3.user.exception.AdministrativeAccountProtectionException;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
+import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -30,6 +35,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -158,6 +165,21 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Devuelve una respuesta HTTP 400 cuando el inspector seleccionado para una asignación está
+     * deshabilitado.
+     *
+     * @param ex excepción que identifica el estado no válido del inspector
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(InspectorDisabledException.class)
+    public ResponseEntity<ApiErrorResponse> handleInspectorDisabledException(
+            InspectorDisabledException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
      * Devuelve una respuesta HTTP 400 cuando el usuario seleccionado para una asignación no es
      * un técnico de mantenimiento habilitado.
      *
@@ -169,6 +191,21 @@ public class GlobalExceptionHandler {
             UserIsNotMaintenanceTechnicianException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 403 cuando el usuario autenticado no puede realizar una
+     * operación sobre usuarios.
+     *
+     * @param ex excepción que identifica la falta de autorización del usuario autenticado
+     * @return respuesta de error con estado HTTP 403
+     */
+    @ExceptionHandler(UserAccessDeniedException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserAccessDeniedException(
+            UserAccessDeniedException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
@@ -272,6 +309,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidIncidentStatusTransitionException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidIncidentStatusTransitionException(
             InvalidIncidentStatusTransitionException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.CONFLICT)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 409 cuando una actualización vulnera la protección de una
+     * cuenta administrativa.
+     *
+     * @param ex excepción que identifica la regla administrativa vulnerada
+     * @return respuesta de error con estado HTTP 409
+     */
+    @ExceptionHandler(AdministrativeAccountProtectionException.class)
+    public ResponseEntity<ApiErrorResponse> handleAdministrativeAccountProtectionException(
+            AdministrativeAccountProtectionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -527,6 +579,30 @@ public class GlobalExceptionHandler {
                 .body(ApiErrorResponse.error(
                         "La aplicación no puede devolver una respuesta en el formato solicitado."
                 ));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 429 cuando se supera el límite temporal de intentos de inicio
+     * de sesión.
+     *
+     * <p>Incluye la cabecera {@code Retry-After} con los segundos restantes hasta el
+     * desbloqueo.</p>
+     *
+     * @param ex excepción que identifica el bloqueo temporal y su instante de finalización
+     * @return respuesta de error con estado HTTP 429 y cabecera {@code Retry-After}
+     */
+    @ExceptionHandler(LoginTemporarilyBlockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleLoginTemporarilyBlockedException(
+            LoginTemporarilyBlockedException ex
+    ) {
+        long retryAfterSeconds = Math.max(
+                1,
+                (Duration.between(Instant.now(), ex.getBlockedUntil()).toMillis() + 999) / 1_000
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds))
+                .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
     /**

@@ -1,6 +1,6 @@
 # G3 — Modelo de control de acceso
 
-**Versión de referencia:** `0.1.0` · Análisis estático; validación automatizada pendiente.
+**Versión de referencia:** `0.2.0` · Análisis estático; validación automatizada pendiente.
 
 G3 utiliza Spring Security, JWT y control de acceso basado en roles (RBAC), complementado con comprobaciones sobre los recursos en la capa de servicios.
 
@@ -20,6 +20,7 @@ Cada usuario dispone de un único rol. No existe jerarquía de roles: el adminis
 
 - Inicio de sesión mediante correo electrónico y contraseña en `POST /api/auth/login`.
 - Contraseñas almacenadas mediante BCrypt; cuentas deshabilitadas no pueden autenticarse.
+- Los intentos fallidos de inicio de sesión se limitan temporalmente por correo electrónico e IP cliente mediante una caché local Caffeine; un bloqueo devuelve `429` con `Retry-After` y notifica por correo a los administradores habilitados.
 - JWT firmado con HS256, emisor `g3`, vigencia configurada de 15 minutos y clave Base64 de al menos 32 bytes decodificados.
 - Claims: `iss`, `sub` (correo electrónico), `iat`, `exp` y `role`. `JwtRolesConverter` convierte el rol en autoridad.
 - `SecurityConfig` controla el acceso HTTP; los servicios comprueban identidad, asignación, estado y reglas de negocio. Las rutas que no coinciden con las reglas se deniegan mediante `denyAll()`.
@@ -57,7 +58,7 @@ Son públicos el inicio de sesión, `/actuator/health`, Swagger UI y OpenAPI. Ac
 - Obtener el perfil mediante `GET /api/users/me` y adaptar la interfaz al rol, la asignación y el estado del recurso.
 - Enviar el JWT en la cabecera `Authorization` de cada petición protegida.
 - Gestionar la expiración y el cierre de sesión eliminando el token local. No existe refresh token ni revocación en servidor por logout.
-- Ante un `401` en una petición protegida, gestionar la pérdida de autenticación; ante un `403`, informar de la falta de permisos sin cerrar automáticamente la sesión.
+- Ante un `401` en una petición protegida, gestionar la pérdida de autenticación; ante un `403`, informar de la falta de permisos sin cerrar automáticamente la sesión. En el inicio de sesión, respetar `429` y su cabecera `Retry-After` antes de permitir otro intento.
 - El backend es la autoridad definitiva: ocultar acciones en la interfaz no sustituye la autorización del servidor.
 
 | HTTP | Significado |
@@ -67,16 +68,17 @@ Son públicos el inicio de sesión, `/actuator/health`, Swagger UI y OpenAPI. Ac
 | 403 | Rol o autorización sobre recurso insuficiente. |
 | 404 | Recurso inexistente. |
 | 409 | Conflicto de estado, unicidad o disponibilidad. |
+| 429 | Límite temporal de intentos de inicio de sesión superado. |
 | 500 | Error interno; respuesta genérica sin trazas. |
 
 ## Limitaciones y evolución
 
-No existe invalidación anticipada de JWT ante deshabilitación, cambio de rol o contraseña. Los tokens anteriores pueden conservar acceso hasta su expiración, sujeto a las comprobaciones adicionales de los servicios. La configuración CORS explícita está pendiente y es necesaria para la integración entre orígenes distintos.
+No existe invalidación anticipada de JWT ante deshabilitación, cambio de rol o contraseña. Los tokens anteriores pueden conservar acceso hasta su expiración, sujeto a las comprobaciones adicionales de los servicios. La limitación de intentos de inicio de sesión se conserva solo en la memoria de cada instancia: se pierde en reinicios o redeploys y no se comparte entre réplicas. La configuración CORS explícita está pendiente y es necesaria para la integración entre orígenes distintos.
 
 Las mejoras y limitaciones conocidas se gestionan en el [backlog](../backlog.md). El documento describe el comportamiento implementado, no las funcionalidades previstas.
 
 ## Referencias y mantenimiento
 
-Fuentes: `SecurityConfig`, `JwtConfiguration`, `JwtProperties`, `JwtRolesConverter`, `AuthController`, `AuthService`, `JwtService`, `UserPrincipal`, controladores, servicios, entidades, manejadores de errores y `application*.properties`.
+Fuentes: `SecurityConfig`, `JwtConfiguration`, `JwtProperties`, `JwtRolesConverter`, `LoginProtectionConfiguration`, `LoginProtectionProperties`, `LoginProtectionService`, `LoginTemporarilyBlockedEvent`, `LoginTemporarilyBlockedEmailNotificationListener`, `AuthController`, `AuthService`, `JwtService`, `UserPrincipal`, controladores, servicios, entidades, manejadores de errores y `application*.properties`.
 
 Actualizar este documento y la matriz al modificar permisos, rutas, asignaciones o mecanismos de seguridad. La revisión estática no sustituye las pruebas de autorización ni una auditoría de seguridad.
