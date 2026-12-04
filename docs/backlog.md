@@ -15,6 +15,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No imp
 | SEG-07 | Política CORS | Alta | Pendiente |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
+| SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
 
 ### SEG-01 — Cuentas administrativas
 
@@ -57,6 +58,12 @@ Permitir al inspector asociado vigente reasignar puntualmente técnicos habilita
 Contemplar el cambio puntual del inspector asociado a una incidencia utilizando la relación existente, sin añadir campos a `Incident`. El inspector vigente podrá asignar y reasignar técnicos. El rol autorizado para cambiar el inspector y los estados compatibles quedan pendientes de definición; revisar también las consultas por comunicador y los permisos afectados. El cambio no se propaga desde el preventivo. Se acepta la posible pérdida de referencia al comunicador original (EVO-02).
 
 Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. Coordinar la validación del técnico con API-03. El histórico de reasignaciones no es requisito actual.
+
+### SEG-10 — Limitación temporal de inicio de sesión
+
+Limitar los intentos fallidos de `POST /api/auth/login` mediante una caché local Caffeine. Contabilizar los fallos por correo electrónico normalizado e IP cliente; tras alcanzar el umbral configurado dentro de una ventana temporal, bloquear nuevos intentos durante un periodo limitado. En caso de bloqueo, devolver HTTP 429 con `Retry-After`; eliminar el contador tras un inicio de sesión correcto.
+
+Externalizar umbral, ventana, duración del bloqueo y tamaño máximo de caché. No registrar contraseñas ni datos sensibles en logs. La solución es válida con una única instancia de la API: se reinicia al redeploy o reinicio y no se comparte entre réplicas. Si se escala horizontalmente, sustituir el estado local por Redis o aplicar el límite en un proxy/WAF. No deshabilita cuentas ni revoca JWT.
 
 ## Mejoras funcionales e integración
 
@@ -105,7 +112,7 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar su uso con las asignaciones. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance; coordinar FUN-03 con SEG-09.
+Orden recomendado (no obligatorio): SEG-10, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar su uso con las asignaciones. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance; coordinar FUN-03 con SEG-09.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

@@ -144,7 +144,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 
 ## Condiciones y notas
 
-- **[01]** Credenciales válidas para obtener JWT.
+- **[01]** Credenciales válidas para obtener JWT. Los fallos repetidos por correo electrónico e IP cliente activan un bloqueo temporal con `429` y `Retry-After`.
 - **[02]** Sin detalles.
 - **[03]** Swagger UI (familia de rutas).
 - **[04]** OpenAPI (familia de rutas).
@@ -174,7 +174,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 
 ## Uso
 
-- `401`: autenticación ausente o inválida; `403`: acceso denegado; `409`: conflicto de estado, cuando corresponda.
+- `401`: autenticación ausente o inválida; `403`: acceso denegado; `409`: conflicto de estado, cuando corresponda; `429`: límite temporal de intentos de inicio de sesión superado.
 - Swagger y OpenAPI son familias de rutas; GET indica su uso habitual, no una restricción de método.
 - Las peticiones sin regla de autorización coincidente se deniegan. No se incluyen operaciones futuras.
 - Fuentes: `SecurityConfig.java`, controladores REST, servicios y `application.properties`. Sin pruebas dinámicas ni comprobación del despliegue.

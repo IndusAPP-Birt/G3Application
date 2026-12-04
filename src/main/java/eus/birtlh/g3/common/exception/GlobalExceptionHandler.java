@@ -1,5 +1,6 @@
 package eus.birtlh.g3.common.exception;
 
+import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
@@ -18,6 +19,7 @@ import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
 import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
@@ -33,6 +35,8 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
+import java.time.Duration;
+import java.time.Instant;
 import java.util.*;
 import java.util.stream.Collectors;
 
@@ -575,6 +579,30 @@ public class GlobalExceptionHandler {
                 .body(ApiErrorResponse.error(
                         "La aplicación no puede devolver una respuesta en el formato solicitado."
                 ));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 429 cuando se supera el límite temporal de intentos de inicio
+     * de sesión.
+     *
+     * <p>Incluye la cabecera {@code Retry-After} con los segundos restantes hasta el
+     * desbloqueo.</p>
+     *
+     * @param ex excepción que identifica el bloqueo temporal y su instante de finalización
+     * @return respuesta de error con estado HTTP 429 y cabecera {@code Retry-After}
+     */
+    @ExceptionHandler(LoginTemporarilyBlockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleLoginTemporarilyBlockedException(
+            LoginTemporarilyBlockedException ex
+    ) {
+        long retryAfterSeconds = Math.max(
+                1,
+                (Duration.between(Instant.now(), ex.getBlockedUntil()).toMillis() + 999) / 1_000
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds))
+                .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
     /**
