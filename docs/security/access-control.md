@@ -20,7 +20,7 @@ Cada usuario dispone de un único rol. No existe jerarquía de roles: el adminis
 
 - Inicio de sesión mediante correo electrónico y contraseña en `POST /api/auth/login`.
 - Contraseñas almacenadas mediante BCrypt; cuentas deshabilitadas no pueden autenticarse.
-- Los intentos fallidos de inicio de sesión se limitan temporalmente por correo electrónico e IP cliente mediante una caché local Caffeine; un bloqueo devuelve `429` con `Retry-After`.
+- Los intentos fallidos de inicio de sesión se limitan temporalmente por correo electrónico e IP cliente mediante una caché local Caffeine; un bloqueo devuelve `429` con `Retry-After` y notifica por correo a los administradores habilitados.
 - JWT firmado con HS256, emisor `g3`, vigencia configurada de 15 minutos y clave Base64 de al menos 32 bytes decodificados.
 - Claims: `iss`, `sub` (correo electrónico), `iat`, `exp` y `role`. `JwtRolesConverter` convierte el rol en autoridad.
 - `SecurityConfig` controla el acceso HTTP; los servicios comprueban identidad, asignación, estado y reglas de negocio. Las rutas que no coinciden con las reglas se deniegan mediante `denyAll()`.
@@ -79,6 +79,6 @@ Las mejoras y limitaciones conocidas se gestionan en el [backlog](../backlog.md)
 
 ## Referencias y mantenimiento
 
-Fuentes: `SecurityConfig`, `JwtConfiguration`, `JwtProperties`, `JwtRolesConverter`, `LoginProtectionConfiguration`, `LoginProtectionProperties`, `LoginProtectionService`, `AuthController`, `AuthService`, `JwtService`, `UserPrincipal`, controladores, servicios, entidades, manejadores de errores y `application*.properties`.
+Fuentes: `SecurityConfig`, `JwtConfiguration`, `JwtProperties`, `JwtRolesConverter`, `LoginProtectionConfiguration`, `LoginProtectionProperties`, `LoginProtectionService`, `LoginTemporarilyBlockedEvent`, `LoginTemporarilyBlockedEmailNotificationListener`, `AuthController`, `AuthService`, `JwtService`, `UserPrincipal`, controladores, servicios, entidades, manejadores de errores y `application*.properties`.
 
 Actualizar este documento y la matriz al modificar permisos, rutas, asignaciones o mecanismos de seguridad. La revisión estática no sustituye las pruebas de autorización ni una auditoría de seguridad.

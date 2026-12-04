@@ -16,6 +16,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No imp
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
+| SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
 
 ### SEG-01 — Cuentas administrativas
 
@@ -65,6 +66,12 @@ Limitar los intentos fallidos de `POST /api/auth/login` mediante una caché loca
 
 Externalizar umbral, ventana, duración del bloqueo y tamaño máximo de caché. No registrar contraseñas ni datos sensibles en logs. La solución es válida con una única instancia de la API: se reinicia al redeploy o reinicio y no se comparte entre réplicas. Si se escala horizontalmente, sustituir el estado local por Redis o aplicar el límite en un proxy/WAF. No deshabilita cuentas ni revoca JWT.
 
+### SEG-11 — Notificación de bloqueos temporales de inicio de sesión
+
+Al pasar una combinación de correo electrónico e IP cliente de no bloqueada a bloqueada por SEG-10, publicar un único evento de dominio con el correo normalizado, la IP, el instante y el fin del bloqueo. No publicar eventos adicionales mientras el mismo bloqueo siga vigente, ni incluir contraseñas o credenciales en eventos, logs o notificaciones.
+
+Notificar el bloqueo a los administradores habilitados y valorar también el chat central de Telegram. Definir destinatarios, canal o canales, contenido y tratamiento de errores sin afectar al bloqueo ni a la respuesta de login. El bloqueo es temporal para la combinación de correo e IP; no implica deshabilitar la cuenta. Depende de SEG-10.
+
 ## Mejoras funcionales e integración
 
 | ID | Mejora | Prioridad propuesta | Estado |
@@ -112,7 +119,7 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-10, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar su uso con las asignaciones. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance; coordinar FUN-03 con SEG-09.
+Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar FUN-03 con SEG-09. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

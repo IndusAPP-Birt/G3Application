@@ -144,7 +144,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 
 ## Condiciones y notas
 
-- **[01]** Credenciales válidas para obtener JWT. Los fallos repetidos por correo electrónico e IP cliente activan un bloqueo temporal con `429` y `Retry-After`.
+- **[01]** Credenciales válidas para obtener JWT. Los fallos repetidos por correo electrónico e IP cliente activan un bloqueo temporal con `429` y `Retry-After`, y avisan por correo a los administradores habilitados.
 - **[02]** Sin detalles.
 - **[03]** Swagger UI (familia de rutas).
 - **[04]** OpenAPI (familia de rutas).

@@ -124,7 +124,7 @@ La API utiliza H2 en memoria e inicializa los datos mediante `src/main/resources
 | OpenAPI JSON | [Consultar](http://localhost:8080/v3/api-docs) | [Consultar](https://g3application.onrender.com/v3/api-docs) |
 | Health check | [Consultar](http://localhost:8080/actuator/health) | [Consultar](https://g3application.onrender.com/actuator/health) |
 
-**Autenticación:** ejecutar `POST /api/auth/login` con `email` y `password`; utilizar `data.accessToken` en la cabecera `Authorization: Bearer <token>` o en el botón **Authorize** de Swagger UI. El JWT tiene una vigencia configurada de 15 minutos. Los fallos repetidos por correo electrónico e IP cliente se limitan temporalmente; durante el bloqueo la API devuelve `429` y la cabecera `Retry-After`. Roles: administrador, inspector y técnico de mantenimiento.
+**Autenticación:** ejecutar `POST /api/auth/login` con `email` y `password`; utilizar `data.accessToken` en la cabecera `Authorization: Bearer <token>` o en el botón **Authorize** de Swagger UI. El JWT tiene una vigencia configurada de 15 minutos. Los fallos repetidos por correo electrónico e IP cliente se limitan temporalmente; durante el bloqueo la API devuelve `429` y la cabecera `Retry-After`, y avisa por correo a los administradores habilitados. Roles: administrador, inspector y técnico de mantenimiento.
 
 **Postman:** importar la [colección G3 API](postman/G3Application.postman_collection.json) y seleccionar el entorno [Local](postman/G3-Local.postman_environment.json) o [Render](postman/G3-Render.postman_environment.json). Configurar `loginEmail` y `loginPassword` y ejecutar el login; la colección almacena el token automáticamente.
 
