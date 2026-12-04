@@ -45,7 +45,7 @@ public class AuthController {
      * cliente. Si la clave está bloqueada, no intenta autenticarla y devuelve HTTP 429.</p>
      *
      * @param request credenciales normalizadas y validadas del usuario
-     * @param httpServletRequest petición HTTP desde la que se obtiene la IP cliente
+     * @param httpServletRequest petición HTTP desde la que se resuelve la IP cliente
      * @return respuesta HTTP 200 con el token de acceso, su tipo y su duración
      */
     @Operation(
@@ -83,7 +83,7 @@ public class AuthController {
 
             HttpServletRequest httpServletRequest
     ) {
-        String clientIp = httpServletRequest.getRemoteAddr();
+        String clientIp = resolveClientIp(httpServletRequest);
 
         loginProtectionService.blockedUntil(request.email(), clientIp)
                 .ifPresent(blockedUntil -> {
@@ -105,5 +105,24 @@ public class AuthController {
             loginProtectionService.registerFailure(request.email(), clientIp);
             throw exception;
         }
+    }
+
+    /**
+     * Obtiene la IP del cliente priorizando la cabecera proporcionada por Cloudflare.
+     *
+     * <p>En producción usa {@code CF-Connecting-IP}; en entornos sin proxy, como el
+     * desarrollo local, usa la dirección remota de la conexión.</p>
+     *
+     * @param request petición HTTP entrante
+     * @return dirección IP del cliente
+     */
+    private String resolveClientIp(HttpServletRequest request) {
+        String cloudflareClientIp = request.getHeader("CF-Connecting-IP");
+
+        if (cloudflareClientIp != null && !cloudflareClientIp.isBlank()) {
+            return cloudflareClientIp;
+        }
+
+        return request.getRemoteAddr();
     }
 }
