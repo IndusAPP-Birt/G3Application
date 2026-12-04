@@ -155,7 +155,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 - **[09]** Activación sin comprobar plan/máquina (SEG-02).
 - **[10]** Solo asignados al inspector.
 - **[11]** Solo asignados por el administrador autenticado.
-- **[12]** PENDING; rol inspector. Habilitación y reasignación pendientes (SEG-03, SEG-08).
+- **[12]** PENDING; inspector habilitado y con rol adecuado. Reasignación pendiente (SEG-08).
 - **[13]** Inspector asignado; ASSIGNED.
 - **[14]** Inspector asignado; IN_PROGRESS.
 - **[15]** Inspector asignado; IN_PROGRESS; trabajo registrado.

@@ -6,6 +6,7 @@ import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
 import eus.birtlh.g3.machine.exception.MachineNotFoundException;
 import eus.birtlh.g3.machine.exception.SerialNumberAlreadyInUseException;
+import eus.birtlh.g3.preventive.exceptions.assignment.InspectorDisabledException;
 import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentAlreadyExistsException;
 import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentNotFoundException;
@@ -154,6 +155,21 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(UserIsNotInspectorException.class)
     public ResponseEntity<ApiErrorResponse> handleUserIsNotInspectorException(
             UserIsNotInspectorException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 400 cuando el inspector seleccionado para una asignación está
+     * deshabilitado.
+     *
+     * @param ex excepción que identifica el estado no válido del inspector
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(InspectorDisabledException.class)
+    public ResponseEntity<ApiErrorResponse> handleInspectorDisabledException(
+            InspectorDisabledException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));

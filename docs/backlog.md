@@ -8,7 +8,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.1.0`. No imp
 |---|---|---|---|
 | SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
 | SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
-| SEG-03 | Habilitación del inspector destinatario | Alta | Pendiente |
+| SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
 | SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
 | SEG-05 | Consulta de incidencias por inspector asignado | Alta | Pendiente |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
@@ -56,7 +56,7 @@ Permitir al inspector asociado vigente reasignar puntualmente técnicos habilita
 
 Contemplar el cambio puntual del inspector asociado a una incidencia utilizando la relación existente, sin añadir campos a `Incident`. El inspector vigente podrá asignar y reasignar técnicos. El rol autorizado para cambiar el inspector y los estados compatibles quedan pendientes de definición; revisar también las consultas por comunicador y los permisos afectados. El cambio no se propaga desde el preventivo. Se acepta la posible pérdida de referencia al comunicador original (EVO-02).
 
-Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. El histórico de reasignaciones no es requisito actual.
+Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. Coordinar la validación del técnico con API-03. El histórico de reasignaciones no es requisito actual.
 
 ## Mejoras funcionales e integración
 
@@ -87,6 +87,11 @@ Permitir al inspector asociado vigente rechazar la resolución de una incidencia
 |---|---|---|
 | API-01 | `POST /api/incidents/{id}/actions` devuelve Location hacia `/api/incidents/{id}/actions/{actionId}`, sin GET individual disponible. Revisar la respuesta o incorporar la consulta. | Baja propuesta / pendiente de revisión |
 | API-02 | Incorporar `WWW-Authenticate: Bearer` a las respuestas 401 del `RestAuthenticationEntryPoint`, conservando el contrato JSON. | Baja / pendiente |
+| API-03 | Distinguir técnico sin rol adecuado de técnico deshabilitado al asignar incidencias. | Baja propuesta / pendiente |
+
+### API-03 — Elegibilidad del técnico asignado
+
+En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la futura reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
 
 ## Evoluciones futuras (fuera del alcance actual)
 
