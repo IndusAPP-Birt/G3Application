@@ -45,7 +45,7 @@ La clave de firma y las credenciales se externalizan y no se versionan. En entor
 | Detalle de incidencias | Administrador, inspector comunicador o técnico asignado. |
 | Asignación y cierre de incidencias | Inspector comunicador. |
 | Reparación de incidencias | Técnico asignado. |
-| Incidencias de un preventivo | Administrador y cualquier inspector; restricción por asignación pendiente (SEG-05). |
+| Incidencias de un preventivo | Consulta global de solo lectura para administrador y cualquier inspector; la gestión permanece limitada al inspector asignado. |
 
 Las consultas personales utilizan el `sub` del JWT. Las condiciones de estado y los permisos por operación se recogen en la [matriz de endpoints](endpoint-access-matrix.md).
 

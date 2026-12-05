@@ -10,7 +10,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
 | SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
 | SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
-| SEG-05 | Consulta de incidencias por inspector asignado | Alta | Pendiente |
+| SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
@@ -34,9 +34,9 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 
 `PreventiveGenerationService`: generar únicamente cuando la asignación y el plan estén activos, la máquina esté `ACTIVE` y se cumplan las condiciones temporales. Si no procede la generación, no avanzar `nextDueDate`. Mantener el avance habitual tras una generación correcta.
 
-### SEG-05 — Consulta de incidencias del preventivo
+### SEG-05 — Consulta de incidencias de preventivos
 
-`GET /api/preventives/{preventiveId}/incidents`: mantener acceso global del administrador; limitar al inspector actualmente asignado, comprobando la identidad en el servicio. Denegar con 403 al inspector ajeno; mantener denegación al técnico. Reclasificar el permiso del inspector como C. La consulta del conjunto no concede permisos de gestión individual.
+`GET /api/preventives/{preventiveId}/incidents`: mantener acceso global de solo lectura para administradores e inspectores, también cuando el inspector no sea el actualmente asignado al preventivo. Mantener la denegación al técnico. La consulta del conjunto no concede permisos de gestión individual: crear incidencias, iniciar o completar preventivos y cualquier otra operación de modificación continúan limitadas al inspector actualmente asignado.
 
 ### SEG-06 — Invalidación anticipada de JWT
 

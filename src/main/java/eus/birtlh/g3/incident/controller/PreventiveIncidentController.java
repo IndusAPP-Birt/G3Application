@@ -42,6 +42,10 @@ public class PreventiveIncidentController {
     /**
      * Obtiene una página de incidencias asociadas a un preventivo.
      *
+     * <p>La consulta es de solo lectura y está disponible para administradores e inspectores,
+     * aunque el inspector no sea el asignado al preventivo. No concede permisos para gestionar
+     * el preventivo ni sus incidencias.</p>
+     *
      * @param page índice de página basado en cero
      * @param size número de incidencias por página
      * @param preventiveId identificador positivo del preventivo solicitado
@@ -49,7 +53,7 @@ public class PreventiveIncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias de un preventivo",
-            description = "Devuelve una página de incidencias asociadas al preventivo indicado."
+            description = "Devuelve una página de incidencias asociadas al preventivo indicado. Es una consulta de solo lectura disponible para administradores e inspectores, también cuando el inspector no sea el asignado al preventivo."
     )
     @ApiResponses(value = {
             @ApiResponse(

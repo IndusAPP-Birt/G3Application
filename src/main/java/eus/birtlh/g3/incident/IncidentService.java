@@ -171,7 +171,7 @@ public class IncidentService {
      * @param page índice de página basado en cero
      * @param size número de incidencias por página
      * @param preventiveId identificador del preventivo solicitado
-     * @return página de incidencias públicas del preventivo; su contenido puede estar vacío
+     * @return página de incidencias asociadas al preventivo; su contenido puede estar vacío
      * @throws PreventiveNotFoundException si no existe el preventivo indicado
      */
     @Transactional(readOnly = true)

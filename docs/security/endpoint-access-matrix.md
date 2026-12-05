@@ -159,7 +159,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 - **[13]** Inspector asignado; ASSIGNED.
 - **[14]** Inspector asignado; IN_PROGRESS.
 - **[15]** Inspector asignado; IN_PROGRESS; trabajo registrado.
-- **[16]** Inspector sin filtro de asignación (SEG-05).
+- **[16]** Consulta global de solo lectura para administradores e inspectores; no concede permisos de gestión sobre el preventivo ni sus incidencias.
 - **[17]** Inspector asignado; preventivo IN_PROGRESS.
 - **[18]** Inspector comunicador o técnico asignado; admin global.
 - **[19]** Solo incidencias asignadas al técnico.

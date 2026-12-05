@@ -1,5 +1,12 @@
 # Changelog
 
+## [Unreleased]
+
+### Changed
+
+- Documentada la consulta global de solo lectura de incidencias de preventivos para
+  administradores e inspectores (SEG-05).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
