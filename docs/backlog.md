@@ -7,7 +7,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | ID | Mejora | Prioridad | Estado |
 |---|---|---|---|
 | SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
-| SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
+| SEG-02 | Activación de asignaciones preventivas | Alta | Implementada |
 | SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
 | SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
 | SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
@@ -17,6 +17,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
 | SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
+| SEG-12 | Entrega asíncrona de alertas de bloqueo | Media | Pendiente |
 
 ### SEG-01 — Cuentas administrativas
 
@@ -71,6 +72,14 @@ Externalizar umbral, ventana, duración del bloqueo y tamaño máximo de caché.
 Al pasar una combinación de correo electrónico e IP cliente de no bloqueada a bloqueada por SEG-10, publicar un único evento de dominio con el correo normalizado, la IP, el instante y el fin del bloqueo. No publicar eventos adicionales mientras el mismo bloqueo siga vigente, ni incluir contraseñas o credenciales en eventos, logs o notificaciones.
 
 Notificar el bloqueo a los administradores habilitados y valorar también el chat central de Telegram. Definir destinatarios, canal o canales, contenido y tratamiento de errores sin afectar al bloqueo ni a la respuesta de login. El bloqueo es temporal para la combinación de correo e IP; no implica deshabilitar la cuenta. Depende de SEG-10.
+
+### SEG-12 — Entrega asíncrona de alertas de bloqueo
+
+Procesar fuera de la petición de inicio de sesión el correo generado por SEG-11, para que la
+latencia o un error SMTP no retrasen la respuesta de autenticación ni alteren el bloqueo ya
+registrado. Definir executor, límites de tiempo y tratamiento de rechazos; registrar los fallos
+sin incluir contraseñas ni credenciales. La entrega garantizada mediante cola persistente u
+outbox queda fuera de este alcance inicial.
 
 ## Mejoras funcionales e integración
 

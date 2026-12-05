@@ -631,6 +631,9 @@ public class UserController {
     /**
      * Actualiza los datos administrativos de un usuario, excepto su contraseña.
      *
+     * <p>Un administrador no puede deshabilitarse ni cambiar su propio rol, y debe
+     * permanecer al menos un administrador habilitado tras cualquier actualización.</p>
+     *
      * @param id identificador positivo del usuario que se desea actualizar
      * @param request datos administrables que sustituyen los datos actuales del usuario
      * @return respuesta HTTP 200 con el usuario actualizado y su marca temporal
@@ -640,6 +643,8 @@ public class UserController {
             description = """
                 Sustituye los datos administrativos del usuario, excepto su contraseña.
                 El correo se normaliza a minúsculas.
+                Un administrador no puede deshabilitarse ni cambiar su propio rol, y debe
+                permanecer al menos un administrador habilitado.
                 """
     )
     @ApiResponses(value = {
@@ -665,7 +670,7 @@ public class UserController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El correo electrónico pertenece a otro usuario o la actualización vulnera la protección de cuentas administrativas."
+                    description = "El correo electrónico pertenece a otro usuario, el administrador autenticado intenta deshabilitarse o cambiar su rol, o la actualización dejaría el sistema sin administradores habilitados."
             )
     })
     @PutMapping("/{id}")

@@ -4,6 +4,10 @@
 
 ### Changed
 
+- **SEG-02:** la activación de una asignación preventiva exige un plan activo y una
+  máquina en estado `ACTIVE`; la desactivación se permite independientemente de ambos estados.
+- Corregida la documentación de la protección de cuentas administrativas y de la consulta de
+  usuarios habilitados por rol.
 - Documentada la consulta global de solo lectura de incidencias de preventivos para
   administradores e inspectores (SEG-05).
 

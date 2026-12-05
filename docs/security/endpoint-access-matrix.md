@@ -32,6 +32,7 @@ GET    /api/users/me              P   P   P   [05]
 GET    /api/users/by-email        P   D   D
 GET    /api/users/by-status       P   D   D
 GET    /api/users/by-role         P   D   D
+GET    /api/users/active-by-role  P   C   D   [28]
 POST   /api/users                 P   D   D
 PUT    /api/users/{id}            P   D   D   [06]
 PUT    /api/users/{id}/password   P   D   D   [07]
@@ -77,7 +78,7 @@ GET    /api/preventive-plan-assignments/by-status                               
 GET    /api/preventive-plan-assignments/by-machine/{machineId}                  P   D   D
 GET    /api/preventive-plan-assignments/by-preventive-plan/{preventivePlanId}   P   D   D
 POST   /api/preventive-plan-assignments                                         C   D   D   [08]
-PUT    /api/preventive-plan-assignments/{id}                                    P   D   D   [09]
+PUT    /api/preventive-plan-assignments/{id}                                    C   D   D   [09]
 ```
 
 ## 6. Ejecución de preventivos
@@ -149,10 +150,10 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 - **[03]** Swagger UI (familia de rutas).
 - **[04]** OpenAPI (familia de rutas).
 - **[05]** Perfil propio (JWT).
-- **[06]** Sin protección de la propia cuenta / último administrador (SEG-01).
+- **[06]** Un administrador no puede deshabilitarse ni cambiar su propio rol; debe permanecer al menos un administrador habilitado.
 - **[07]** Incluye cuenta propia.
 - **[08]** Plan activo y máquina ACTIVE; pareja única.
-- **[09]** Activación sin comprobar plan/máquina (SEG-02).
+- **[09]** Activar exige plan activo y máquina `ACTIVE`; desactivar está permitido independientemente de ambos estados.
 - **[10]** Solo asignados al inspector.
 - **[11]** Solo asignados por el administrador autenticado.
 - **[12]** PENDING; inspector habilitado y con rol adecuado. Reasignación pendiente (SEG-08).
@@ -171,6 +172,7 @@ GET    /actuator/metrics/{metricName}   P   D   D   [27]
 - **[25]** Inspector comunicador; RESOLVED.
 - **[26]** Índice de endpoints expuestos.
 - **[27]** Métrica individual.
+- **[28]** El administrador puede consultar cualquier rol; el inspector solo usuarios habilitados con `ROLE_MAINTENANCE_TECHNICIAN`.
 
 ## Uso
 

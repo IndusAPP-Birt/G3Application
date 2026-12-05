@@ -71,6 +71,10 @@ public class PreventiveIncidentController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador o inspector."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un preventivo con el identificador indicado."
             )
     })
     @GetMapping("/{preventiveId}/incidents")

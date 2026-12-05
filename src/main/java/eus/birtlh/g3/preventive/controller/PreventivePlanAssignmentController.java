@@ -455,13 +455,16 @@ public class PreventivePlanAssignmentController {
     /**
      * Actualiza el calendario y la activación de una asignación preventiva existente.
      *
+     * <p>La activación exige que el plan asociado esté activo y la máquina en estado
+     * {@code ACTIVE}; la desactivación está permitida independientemente de ambos estados.</p>
+     *
      * @param id identificador positivo de la asignación que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
      * @return respuesta HTTP 200 con la asignación actualizada y su marca temporal
      */
     @Operation(
             summary = "Actualiza una asignación preventiva",
-            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente."
+            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente. Para activarla, el plan asociado debe estar activo y la máquina en estado ACTIVE; la desactivación está siempre permitida."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -479,6 +482,10 @@ public class PreventivePlanAssignmentController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "No se puede activar la asignación porque su plan está inactivo o su máquina no está activa."
             ),
             @ApiResponse(
                     responseCode = "404",

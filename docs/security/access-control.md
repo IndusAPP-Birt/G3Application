@@ -37,9 +37,9 @@ La clave de firma y las credenciales se externalizan y no se versionan. En entor
 
 | Recurso | Regla implementada |
 |---|---|
-| Usuarios | Gestión exclusiva del administrador; perfil propio disponible para todos los usuarios autenticados. |
+| Usuarios | Gestión exclusiva del administrador; perfil propio disponible para todos los usuarios autenticados. El administrador puede consultar usuarios habilitados de cualquier rol; el inspector solo técnicos de mantenimiento habilitados. |
 | Máquinas | Consulta global para todos los roles; modificaciones reservadas al administrador. |
-| Planes y asignaciones | Acceso exclusivo del administrador. |
+| Planes y asignaciones | Acceso exclusivo del administrador. Activar una asignación exige plan activo y máquina `ACTIVE`; desactivarla siempre está permitida. |
 | Preventivos | Consulta global y asignación por administrador; ejecución por inspector asignado. |
 | Comunicación de incidencias | Inspector asignado al preventivo en ejecución. |
 | Detalle de incidencias | Administrador, inspector comunicador o técnico asignado. |

@@ -16,7 +16,8 @@ import java.time.LocalDate;
  * @param intervalDays número de días entre mantenimientos preventivos consecutivos
  * @param noticeDays días de antelación para generar el mantenimiento preventivo
  * @param nextDueDate próxima fecha prevista de generación
- * @param active estado de activación que el administrador asigna a la planificación
+ * @param active estado de activación que el administrador asigna a la planificación; activarla
+ *               exige un plan activo y una máquina en estado {@code ACTIVE}
  */
 @Schema(
         description = "Datos necesarios para actualizar el calendario y la activación de una asignación preventiva."
@@ -48,7 +49,7 @@ public record UpdatePreventivePlanAssignmentRequest(
         LocalDate nextDueDate,
 
         @Schema(
-                description = "Disponibilidad de la asignación preventiva para generar preventivos.",
+                description = "Disponibilidad de la asignación preventiva para generar preventivos. Activarla exige un plan activo y una máquina en estado ACTIVE.",
                 example = "true",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )

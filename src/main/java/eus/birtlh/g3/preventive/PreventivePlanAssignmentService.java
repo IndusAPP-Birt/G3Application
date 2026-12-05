@@ -250,13 +250,19 @@ public class PreventivePlanAssignmentService {
      * Actualiza el calendario y la activación de una asignación preventiva existente.
      *
      * <p>No modifica la plantilla ni la máquina asociadas, que son relaciones inmutables. La
-     * próxima fecha se reprograma de forma explícita con el valor indicado en la solicitud.</p>
+     * próxima fecha se reprograma de forma explícita con el valor indicado en la solicitud. La
+     * desactivación está permitida independientemente del estado de ambas; para activar la
+     * asignación, el plan debe estar activo y la máquina en estado {@link MachineStatus#ACTIVE}.</p>
      *
      * @param id identificador de la asignación preventiva que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
      * @return DTO público de la asignación actualizada
      * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el
      *                                                    identificador indicado
+     * @throws PreventivePlanInactiveException si se intenta activar la asignación y su plan está
+     *                                          inactivo
+     * @throws MachineNotActiveException si se intenta activar la asignación y su máquina no está
+     *                                    activa
      */
     @Transactional
     public PreventivePlanAssignmentResponse updatePreventivePlanAssignment(
@@ -267,6 +273,22 @@ public class PreventivePlanAssignmentService {
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
                         "Asignación de plan preventivo con id " + id + " no encontrada."
                 ));
+
+        if (request.active()) {
+            if (!preventivePlanAssignment.getPreventivePlan().isActive()) {
+                throw new PreventivePlanInactiveException(
+                        "El plan preventivo asociado debe estar activo para activar la asignación."
+                );
+            }
+
+            Machine machine = preventivePlanAssignment.getMachine();
+
+            if (machine.getStatus() != MachineStatus.ACTIVE) {
+                throw new MachineNotActiveException(
+                        "La máquina asociada debe estar activa para activar la asignación."
+                );
+            }
+        }
 
         preventivePlanAssignment.changeIntervalDays(request.intervalDays());
         preventivePlanAssignment.changeNoticeDays(request.noticeDays());
