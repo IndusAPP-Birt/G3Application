@@ -9,7 +9,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
 | SEG-02 | Activación de asignaciones preventivas | Alta | Implementada |
 | SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
-| SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
+| SEG-04 | Elegibilidad de generación automática | Alta | Implementada |
 | SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |

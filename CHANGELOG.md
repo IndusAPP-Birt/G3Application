@@ -6,6 +6,8 @@
 
 - **SEG-02:** la activación de una asignación preventiva exige un plan activo y una
   máquina en estado `ACTIVE`; la desactivación se permite independientemente de ambos estados.
+- **SEG-04:** la generación automática exige asignación y plan activos, máquina `ACTIVE` y
+  cumplimiento de la ventana temporal; en caso contrario conserva la fecha pendiente.
 - Corregida la documentación de la protección de cuentas administrativas y de la consulta de
   usuarios habilitados por rol.
 - Documentada la consulta global de solo lectura de incidencias de preventivos para

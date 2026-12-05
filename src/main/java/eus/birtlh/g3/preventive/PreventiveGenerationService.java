@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive;
 
+import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
@@ -12,8 +13,11 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 
 /**
- * Servicio que genera ejecuciones preventivas a partir de las asignaciones activas de plantillas
+ * Servicio que genera ejecuciones preventivas a partir de asignaciones elegibles de plantillas
  * a máquinas.
+ *
+ * <p>Una asignación es elegible cuando tanto ella como su plan están activos y su máquina se
+ * encuentra en estado {@link MachineStatus#ACTIVE}.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -25,11 +29,12 @@ public class PreventiveGenerationService {
     private final PreventiveRepository preventiveRepository;
 
     /**
-     * Genera preventivos pendientes para las asignaciones activas que han entrado en su ventana
+     * Genera preventivos pendientes para las asignaciones elegibles que han entrado en su ventana
      * de aviso.
      *
-     * <p>Tras generar un preventivo, avanza la próxima fecha prevista de la asignación según su
-     * intervalo configurado.</p>
+     * <p>Si la asignación, su plan o su máquina no cumplen las condiciones de generación, no se
+     * crea un preventivo ni se modifica su próxima fecha prevista. Tras generar correctamente un
+     * preventivo, avanza esa fecha según el intervalo configurado.</p>
      *
      * @param today fecha de referencia para evaluar la planificación
      * @return número de preventivos generados
@@ -47,6 +52,10 @@ public class PreventiveGenerationService {
             );
 
             for (PreventivePlanAssignment preventivePlanAssignment : preventivePlanAssignments) {
+                if (!isEligibleForGeneration(preventivePlanAssignment)) {
+                    continue;
+                }
+
                 LocalDate generationDate = today.plusDays(preventivePlanAssignment.getNoticeDays());
 
                 if (!preventivePlanAssignment.getNextDueDate().isAfter(generationDate)) {
@@ -66,5 +75,19 @@ public class PreventiveGenerationService {
         } while (preventivePlanAssignments.hasNext());
 
         return generatedPreventives;
+    }
+
+    /**
+     * Comprueba las condiciones no temporales necesarias para generar un preventivo.
+     *
+     * @param preventivePlanAssignment asignación que se desea evaluar
+     * @return {@code true} si la asignación, su plan y su máquina permiten la generación
+     */
+    private boolean isEligibleForGeneration(
+            PreventivePlanAssignment preventivePlanAssignment
+    ) {
+        return preventivePlanAssignment.isActive()
+                && preventivePlanAssignment.getPreventivePlan().isActive()
+                && preventivePlanAssignment.getMachine().getStatus() == MachineStatus.ACTIVE;
     }
 }
