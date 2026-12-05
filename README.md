@@ -147,13 +147,6 @@ docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=de
 
 La construcción Docker omite las pruebas. La infraestructura de testing está preparada, pero las pruebas automatizadas están pendientes de implementación.
 
-## Documentación técnica
-
-- [Modelo de control de acceso, roles y permisos](docs/security/access-control.md).
-- [Matriz de acceso a endpoints](docs/security/endpoint-access-matrix.md).
-
-La documentación de arquitectura, dominio, seguridad, API, despliegue, pruebas y mejoras pendientes se incorporará progresivamente a `docs/`.
-
 ## Estado y limitaciones
 
 La compilación, ejecución local y autenticación han sido comprobadas. El despliegue remoto ha permitido validar manualmente el flujo de autenticación, incluido el bloqueo temporal de inicio de sesión. También están pendientes la persistencia definitiva de producción, las pruebas automatizadas y la integración completa del frontend, incluida la configuración CORS.
