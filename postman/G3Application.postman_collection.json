@@ -16,6 +16,7 @@
     {"key": "preventivePlanId", "value": "1"},
     {"key": "preventivePlanCode", "value": "PLN0000001"},
     {"key": "preventivePlanAssignmentId", "value": "1"},
+    {"key": "preventivePlanAssignmentCode", "value": "PPA0000001"},
     {"key": "preventiveId", "value": "1"},
     {"key": "incidentId", "value": "1"},
     {"key": "incidentCode", "value": "INC0004323"},
@@ -169,6 +170,7 @@
       "item": [
         {"name": "Listar asignaciones", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments?page={{page}}&size={{size}}"}},
         {"name": "Obtener asignación", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/{{preventivePlanAssignmentId}}"}},
+        {"name": "Obtener asignación por código", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-code/{{preventivePlanAssignmentCode}}"}},
         {"name": "Filtrar por activación", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-status?active={{planActive}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar por máquina", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-machine/{{machineId}}?page={{page}}&size={{size}}"}},
         {"name": "Filtrar por plantilla", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-preventive-plan/{{preventivePlanId}}?page={{page}}&size={{size}}"}},

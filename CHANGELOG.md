@@ -8,6 +8,8 @@
   automáticamente y disponible para consultar usuarios por código.
 - **FUN-02 (planes preventivos):** cada plan recibe durante el alta un código funcional único
   e inmutable (`preventivePlanCode`). Los administradores pueden consultar el plan por ese código.
+- **FUN-02 (asignaciones preventivas):** cada asignación recibe durante el alta un código funcional
+  único e inmutable (`preventivePlanAssignmentCode`). Los administradores pueden consultarla por ese código.
 - **SEG-02:** la activación de una asignación preventiva exige un plan activo y una
   máquina en estado `ACTIVE`; la desactivación se permite independientemente de ambos estados.
 - **SEG-04:** la generación automática exige asignación y plan activos, máquina `ACTIVE` y

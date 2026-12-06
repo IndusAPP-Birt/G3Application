@@ -129,8 +129,8 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 
 ### EVO-04 — Formato común de los códigos funcionales
 
-Aplicar `Locale.ROOT` al formatear el número en los generadores de incidencias, usuarios y
-planes preventivos. Cada código debe conservar su prefijo (`INC`, `USR` o `PLN`) y contener
+Aplicar `Locale.ROOT` al formatear el número en los generadores de incidencias, usuarios,
+planes preventivos y asignaciones preventivas. Cada código debe conservar su prefijo (`INC`, `USR`, `PLN` o `PPA`) y contener
 siete dígitos del `0` al `9`, incluidos los ceros iniciales, con independencia de la
 configuración regional de la JVM. Así, los códigos generados tendrán el formato que admiten
 las consultas por código. Valorar si conviene extraer el formateo a un helper o compartir

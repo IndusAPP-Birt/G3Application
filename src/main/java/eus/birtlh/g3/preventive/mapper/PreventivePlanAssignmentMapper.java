@@ -33,6 +33,7 @@ public final class PreventivePlanAssignmentMapper {
 
         return new PreventivePlanAssignmentResponse(
                 preventivePlanAssignment.getId(),
+                preventivePlanAssignment.getPreventivePlanAssignmentCode(),
                 PreventivePlanMapper.toResponse(preventivePlanAssignment.getPreventivePlan()),
                 MachineMapper.toResponse(preventivePlanAssignment.getMachine()),
                 preventivePlanAssignment.getIntervalDays(),

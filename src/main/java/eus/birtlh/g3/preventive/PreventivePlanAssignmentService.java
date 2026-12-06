@@ -23,6 +23,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 /**
  * Servicio de aplicación que coordina los casos de uso de asignaciones de plantillas preventivas
  * a máquinas.
@@ -37,6 +39,7 @@ public class PreventivePlanAssignmentService {
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventivePlanRepository preventivePlanRepository;
     private final MachineRepository machineRepository;
+    private final PreventivePlanAssignmentCodeGenerator preventivePlanAssignmentCodeGenerator;
 
     /**
      * Obtiene una página de asignaciones preventivas como DTOs de respuesta.
@@ -79,6 +82,23 @@ public class PreventivePlanAssignmentService {
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
                         "Asignación de plan preventivo con id " + id + " no encontrada."
+                ));
+
+        return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
+    }
+
+    /**
+     * Obtiene una asignación activa o inactiva por su código funcional tras normalizarlo a mayúsculas.
+     *
+     * @param preventivePlanAssignmentCode código funcional de la asignación solicitada
+     * @return DTO público de la asignación encontrada
+     * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public PreventivePlanAssignmentResponse getPreventivePlanAssignmentByCode(String preventivePlanAssignmentCode) {
+        PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findByPreventivePlanAssignmentCode(preventivePlanAssignmentCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
+                        "Asignación de plan preventivo con código " + preventivePlanAssignmentCode + " no encontrada."
                 ));
 
         return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
@@ -189,8 +209,9 @@ public class PreventivePlanAssignmentService {
     /**
      * Asigna una plantilla preventiva a una máquina con su planificación inicial.
      *
-     * <p>Comprueba que existan tanto la plantilla como la máquina y que ambas estén activas antes
-     * de crear la asignación. Las dos relaciones quedan inmutables después de la creación.</p>
+     * <p>Comprueba que la plantilla y la máquina existan, estén activas y que la pareja esté
+     * disponible. A continuación genera el código funcional y guarda la asignación. El código
+     * y las dos relaciones son inmutables.</p>
      *
      * @param request datos validados de la asignación y de su calendario inicial
      * @return DTO público de la asignación creada
@@ -233,8 +254,11 @@ public class PreventivePlanAssignmentService {
             );
         }
 
+        String preventivePlanAssignmentCode = preventivePlanAssignmentCodeGenerator.generatePreventivePlanAssignmentCode();
+
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.save(
                 new PreventivePlanAssignment(
+                        preventivePlanAssignmentCode,
                         preventivePlan,
                         machine,
                         request.intervalDays(),

@@ -72,9 +72,11 @@ VALUES
     ('PLN0000010', 'Procedimiento preventivo archivado', 'Plantilla conservada como histórico y no disponible para nuevas asignaciones.', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA0' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     CASE plan.name
@@ -100,9 +102,11 @@ END
 WHERE machine.status = 'ACTIVE';
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA1' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     180,
@@ -117,9 +121,11 @@ WHERE machine.status = 'ACTIVE'
   AND MOD(machine.id, 3) = 0;
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA2' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     90,
@@ -134,9 +140,11 @@ WHERE machine.status = 'ACTIVE'
   AND MOD(machine.id, 4) = 0;
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA3' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     180,
