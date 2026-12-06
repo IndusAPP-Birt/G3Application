@@ -10,6 +10,8 @@ import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -292,6 +294,64 @@ public class IncidentController {
                 ApiSuccessResponse.success(
                         incidentService.getIncidentByCode(incidentCode, jwt.getSubject()),
                         "Incidencia obtenida correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene una actuación mediante la ubicación que devuelve el alta en la cabecera {@code Location}.
+     *
+     * @param id identificador positivo de la incidencia
+     * @param actionId identificador positivo de la actuación dentro de la incidencia
+     * @param jwt token JWT del usuario autenticado
+     * @return respuesta HTTP 200 con la actuación solicitada y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene una actuación por identificador",
+            description = "Consulta una actuación de la incidencia indicada. Disponible para administración, " +
+                    "el inspector que comunicó la incidencia y el técnico actualmente asignado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Actuación obtenida correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los identificadores deben ser enteros positivos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "El usuario autenticado no puede consultar esta incidencia."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe la incidencia, la actuación en esa incidencia o el usuario autenticado."
+            )
+    })
+    @GetMapping("/{id}/actions/{actionId}")
+    public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> findIncidentActionById(
+            @Parameter(description = "Identificador técnico de la incidencia.", example = "1")
+            @PathVariable
+            @Positive(message = "El identificador de la incidencia debe ser mayor que cero.")
+            Long id,
+
+            @Parameter(description = "Identificador técnico de la actuación.", example = "1")
+            @PathVariable
+            @Positive(message = "El identificador de la actuación debe ser mayor que cero.")
+            Long actionId,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getIncidentActionById(id, actionId, jwt.getSubject()),
+                        "Actuación obtenida correctamente."
                 )
         );
     }
@@ -979,7 +1039,8 @@ public class IncidentController {
      *
      * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
      * comprueba que sea el técnico asignado y que la incidencia esté en progreso. La respuesta
-     * incluye HTTP 201, el código funcional generado y la cabecera {@code Location} de la actuación creada.</p>
+     * incluye HTTP 201, el código funcional generado y la cabecera {@code Location} para
+     * consultar la actuación por ID.</p>
      *
      * @param id identificador positivo de la incidencia sobre la que se registra el trabajo
      * @param request descripción validada del trabajo realizado
@@ -989,12 +1050,17 @@ public class IncidentController {
     @Operation(
             summary = "Registra una actuación en una incidencia",
             description = "Registra el trabajo del técnico asignado en una incidencia en progreso. Devuelve la " +
-                    "actuación con su código funcional y su ubicación en la cabecera Location."
+                    "actuación con su código funcional y la URL de consulta por ID en la cabecera Location."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "Actuación registrada correctamente."
+                    description = "Actuación registrada correctamente.",
+                    headers = @Header(
+                            name = "Location",
+                            description = "URL de consulta de la actuación creada dentro de su incidencia.",
+                            schema = @Schema(type = "string", format = "uri")
+                    )
             ),
             @ApiResponse(
                     responseCode = "400",

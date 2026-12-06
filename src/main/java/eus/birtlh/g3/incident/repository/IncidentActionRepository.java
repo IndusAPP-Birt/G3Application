@@ -36,6 +36,15 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     Optional<IncidentAction> findByIncidentActionCode(String incidentActionCode);
 
     /**
+     * Busca una actuación dentro de la incidencia indicada.
+     *
+     * @param id identificador de la actuación
+     * @param incidentId identificador de la incidencia a la que debe pertenecer
+     * @return actuación encontrada o un {@link Optional} vacío si no existe esa combinación
+     */
+    Optional<IncidentAction> findByIdAndIncidentId(Long id, Long incidentId);
+
+    /**
      * Obtiene las actuaciones registradas en una incidencia en orden cronológico ascendente.
      *
      * @param incidentId identificador de la incidencia consultada

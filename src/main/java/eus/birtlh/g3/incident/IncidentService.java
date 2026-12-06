@@ -163,6 +163,40 @@ public class IncidentService {
     }
 
     /**
+     * Consulta una actuación dentro de una incidencia que el usuario puede ver.
+     *
+     * @param incidentId identificador de la incidencia
+     * @param incidentActionId identificador de la actuación
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @return DTO público de la actuación encontrada
+     * @throws IncidentNotFoundException si no existe la incidencia
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @throws IncidentActionNotFoundException si la incidencia no contiene la actuación indicada
+     */
+    @Transactional(readOnly = true)
+    public IncidentActionResponse getIncidentActionById(
+            Long incidentId,
+            Long incidentActionId,
+            String authenticatedUserEmail
+    ) {
+        Incident incident = incidentRepository.findById(incidentId)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + incidentId + " no encontrada."
+                ));
+
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
+
+        IncidentAction incidentAction = incidentActionRepository.findByIdAndIncidentId(incidentActionId, incidentId)
+                .orElseThrow(() -> new IncidentActionNotFoundException(
+                        "Actuación con id " + incidentActionId
+                                + " no encontrada en la incidencia con id "  + incidentId
+                ));
+
+        return IncidentActionMapper.toResponse(incidentAction);
+    }
+
+    /**
      * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
      * del usuario sobre la incidencia a la que pertenece.
      *

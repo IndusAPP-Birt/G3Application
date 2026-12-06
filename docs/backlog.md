@@ -118,7 +118,7 @@ Permitir al inspector asociado vigente rechazar la resolución de una incidencia
 
 | ID | Observación | Prioridad / estado |
 |---|---|---|
-| API-01 | `POST /api/incidents/{id}/actions` devuelve Location hacia `/api/incidents/{id}/actions/{actionId}`, sin GET individual disponible. Revisar la respuesta o incorporar la consulta. | Baja propuesta / pendiente de revisión |
+| API-01 | `POST /api/incidents/{id}/actions` devuelve en `Location` la URL de `GET /api/incidents/{id}/actions/{actionId}`, que consulta la actuación dentro de su incidencia. | Baja / Implementada |
 | API-02 | Incorporar `WWW-Authenticate: Bearer` a las respuestas 401 del `RestAuthenticationEntryPoint`, conservando el contrato JSON. | Baja / pendiente |
 | API-03 | Distinguir técnico sin rol adecuado de técnico deshabilitado al asignar incidencias. | Baja propuesta / pendiente |
 
