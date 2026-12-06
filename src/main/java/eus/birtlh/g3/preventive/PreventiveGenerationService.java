@@ -27,14 +27,16 @@ public class PreventiveGenerationService {
 
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventiveRepository preventiveRepository;
+    private final PreventiveCodeGenerator preventiveCodeGenerator;
 
     /**
      * Genera preventivos pendientes para las asignaciones elegibles que han entrado en su ventana
      * de aviso.
      *
      * <p>Si la asignación, su plan o su máquina no cumplen las condiciones de generación, no se
-     * crea un preventivo ni se modifica su próxima fecha prevista. Tras generar correctamente un
-     * preventivo, avanza esa fecha según el intervalo configurado.</p>
+     * crea un preventivo ni se modifica su próxima fecha prevista. Cuando procede la generación,
+     * asigna un código funcional a la nueva ejecución y, tras guardarla, avanza la fecha según
+     * el intervalo configurado.</p>
      *
      * @param today fecha de referencia para evaluar la planificación
      * @return número de preventivos generados
@@ -59,8 +61,11 @@ public class PreventiveGenerationService {
                 LocalDate generationDate = today.plusDays(preventivePlanAssignment.getNoticeDays());
 
                 if (!preventivePlanAssignment.getNextDueDate().isAfter(generationDate)) {
+                    String preventiveCode = preventiveCodeGenerator.generatePreventiveCode();
+
                     preventiveRepository.save(
                             new Preventive(
+                                    preventiveCode,
                                     preventivePlanAssignment,
                                     preventivePlanAssignment.getNextDueDate()
                             )

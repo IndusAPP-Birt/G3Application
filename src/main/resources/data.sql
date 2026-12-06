@@ -158,6 +158,7 @@ JOIN preventive_plans AS plan ON plan.name = 'Inspección hidráulica'
 WHERE machine.asset_code = 'MAQ-0011';
 
 INSERT INTO preventives (
+    preventive_code,
     preventive_plan_assignment_id,
     plan_name,
     plan_description,
@@ -173,6 +174,7 @@ INSERT INTO preventives (
     updated_at
 )
 SELECT
+    'PRV' || LPAD(CAST(assignment.id AS VARCHAR), 7, '0'),
     assignment.id,
     plan.name,
     plan.description,

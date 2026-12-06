@@ -35,6 +35,7 @@ public final class PreventiveMapper {
 
         return new PreventiveResponse(
                 preventive.getId(),
+                preventive.getPreventiveCode(),
                 PreventivePlanAssignmentMapper.toResponse(preventive.getPreventivePlanAssignment()),
                 preventive.getPlanName(),
                 preventive.getPlanDescription(),

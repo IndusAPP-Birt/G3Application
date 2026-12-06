@@ -3,6 +3,7 @@ package eus.birtlh.g3.preventive.dto.execution;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.dto.assignment.PreventivePlanAssignmentResponse;
 import eus.birtlh.g3.user.dto.UserResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -16,6 +17,7 @@ import java.time.LocalDate;
  * asignación.</p>
  *
  * @param id identificador único del preventivo
+ * @param preventiveCode código funcional único e inmutable de la ejecución preventiva
  * @param preventivePlanAssignment asignación de plantilla y máquina que origina la ejecución
  * @param planName nombre histórico de la plantilla en el momento de generar el preventivo
  * @param planDescription descripción histórica de la plantilla en el momento de generar el
@@ -33,6 +35,11 @@ import java.time.LocalDate;
  */
 public record PreventiveResponse(
         long id,
+        @Schema(
+                description = "Código funcional único e inmutable generado para la ejecución preventiva.",
+                example = "PRV0000001"
+        )
+        String preventiveCode,
         PreventivePlanAssignmentResponse preventivePlanAssignment,
         String planName,
         String planDescription,

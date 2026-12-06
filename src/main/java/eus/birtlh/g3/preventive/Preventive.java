@@ -12,6 +12,7 @@ import java.time.LocalDate;
 
 /**
  * Ejecución concreta de una asignación de plantilla preventiva a una máquina.
+ * Cada ejecución recibe al generarse un código funcional único e inmutable.
  *
  * <p>Conserva una instantánea del nombre y la descripción de la plantilla para preservar el
  * contexto histórico de la ejecución. Su ciclo de trabajo avanza de pendiente a asignado, en
@@ -30,6 +31,9 @@ import java.time.LocalDate;
                 @Index(
                         name = "preventives_assigned_by_administrator_key",
                         columnList = "assigned_by_administrator_id"
+                ),
+                @Index(
+                        name = "preventive_code_key", columnList = "preventive_code", unique = true
                 )
         }
 )
@@ -40,6 +44,9 @@ public class Preventive {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "preventive_code", nullable = false, updatable = false, length = 10)
+    private String preventiveCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "preventive_plan_assignment_id", nullable = false, updatable = false)
@@ -90,10 +97,15 @@ public class Preventive {
      * <p>Conserva una copia del nombre y la descripción de la plantilla para preservar el
      * contexto histórico de la ejecución.</p>
      *
+     * @param preventiveCode código funcional generado para esta ejecución
      * @param preventivePlanAssignment asignación de plantilla y máquina que origina el preventivo
      * @param dueDate fecha prevista inmutable para realizar el preventivo
      */
-    Preventive(PreventivePlanAssignment preventivePlanAssignment, LocalDate dueDate) {
+    Preventive(
+            String preventiveCode,
+            PreventivePlanAssignment preventivePlanAssignment,
+            LocalDate dueDate) {
+        this.preventiveCode = preventiveCode;
         this.preventivePlanAssignment = preventivePlanAssignment;
         this.planName = preventivePlanAssignment.getPreventivePlan().getName();
         this.planDescription = preventivePlanAssignment.getPreventivePlan().getDescription();

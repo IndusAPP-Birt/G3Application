@@ -7,6 +7,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.LocalDate;
+import java.util.Optional;
 
 /**
  * Repositorio de persistencia para la entidad {@link Preventive}.
@@ -14,6 +15,22 @@ import java.time.LocalDate;
  * <p>Hereda las operaciones CRUD proporcionadas por Spring Data JPA.</p>
  */
 public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
+
+    /**
+     * Comprueba si un preventivo ya tiene asignado el código funcional indicado.
+     *
+     * @param preventiveCode código funcional candidato
+     * @return {@code true} si existe un preventivo con ese código
+     */
+    boolean existsByPreventiveCode(String preventiveCode);
+
+    /**
+     * Busca un preventivo por coincidencia exacta de su código funcional.
+     *
+     * @param preventiveCode código funcional normalizado a mayúsculas
+     * @return preventivo encontrado o un {@link Optional} vacío
+     */
+    Optional<Preventive> findByPreventiveCode(String preventiveCode);
 
     /**
      * Busca los preventivos generados desde asignaciones de una plantilla preventiva.

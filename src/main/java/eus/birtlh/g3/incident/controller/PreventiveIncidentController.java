@@ -77,7 +77,7 @@ public class PreventiveIncidentController {
                     description = "No existe un preventivo con el identificador indicado."
             )
     })
-    @GetMapping("/{preventiveId}/incidents")
+    @GetMapping("/{preventiveId:[+-]?[0-9]+}/incidents")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findAllIncidentsByPreventiveId(
             @Parameter(
                     description = "Índice de página basado en cero.",
