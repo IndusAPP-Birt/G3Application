@@ -14,6 +14,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 /**
  * Servicio de aplicación que coordina los casos de uso de plantillas preventivas.
  *
@@ -26,6 +28,7 @@ import org.springframework.transaction.annotation.Transactional;
 public class PreventivePlanService {
 
     private final PreventivePlanRepository preventivePlanRepository;
+    private final PreventivePlanCodeGenerator preventivePlanCodeGenerator;
 
     /**
      * Obtiene una página de plantillas preventivas como DTOs de respuesta.
@@ -68,6 +71,25 @@ public class PreventivePlanService {
         PreventivePlan preventivePlan = preventivePlanRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanNotFoundException(
                         "Plan preventivo con " + id + " no encontrado."
+                ));
+
+        return PreventivePlanMapper.toResponse(preventivePlan);
+    }
+
+    /**
+     * Obtiene una plantilla por su código funcional tras normalizarlo a mayúsculas.
+     *
+     * @param preventivePlanCode código funcional de la plantilla solicitada
+     * @return DTO público de la plantilla encontrada
+     * @throws PreventivePlanNotFoundException si no existe una plantilla con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public PreventivePlanResponse getPreventivePlanByCode(
+            String preventivePlanCode
+    ) {
+        PreventivePlan preventivePlan = preventivePlanRepository.findByPreventivePlanCode(preventivePlanCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new PreventivePlanNotFoundException(
+                        "Plan preventivo con código de plan " + preventivePlanCode + " no encontrado."
                 ));
 
         return PreventivePlanMapper.toResponse(preventivePlan);
@@ -144,15 +166,18 @@ public class PreventivePlanService {
     }
 
     /**
-     * Crea una plantilla preventiva independiente de los activos.
+     * Genera el código funcional y crea una plantilla preventiva independiente de los activos.
      *
      * @param request datos validados y normalizados de la plantilla que se desea crear
      * @return DTO público de la plantilla creada
      */
     @Transactional
     public PreventivePlanResponse createPreventivePlan(CreatePreventivePlanRequest request) {
+        String preventivePlanCode = preventivePlanCodeGenerator.generatePreventivePlanCode();
+
         PreventivePlan preventivePlan = preventivePlanRepository.save(
                 new PreventivePlan(
+                        preventivePlanCode,
                         request.name(),
                         request.description()
                 )

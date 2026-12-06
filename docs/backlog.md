@@ -123,8 +123,18 @@ En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianExcepti
 | EVO-01 | Histórico de asignaciones, reasignaciones y cambios de inspector asociado: recurso, responsable anterior/nuevo, actor, fecha, estado y posible motivo. |
 | EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
+| EVO-04 | Formato de los códigos funcionales independiente de la configuración regional de la JVM (FUN-02). |
 
 Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras SEG.
+
+### EVO-04 — Formato común de los códigos funcionales
+
+Aplicar `Locale.ROOT` al formatear el número en los generadores de incidencias, usuarios y
+planes preventivos. Cada código debe conservar su prefijo (`INC`, `USR` o `PLN`) y contener
+siete dígitos del `0` al `9`, incluidos los ceros iniciales, con independencia de la
+configuración regional de la JVM. Así, los códigos generados tendrán el formato que admiten
+las consultas por código. Valorar si conviene extraer el formateo a un helper o compartir
+la generación completa con los futuros generadores de FUN-02.
 
 ## Seguimiento
 

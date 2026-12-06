@@ -9,6 +9,7 @@ import java.time.Instant;
 
 /**
  * Entidad persistente que representa una plantilla de mantenimiento preventivo.
+ * Cada plan dispone de un código funcional único e inmutable asignado durante el alta.
  *
  * <p>El plan es independiente de los activos y contiene el nombre y las acciones preventivas
  * descritas que deben aplicarse. La asignación a una máquina, su planificación y la generación
@@ -18,7 +19,12 @@ import java.time.Instant;
  * pueden utilizarlos.</p>
  */
 @Entity
-@Table(name = "preventive_plans")
+@Table(
+        name = "preventive_plans",
+        indexes = {
+                @Index(name = "preventive_plans_code_key", columnList = "preventive_plan_code", unique = true)
+        }
+)
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PreventivePlan {
@@ -26,6 +32,9 @@ public class PreventivePlan {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "preventive_plan_code", nullable = false, updatable = false, length = 10)
+    private String preventivePlanCode;
 
     @Column(nullable = false, length = PreventiveValidationConstraints.MAX_NAME_LENGTH)
     private String name;
@@ -43,12 +52,18 @@ public class PreventivePlan {
     private Instant updatedAt;
 
     /**
-     * Crea una plantilla preventiva activa con los datos ya validados por el DTO correspondiente.
+     * Crea una plantilla activa con el código generado por el servicio y los datos del DTO.
      *
+     * @param preventivePlanCode código funcional generado para la plantilla
      * @param name nombre descriptivo de la plantilla
      * @param description acciones preventivas o instrucciones; puede ser {@code null}
      */
-    PreventivePlan(String name, String description) {
+    PreventivePlan(
+            String preventivePlanCode,
+            String name,
+            String description
+    ) {
+        this.preventivePlanCode = preventivePlanCode;
         this.name = name;
         this.description = description;
     }

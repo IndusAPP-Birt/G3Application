@@ -58,18 +58,18 @@ SELECT
     CURRENT_TIMESTAMP
 FROM SYSTEM_RANGE(1, 100) AS generated(machine_number);
 
-INSERT INTO preventive_plans (name, description, active, created_at, updated_at)
+INSERT INTO preventive_plans (preventive_plan_code, name, description, active, created_at, updated_at)
 VALUES
-    ('Revisión de seguridad operativa', 'Comprobar resguardos, mandos de parada, señalización y estado general del activo.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Lubricación programada', 'Revisar niveles, puntos de engrase, fugas y estado del lubricante.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Inspección de transmisión', 'Verificar correas, poleas, acoplamientos y elementos de transmisión.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión eléctrica', 'Comprobar conexiones, protecciones, cableado visible y funcionamiento del cuadro eléctrico.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Mantenimiento neumático', 'Revisar presión, filtros, purgas, fugas y estado de racores y mangueras.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Calibración de precisión', 'Verificar tolerancias, ajustar parámetros y registrar los resultados de calibración.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión del sistema de refrigeración', 'Comprobar niveles, caudal, limpieza, filtros y posibles pérdidas del circuito.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Inspección hidráulica', 'Revisar niveles, presión, fugas, mangueras y funcionamiento de cilindros hidráulicos.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión de equipos de elevación', 'Verificar cadenas, eslingas, finales de carrera, frenos y dispositivos de seguridad.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Procedimiento preventivo archivado', 'Plantilla conservada como histórico y no disponible para nuevas asignaciones.', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+    ('PLN0000001', 'Revisión de seguridad operativa', 'Comprobar resguardos, mandos de parada, señalización y estado general del activo.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000002', 'Lubricación programada', 'Revisar niveles, puntos de engrase, fugas y estado del lubricante.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000003', 'Inspección de transmisión', 'Verificar correas, poleas, acoplamientos y elementos de transmisión.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000004', 'Revisión eléctrica', 'Comprobar conexiones, protecciones, cableado visible y funcionamiento del cuadro eléctrico.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000005', 'Mantenimiento neumático', 'Revisar presión, filtros, purgas, fugas y estado de racores y mangueras.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000006', 'Calibración de precisión', 'Verificar tolerancias, ajustar parámetros y registrar los resultados de calibración.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000007', 'Revisión del sistema de refrigeración', 'Comprobar niveles, caudal, limpieza, filtros y posibles pérdidas del circuito.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000008', 'Inspección hidráulica', 'Revisar niveles, presión, fugas, mangueras y funcionamiento de cilindros hidráulicos.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000009', 'Revisión de equipos de elevación', 'Verificar cadenas, eslingas, finales de carrera, frenos y dispositivos de seguridad.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000010', 'Procedimiento preventivo archivado', 'Plantilla conservada como histórico y no disponible para nuevas asignaciones.', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO preventive_plan_assignments (
     preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at

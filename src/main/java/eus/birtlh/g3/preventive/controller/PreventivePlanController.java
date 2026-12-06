@@ -14,11 +14,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -154,6 +150,59 @@ public class PreventivePlanController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         preventivePlanService.getPreventivePlanById(id),
+                        "Plan preventivo obtenido correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene una plantilla preventiva por su código funcional único.
+     *
+     * @param preventivePlanCode código con el prefijo {@code PLN} seguido de siete dígitos
+     * @return respuesta HTTP 200 con la plantilla y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene un plan preventivo por código funcional",
+            description = "Permite al administrador consultar una plantilla activa o inactiva por su código funcional."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Plan preventivo obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional no tiene el formato válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un plan preventivo con el código funcional indicado."
+            )
+    })
+    @GetMapping("/by-code/{preventivePlanCode}")
+    public ResponseEntity<ApiSuccessResponse<PreventivePlanResponse>> findPreventivePlanByCode(
+            @Parameter(
+                    description = "Prefijo PLN en mayúsculas o minúsculas seguido de siete dígitos.",
+                    example = "PLN0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)PLN\\d{7}",
+                    message = "El código debe tener el formato PLN seguido de siete dígitos."
+            )
+            String preventivePlanCode
+    ) {
+        return  ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        preventivePlanService.getPreventivePlanByCode(preventivePlanCode),
                         "Plan preventivo obtenido correctamente."
                 )
         );
@@ -337,7 +386,7 @@ public class PreventivePlanController {
      */
     @Operation(
             summary = "Crea un plan preventivo",
-            description = "Crea una plantilla preventiva independiente de los activos y devuelve su ubicación en la cabecera Location."
+            description = "Crea una plantilla con un código funcional generado automáticamente y devuelve su ubicación por ID en la cabecera Location."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -386,7 +435,7 @@ public class PreventivePlanController {
      */
     @Operation(
             summary = "Actualiza un plan preventivo",
-            description = "Actualiza completamente los datos y la disponibilidad de una plantilla preventiva."
+            description = "Actualiza el nombre, la descripción y la disponibilidad de la plantilla. Conserva su código funcional."
     )
     @ApiResponses(value = {
             @ApiResponse(
