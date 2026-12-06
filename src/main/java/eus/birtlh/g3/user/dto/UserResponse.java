@@ -1,6 +1,7 @@
 package eus.birtlh.g3.user.dto;
 
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 
@@ -11,6 +12,7 @@ import java.time.Instant;
  * una opción de catálogo para no exponer directamente el modelo interno.</p>
  *
  * @param id identificador único del usuario
+ * @param userCode código funcional único e inmutable del usuario
  * @param name nombre del usuario
  * @param lastName apellido del usuario; puede ser {@code null}
  * @param email dirección de correo electrónico del usuario
@@ -21,6 +23,11 @@ import java.time.Instant;
  */
 public record UserResponse(
         long id,
+        @Schema(
+                description = "Código funcional único e inmutable del usuario.",
+                example = "USR0000001"
+        )
+        String userCode,
         String name,
         String lastName,
         String email,

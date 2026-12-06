@@ -196,6 +196,59 @@ public class UserController {
     }
 
     /**
+     * Obtiene un usuario por su código funcional único.
+     *
+     * @param userCode código funcional con el formato {@code USR} seguido de siete dígitos
+     * @return respuesta HTTP 200 con el usuario y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene un usuario por código funcional",
+            description = "Devuelve los datos del usuario identificado por su código funcional único e inmutable."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuario obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional no tiene el formato válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un usuario con el código funcional indicado."
+            )
+    })
+    @GetMapping("/by-code/{userCode}")
+    public ResponseEntity<ApiSuccessResponse<UserResponse>> findByUserCode(
+            @Parameter(
+                    description = "Código funcional único del usuario.",
+                    example = "USR0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)USR\\d{7}",
+                    message = "El código debe tener el formato USR seguido de siete dígitos."
+            )
+            String userCode
+    ) {
+        return  ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        userService.getUserByCode(userCode),
+                        "Usuario obtenido correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene el perfil público del usuario identificado por el JWT de la petición.
      *
      * @param jwt token JWT validado del que se obtiene el email del usuario autenticado

@@ -37,6 +37,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final UserCodeGenerator userCodeGenerator;
 
     /**
      * Obtiene todos los roles disponibles como opciones de catálogo públicas.
@@ -85,7 +86,29 @@ public class UserService {
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + id + " no encontrado."
+                        "Usuario con id " + id + " no encontrado."
+                ));
+
+        return UserMapper.toResponse(user);
+    }
+
+    /**
+     * Obtiene un usuario por su código funcional único.
+     *
+     * <p>Normaliza el código a mayúsculas antes de consultar el repositorio para admitir el
+     * formato recibido sin distinguir mayúsculas de minúsculas.</p>
+     *
+     * @param userCode código funcional del usuario solicitado
+     * @return DTO público del usuario encontrado
+     * @throws UserNotFoundException si no existe un usuario con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public UserResponse getUserByCode(
+            String userCode
+    ) {
+        User user = userRepository.findByUserCode(userCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario con código de usuario " + userCode + " no encontrado."
                 ));
 
         return UserMapper.toResponse(user);
@@ -273,8 +296,11 @@ public class UserService {
             );
         }
 
+        String userCode = userCodeGenerator.generateUserCode();
+
         User user = userRepository.save(
                 new User(
+                        userCode,
                         request.name(),
                         request.lastName(),
                         request.email(),

@@ -17,6 +17,22 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     /**
+     * Comprueba si ya existe un usuario con el código funcional indicado.
+     *
+     * @param userCode código funcional normalizado que se desea comprobar
+     * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
+     */
+    boolean existsByUserCode(String userCode);
+
+    /**
+     * Busca un usuario por su código funcional único.
+     *
+     * @param userCode código funcional normalizado que identifica al usuario
+     * @return usuario encontrado o un {@link Optional} vacío si no existe
+     */
+    Optional<User> findByUserCode(String userCode);
+
+    /**
      * Busca un usuario por su dirección de correo electrónico normalizada.
      *
      * @param email dirección de correo electrónico que identifica al usuario

@@ -4,6 +4,8 @@
 
 ### Changed
 
+- **FUN-02 (usuarios):** incorporado el código funcional único e inmutable `userCode`, generado
+  automáticamente y disponible para consultar usuarios por código.
 - **SEG-02:** la activación de una asignación preventiva exige un plan activo y una
   máquina en estado `ACTIVE`; la desactivación se permite independientemente de ambos estados.
 - **SEG-04:** la generación automática exige asignación y plan activos, máquina `ACTIVE` y
