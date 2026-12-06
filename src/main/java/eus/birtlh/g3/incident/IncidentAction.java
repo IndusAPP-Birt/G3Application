@@ -10,6 +10,7 @@ import java.time.Instant;
 
 /**
  * Registro inmutable de una actuación realizada para resolver una incidencia.
+ * Cada actuación recibe un código funcional único al registrarse.
  *
  * <p>Cada acción conserva el trabajo realizado, el técnico que la registró y su fecha de
  * creación. Una incidencia puede tener varias acciones durante su reparación.</p>
@@ -17,10 +18,15 @@ import java.time.Instant;
 @Entity
 @Table(
         name = "incident_actions",
-        indexes = @Index(
-                name = "incident_actions_incident_created_key",
-                columnList = "incident_id, created_at"
-        )
+        indexes = {
+                @Index(
+                        name = "incident_actions_incident_created_key",
+                        columnList = "incident_id, created_at"
+                ),
+                @Index(
+                        name = "incident_actions_code_key", columnList = "incident_action_code", unique = true
+                )
+        }
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -29,6 +35,9 @@ public class IncidentAction {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "incident_action_code", nullable = false, updatable = false, length = 10)
+    private String incidentActionCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "incident_id", nullable = false, updatable = false)
@@ -47,11 +56,18 @@ public class IncidentAction {
     /**
      * Crea una acción de trabajo asociada a una incidencia.
      *
+     * @param incidentActionCode código funcional generado para la actuación
      * @param incident incidencia sobre la que se realiza la actuación
      * @param workPerformed trabajo realizado por el técnico
      * @param performedByTechnician técnico que registra la actuación
      */
-    IncidentAction(Incident incident, String workPerformed, User performedByTechnician) {
+    IncidentAction(
+            String incidentActionCode,
+            Incident incident,
+            String workPerformed,
+            User performedByTechnician
+    ) {
+        this.incidentActionCode = incidentActionCode;
         this.incident = incident;
         this.workPerformed = workPerformed;
         this.performedByTechnician = performedByTechnician;

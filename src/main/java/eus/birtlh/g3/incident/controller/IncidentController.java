@@ -297,6 +297,64 @@ public class IncidentController {
     }
 
     /**
+     * Obtiene una actuación por su código funcional con los permisos de lectura de su incidencia.
+     *
+     * @param incidentActionCode código con el prefijo {@code ACT} seguido de siete dígitos
+     * @param jwt token JWT del usuario autenticado
+     * @return respuesta HTTP 200 con la actuación solicitada y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene una actuación por código funcional",
+            description = "Consulta una actuación por su código único. Disponible para administración, " +
+                    "el inspector que comunicó la incidencia y el técnico actualmente asignado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Actuación obtenida correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional tiene un formato inválido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "El usuario autenticado no puede consultar esta incidencia."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe una actuación con el código indicado o no existe el usuario autenticado."
+            )
+    })
+    @GetMapping("/actions/by-code/{incidentActionCode}")
+    public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> findIncidentActionByCode(
+            @Parameter(
+                    description = "Prefijo ACT en mayúsculas o minúsculas seguido de siete dígitos.",
+                    example = "ACT0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)ACT\\d{7}",
+                    message = "El código debe tener el formato ACT seguido de siete dígitos."
+            )
+            String incidentActionCode,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getIncidentActionByCode(incidentActionCode, jwt.getSubject()),
+                        "Actuación obtenida correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias asignadas al técnico autenticado.
      *
      * <p>El correo del técnico se obtiene del sujeto del JWT, por lo que la petición no admite un
@@ -921,7 +979,7 @@ public class IncidentController {
      *
      * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
      * comprueba que sea el técnico asignado y que la incidencia esté en progreso. La respuesta
-     * incluye HTTP 201 y la cabecera {@code Location} de la actuación creada.</p>
+     * incluye HTTP 201, el código funcional generado y la cabecera {@code Location} de la actuación creada.</p>
      *
      * @param id identificador positivo de la incidencia sobre la que se registra el trabajo
      * @param request descripción validada del trabajo realizado
@@ -930,7 +988,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Registra una actuación en una incidencia",
-            description = "Crea una actuación de trabajo en una incidencia en progreso asignada al técnico autenticado y devuelve su ubicación en la cabecera Location."
+            description = "Registra el trabajo del técnico asignado en una incidencia en progreso. Devuelve la " +
+                    "actuación con su código funcional y su ubicación en la cabecera Location."
     )
     @ApiResponses(value = {
             @ApiResponse(

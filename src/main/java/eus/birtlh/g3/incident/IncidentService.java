@@ -48,6 +48,7 @@ public class IncidentService {
     private final ApplicationEventPublisher applicationEventPublisher;
     private final IncidentActionRepository incidentActionRepository;
     private final IncidentCodeGenerator incidentCodeGenerator;
+    private final IncidentActionCodeGenerator incidentActionCodeGenerator;
 
     /**
      * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
@@ -159,6 +160,32 @@ public class IncidentService {
                 incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(incident.getId());
 
         return IncidentMapper.toDetailResponse(incident, actions);
+    }
+
+    /**
+     * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
+     * del usuario sobre la incidencia a la que pertenece.
+     *
+     * @param incidentActionCode código funcional de la actuación
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @return DTO público de la actuación encontrada
+     * @throws IncidentActionNotFoundException si no existe una actuación con ese código
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    @Transactional(readOnly = true)
+    public IncidentActionResponse getIncidentActionByCode(
+            String incidentActionCode,
+            String authenticatedUserEmail
+    ) {
+        IncidentAction incidentAction = incidentActionRepository.findByIncidentActionCode(incidentActionCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new IncidentActionNotFoundException(
+                        "Actuación con código " + incidentActionCode + " no encontrada."
+                ));
+
+        validateUserCanViewIncident(incidentAction.getIncident(), authenticatedUserEmail);
+
+        return IncidentActionMapper.toResponse(incidentAction);
     }
 
     /**
@@ -590,8 +617,8 @@ public class IncidentService {
      * Registra una actuación de trabajo en una incidencia cuya reparación está en curso.
      *
      * <p>Solo el técnico de mantenimiento actualmente asignado puede registrar la actuación.
-     * Cada solicitud crea un registro inmutable asociado a la incidencia, sin modificar su
-     * estado.</p>
+     * Tras validar el técnico y el estado, genera el código funcional y guarda la actuación.
+     * La incidencia conserva su estado.</p>
      *
      * @param id identificador de la incidencia sobre la que se registra el trabajo
      * @param request descripción ya validada del trabajo realizado
@@ -625,8 +652,11 @@ public class IncidentService {
             );
         }
 
+        String incidentActionCode = incidentActionCodeGenerator.generateIncidentActionCode();
+
         IncidentAction incidentAction = incidentActionRepository.save(
                 new IncidentAction(
+                        incidentActionCode,
                         incident,
                         request.workPerformed(),
                         maintenanceTechnician

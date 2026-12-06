@@ -433,8 +433,9 @@ JOIN users AS technician ON technician.email = 'eneko.gil@example.com'
 WHERE machine.asset_code = 'MAQ-0007'
   AND preventive.plan_name = 'Inspección de transmisión';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000001',
     incident.id,
     'Se sustituye el elemento elástico deteriorado del acoplamiento.',
     technician.id,
@@ -443,8 +444,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'unai.fernandez@example.com'
 WHERE incident.description = 'Desgaste crítico en el acoplamiento elástico del eje de transmisión.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000002',
     incident.id,
     'Se reajusta el parámetro de referencia del eje de posicionamiento.',
     technician.id,
@@ -453,8 +455,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'gorka.molina@example.com'
 WHERE incident.description = 'Desviación de calibración fuera de tolerancia en el eje de posicionamiento.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000003',
     incident.id,
     'Se realiza una prueba de repetibilidad y el resultado queda dentro de tolerancia.',
     technician.id,
@@ -463,8 +466,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'gorka.molina@example.com'
 WHERE incident.description = 'Desviación de calibración fuera de tolerancia en el eje de posicionamiento.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000004',
     incident.id,
     'Se reaprietan las conexiones del bornero y se comprueba el par de apriete.',
     technician.id,
@@ -473,8 +477,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'miren.serrano@example.com'
 WHERE incident.description = 'Conexión floja detectada en el bornero del cuadro eléctrico.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000005',
     incident.id,
     'Se verifica el aislamiento eléctrico y el funcionamiento de las protecciones.',
     technician.id,
@@ -483,8 +488,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'miren.serrano@example.com'
 WHERE incident.description = 'Conexión floja detectada en el bornero del cuadro eléctrico.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000006',
     incident.id,
     'Se alinea el acoplamiento y se verifica la ausencia de vibraciones anómalas.',
     technician.id,

@@ -86,7 +86,7 @@ outbox queda fuera de este alcance inicial.
 | ID | Mejora | Prioridad propuesta | Estado |
 |---|---|---|---|
 | FUN-01 | Consulta de usuarios habilitados por rol | Alta | Implementada |
-| FUN-02 | Códigos funcionales de entidades | Alta | En desarrollo |
+| FUN-02 | Códigos funcionales de entidades | Alta | Implementada |
 | FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
 
 ### FUN-01 — Usuarios habilitados por rol
@@ -99,13 +99,16 @@ validaciones de asignación del backend. Coordinar su uso con SEG-03, SEG-08 y S
 ### FUN-02 — Códigos funcionales
 
 Implementados los códigos funcionales de usuarios (`USR`), planes preventivos (`PLN`),
-asignaciones (`PPA`) y ejecuciones preventivas (`PRV`). Cada uno tiene un prefijo y siete
+asignaciones (`PPA`), ejecuciones preventivas (`PRV`) y actuaciones de incidencias (`ACT`).
+Cada uno tiene un prefijo y siete
 dígitos, es único e inmutable y dispone de consulta por código. Los datos iniciales incluyen
 estos códigos. Las máquinas utilizan `assetCode` y las incidencias conservan su código `INC`.
 La API mantiene los IDs técnicos en sus relaciones y aplica los permisos de cada recurso.
 
-Queda por decidir si las actuaciones de incidencias necesitan código propio. La generación
-concurrente se tratará en la revisión conjunta de concurrencia y el formato regional en EVO-04.
+El registro de una actuación devuelve su `incidentActionCode`. La consulta
+`GET /api/incidents/actions/by-code/{incidentActionCode}` aplica los permisos de lectura
+del detalle de la incidencia. La generación concurrente se tratará en la revisión conjunta
+de concurrencia y el formato regional en EVO-04.
 
 ### FUN-03 — No conformidad con la resolución
 
@@ -137,8 +140,8 @@ Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras
 ### EVO-04 — Formato común de los códigos funcionales
 
 Aplicar `Locale.ROOT` al formatear el número en los generadores de incidencias, usuarios,
-planes, asignaciones y ejecuciones preventivas. Cada código debe conservar su prefijo
-(`INC`, `USR`, `PLN`, `PPA` o `PRV`) y contener
+planes, asignaciones, ejecuciones preventivas y actuaciones de incidencias. Cada código debe conservar su prefijo
+(`INC`, `USR`, `PLN`, `PPA`, `PRV` o `ACT`) y contener
 siete dígitos del `0` al `9`, incluidos los ceros iniciales, con independencia de la
 configuración regional de la JVM. Así, los códigos generados tendrán el formato que admiten
 las consultas por código. Valorar si conviene extraer el formateo a un helper o compartir
@@ -146,7 +149,7 @@ la generación completa con los futuros generadores de FUN-02.
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada. Para completar el alcance de FUN-02, decidir si incluye las actuaciones. Coordinar FUN-03 con SEG-09 e incorporarla a la planificación una vez confirmados su prioridad y alcance.
+Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 y FUN-02 están implementadas. Coordinar FUN-03 con SEG-09 e incorporarla a la planificación una vez confirmados su prioridad y alcance.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

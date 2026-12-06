@@ -4,6 +4,7 @@ import eus.birtlh.g3.incident.IncidentAction;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.List;
+import java.util.Optional;
 
 /**
  * Repositorio de persistencia para las actuaciones registradas en incidencias.
@@ -17,6 +18,22 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
      * @return {@code true} si existe alguna actuación asociada; {@code false} en caso contrario
      */
     boolean existsByIncidentId(Long incidentId);
+
+    /**
+     * Comprueba si una actuación ya utiliza el código funcional indicado.
+     *
+     * @param incidentActionCode código funcional candidato
+     * @return {@code true} si existe una actuación con ese código
+     */
+    boolean existsByIncidentActionCode(String incidentActionCode);
+
+    /**
+     * Busca una actuación por coincidencia exacta de su código funcional.
+     *
+     * @param incidentActionCode código funcional normalizado a mayúsculas
+     * @return actuación encontrada o un {@link Optional} vacío
+     */
+    Optional<IncidentAction> findByIncidentActionCode(String incidentActionCode);
 
     /**
      * Obtiene las actuaciones registradas en una incidencia en orden cronológico ascendente.
