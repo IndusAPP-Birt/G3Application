@@ -905,7 +905,8 @@ public class IncidentController {
     }
 
     /**
-     * Asigna una incidencia abierta a un técnico de mantenimiento.
+     * Asigna un técnico de mantenimiento a una incidencia abierta o cambia el técnico de una
+     * incidencia asignada o en curso.
      *
      * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
      * quien comunicó la incidencia y que el técnico seleccionado esté habilitado.</p>
@@ -916,17 +917,19 @@ public class IncidentController {
      * @return respuesta HTTP 200 con la incidencia actualizada y su marca temporal
      */
     @Operation(
-            summary = "Asigna un técnico a una incidencia",
-            description = "Asigna un técnico de mantenimiento habilitado a una incidencia abierta comunicada por el inspector autenticado."
+            summary = "Asigna o reasigna el técnico de una incidencia",
+            description = "El inspector que comunicó la incidencia puede asignar un técnico habilitado en OPEN "
+                    + "o cambiarlo en ASSIGNED o IN_PROGRESS. La reasignación conserva el estado, "
+                    + "la fecha de inicio, las actuaciones y sus autores."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Técnico de mantenimiento asignado correctamente."
+                    description = "Incidencia con el técnico vigente. Repetir la petición con el mismo técnico habilitado conserva las fechas y evita avisos duplicados."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador, la solicitud o el técnico indicado no son válidos."
+                    description = "Identificador o solicitud inválidos, usuario sin rol de técnico de mantenimiento o técnico deshabilitado."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -942,7 +945,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "La incidencia no está abierta."
+                    description = "La incidencia está resuelta o cerrada."
             )
     })
     @PutMapping("/{id}/assignment")

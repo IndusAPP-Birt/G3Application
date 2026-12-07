@@ -4,6 +4,8 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.preventive.dto.execution.PreventiveResponse;
 import eus.birtlh.g3.user.dto.UserResponse;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Instant;
 
 /**
@@ -20,8 +22,8 @@ import java.time.Instant;
  * @param severity nivel de gravedad como opción de catálogo
  * @param status estado actual de la incidencia como opción de catálogo
  * @param reportedByInspector inspector que comunicó la incidencia
- * @param assignedTechnician técnico responsable; puede ser {@code null} mientras no se asigne
- * @param assignedAt fecha de asignación del técnico; puede ser {@code null}
+ * @param assignedTechnician técnico responsable vigente; puede ser {@code null} mientras no se asigne
+ * @param assignedAt instante de la asignación inicial o de la última reasignación efectiva; puede ser {@code null}
  * @param startedAt fecha de inicio de la reparación; puede ser {@code null}
  * @param resolvedAt fecha de resolución comunicada por el técnico; puede ser {@code null}
  * @param closedAt fecha de cierre definitivo; puede ser {@code null}
@@ -37,6 +39,7 @@ public record IncidentResponse(
     CatalogOptionResponse status,
     UserResponse reportedByInspector,
     UserResponse assignedTechnician,
+    @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
     Instant assignedAt,
     Instant startedAt,
     Instant resolvedAt,

@@ -538,12 +538,17 @@ public class IncidentService {
     }
 
     /**
-     * Asigna una incidencia abierta a un técnico de mantenimiento habilitado.
+     * Asigna o reasigna una incidencia a un técnico de mantenimiento habilitado.
      *
      * <p>Solo el inspector que comunicó la incidencia puede realizar la asignación. El usuario
      * seleccionado debe tener el rol {@link Role#ROLE_MAINTENANCE_TECHNICIAN} y estar habilitado.
-     * La operación cambia el estado de {@link IncidentStatus#OPEN} a
-     * {@link IncidentStatus#ASSIGNED}.</p>
+     * La asignación inicial pasa la incidencia de {@link IncidentStatus#OPEN} a
+     * {@link IncidentStatus#ASSIGNED}. En estado asignado o en curso, la reasignación conserva
+     * el estado, la fecha de inicio, las actuaciones y sus autores.</p>
+     *
+     * <p>Cada cambio de técnico registra la fecha de la asignación vigente y publica un
+     * {@link IncidentAssignedEvent}. Si se solicita el mismo técnico habilitado, devuelve
+     * la incidencia con sus fechas vigentes y omite la publicación del evento.</p>
      *
      * @param id identificador de la incidencia que se quiere asignar
      * @param request identificador del técnico de mantenimiento seleccionado
@@ -552,7 +557,7 @@ public class IncidentService {
      * @throws IncidentNotFoundException si no existe la incidencia indicada
      * @throws UserNotFoundException si no existe el inspector autenticado o el técnico indicado
      * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
-     * @throws InvalidIncidentStatusTransitionException si la incidencia no está abierta
+     * @throws InvalidIncidentStatusTransitionException si la incidencia está resuelta o cerrada
      * @throws UserIsNotMaintenanceTechnicianException si el usuario no es un técnico habilitado
      */
     @Transactional
@@ -577,9 +582,10 @@ public class IncidentService {
             );
         }
 
-        if (incident.getStatus() != IncidentStatus.OPEN) {
+        if (incident.getStatus() == IncidentStatus.RESOLVED
+                || incident.getStatus() == IncidentStatus.CLOSED) {
             throw new InvalidIncidentStatusTransitionException(
-                    "Solo se puede asignar un técnico a una incidencia abierta."
+                    "No se puede cambiar el técnico de una incidencia resuelta o cerrada."
             );
         }
 
@@ -600,11 +606,22 @@ public class IncidentService {
             );
         }
 
-        incident.assignTechnician(maintenanceTechnician);
+        boolean reassignment = incident.getStatus() != IncidentStatus.OPEN;
+
+        if (reassignment) {
+            if (maintenanceTechnician.getId().equals(incident.getAssignedTechnician().getId())) {
+                return IncidentMapper.toResponse(incident);
+            }
+
+            incident.reassignTechnician(maintenanceTechnician);
+        } else {
+            incident.assignTechnician(maintenanceTechnician);
+        }
+
         incidentRepository.flush();
 
         applicationEventPublisher.publishEvent(
-                new IncidentAssignedEvent(incident.getId(), maintenanceTechnician.getId())
+                new IncidentAssignedEvent(incident.getId(), maintenanceTechnician.getId(), reassignment)
         );
 
         return IncidentMapper.toResponse(incident);

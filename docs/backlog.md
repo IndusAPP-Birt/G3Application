@@ -14,7 +14,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Implementada |
-| SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
+| SEG-09 | Reasignación de técnicos en incidencias | Alta | Implementada |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
 | SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
 | SEG-12 | Entrega asíncrona de alertas de bloqueo | Media | Pendiente |
@@ -62,9 +62,9 @@ Repetir la petición con el inspector vigente habilitado conserva los datos y ev
 
 ### SEG-09 — Reasignación de técnicos
 
-Permitir al inspector asociado vigente reasignar puntualmente técnicos habilitados en `ASSIGNED` o `IN_PROGRESS`. `OPEN` conserva la asignación inicial; `RESOLVED` y `CLOSED` no admiten reasignación. Conservar estado, actuaciones y autores. Actualizar permisos y consultas del técnico anterior y del nuevo. Se recomienda notificar al nuevo técnico; endpoint y detalles del evento pendientes de diseño.
+El inspector que comunicó la incidencia utiliza `PUT /api/incidents/{id}/assignment` para asignar un técnico habilitado en `OPEN` o reasignarla a otro en `ASSIGNED` o `IN_PROGRESS`. La reasignación actualiza el técnico y la fecha de asignación, conserva el estado, la fecha de inicio, las actuaciones y sus autores. Las consultas y los permisos del técnico reflejan la asignación vigente. En `RESOLVED` y `CLOSED`, la operación devuelve HTTP 409.
 
-Contemplar el cambio puntual del inspector asociado a una incidencia utilizando la relación existente, sin añadir campos a `Incident`. El inspector vigente podrá asignar y reasignar técnicos. El rol autorizado para cambiar el inspector y los estados compatibles quedan pendientes de definición; revisar también las consultas por comunicador y los permisos afectados. El cambio no se propaga desde el preventivo. Se acepta la posible pérdida de referencia al comunicador original (EVO-02).
+Cada cambio efectivo publica `IncidentAssignedEvent`. Tras confirmarse la transacción, el técnico entrante recibe un correo y el chat central de Telegram recibe un aviso. Ambos distinguen asignación inicial y reasignación. Repetir la petición con el técnico vigente habilitado conserva las fechas y evita avisos duplicados.
 
 Para SEG-08 y SEG-09, comprobar los permisos con las asignaciones vigentes aunque el usuario anterior conserve un JWT válido. Coordinar la validación del técnico con API-03. El histórico de reasignaciones no es requisito actual.
 
@@ -160,7 +160,7 @@ de rechazos de FUN-03 queda fuera del alcance actual.
 
 ### API-03 — Elegibilidad del técnico asignado
 
-En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la futura reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
+En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
 
 ## Evoluciones
 
@@ -171,8 +171,9 @@ En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianExcepti
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
 | EVO-04 | Generación común de códigos funcionales con formato independiente de la configuración regional de la JVM (FUN-02). **Implementada.** |
 | EVO-05 | Valorar un aviso directo al inspector saliente cuando otro inspector asuma su preventivo (SEG-08). |
+| EVO-06 | Cambio puntual del inspector responsable de una incidencia por cualquier administrador. Pendiente de diseño. |
 
-La prioridad y el diseño de EVO-01, EVO-02, EVO-03 y EVO-05 siguen pendientes y son independientes del cierre de las mejoras SEG.
+La prioridad y el diseño de EVO-01, EVO-02, EVO-03, EVO-05 y EVO-06 siguen pendientes y son independientes del cierre de las mejoras SEG.
 
 ### EVO-04 — Formato común de los códigos funcionales
 
@@ -180,6 +181,15 @@ La prioridad y el diseño de EVO-01, EVO-02, EVO-03 y EVO-05 siguen pendientes y
 `PRV` y `ACT`. Cada servicio aporta el prefijo y la consulta de existencia de su repositorio.
 El generador usa `Locale.ROOT` para formatear el número aleatorio con siete dígitos del `0` al
 `9`, incluidos los ceros iniciales, y genera otro candidato si el código ya existe.
+
+### EVO-06 — Cambio de inspector de una incidencia
+
+Permitir que cualquier administrador cambie al inspector responsable de una incidencia concreta.
+El nuevo inspector asumiría los permisos de asignación y reasignación de técnicos y de cierre.
+La reasignación del preventivo en SEG-08 conserva al inspector de las incidencias ya comunicadas.
+Queda por definir en qué estados se permitirá el cambio. Al reutilizar la relación existente en
+`Incident`, puede perderse la referencia al comunicador original. Coordinar con EVO-02 las
+consultas por comunicador y los permisos de ambos inspectores.
 
 ## Seguimiento
 

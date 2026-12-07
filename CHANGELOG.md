@@ -7,6 +7,9 @@
 - **SEG-08:** los administradores pueden reasignar un preventivo asignado o en curso a otro
   inspector habilitado. Se conservan el estado, la fecha de inicio, el trabajo y las incidencias
   vinculadas. El nuevo inspector recibe un correo y la reasignación se comunica al chat central de Telegram.
+- **SEG-09:** el inspector que comunicó una incidencia puede reasignarla a otro técnico habilitado
+  si está asignada o en curso. Se conservan el estado, la fecha de inicio, las actuaciones y sus
+  autores. El técnico entrante recibe un correo y el chat central de Telegram recibe un aviso.
 
 ## [0.3.0] - 2026-12-07
 

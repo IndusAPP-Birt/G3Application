@@ -122,7 +122,7 @@ public class Incident {
     }
 
     /**
-     * Asigna la incidencia a un técnico de mantenimiento y registra el momento de la asignación.
+     * Pasa una incidencia abierta a asignada y registra el técnico responsable y la fecha.
      *
      * @param technician técnico ya autorizado y validado
      */
@@ -130,6 +130,17 @@ public class Incident {
         assignedTechnician = technician;
         assignedAt = Instant.now();
         status = IncidentStatus.ASSIGNED;
+    }
+
+    /**
+     * Cambia el técnico responsable de una incidencia asignada o en curso y registra
+     * el momento de la reasignación. Conserva el estado, el inicio de la reparación y sus actuaciones.
+     *
+     * @param technician nuevo técnico de mantenimiento validado por el servicio
+     */
+    void reassignTechnician(User technician) {
+        assignedTechnician = technician;
+        assignedAt = Instant.now();
     }
 
     /**
