@@ -15,6 +15,9 @@
 - **FUN-02 (actuaciones):** cada actuación recibe al registrarse un código funcional único e
   inmutable (`incidentActionCode`). Quien puede consultar el detalle de la incidencia también
   puede consultar la actuación por su código.
+- **EVO-04:** unificada la generación de los seis tipos de códigos funcionales. Cada código
+  conserva su prefijo y utiliza siete dígitos del `0` al `9` con independencia de la
+  configuración regional de la JVM.
 - **API-01:** la URL devuelta en `Location` al registrar una actuación permite consultarla
   mediante `GET /api/incidents/{id}/actions/{actionId}`.
 - **SEG-02:** la activación de una asignación preventiva exige un plan activo y una

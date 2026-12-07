@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.preventive.dto.plan.CreatePreventivePlanRequest;
 import eus.birtlh.g3.preventive.dto.plan.UpdatePreventivePlanRequest;
@@ -28,7 +29,7 @@ import java.util.Locale;
 public class PreventivePlanService {
 
     private final PreventivePlanRepository preventivePlanRepository;
-    private final PreventivePlanCodeGenerator preventivePlanCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene una página de plantillas preventivas como DTOs de respuesta.
@@ -173,7 +174,10 @@ public class PreventivePlanService {
      */
     @Transactional
     public PreventivePlanResponse createPreventivePlan(CreatePreventivePlanRequest request) {
-        String preventivePlanCode = preventivePlanCodeGenerator.generatePreventivePlanCode();
+        String preventivePlanCode = functionalCodeGenerator.generate(
+                "PLN",
+                preventivePlanRepository::existsByPreventivePlanCode
+        );
 
         PreventivePlan preventivePlan = preventivePlanRepository.save(
                 new PreventivePlan(

@@ -107,8 +107,8 @@ La API mantiene los IDs técnicos en sus relaciones y aplica los permisos de cad
 
 El registro de una actuación devuelve su `incidentActionCode`. La consulta
 `GET /api/incidents/actions/by-code/{incidentActionCode}` aplica los permisos de lectura
-del detalle de la incidencia. La generación concurrente se tratará en la revisión conjunta
-de concurrencia y el formato regional en EVO-04.
+del detalle de la incidencia. EVO-04 unificó la generación de códigos y su formato regional.
+Las colisiones entre altas simultáneas se tratarán en la revisión conjunta de concurrencia.
 
 ### FUN-03 — No conformidad con la resolución
 
@@ -126,26 +126,23 @@ Permitir al inspector asociado vigente rechazar la resolución de una incidencia
 
 En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la futura reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
 
-## Evoluciones futuras (fuera del alcance actual)
+## Evoluciones
 
 | ID | Evolución |
 |---|---|
 | EVO-01 | Histórico de asignaciones, reasignaciones y cambios de inspector asociado: recurso, responsable anterior/nuevo, actor, fecha, estado y posible motivo. |
 | EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
-| EVO-04 | Formato de los códigos funcionales independiente de la configuración regional de la JVM (FUN-02). |
+| EVO-04 | Generación común de códigos funcionales con formato independiente de la configuración regional de la JVM (FUN-02). **Implementada.** |
 
-Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras SEG.
+La prioridad y el diseño de EVO-01, EVO-02 y EVO-03 siguen pendientes y son independientes del cierre de las mejoras SEG.
 
 ### EVO-04 — Formato común de los códigos funcionales
 
-Aplicar `Locale.ROOT` al formatear el número en los generadores de incidencias, usuarios,
-planes, asignaciones, ejecuciones preventivas y actuaciones de incidencias. Cada código debe conservar su prefijo
-(`INC`, `USR`, `PLN`, `PPA`, `PRV` o `ACT`) y contener
-siete dígitos del `0` al `9`, incluidos los ceros iniciales, con independencia de la
-configuración regional de la JVM. Así, los códigos generados tendrán el formato que admiten
-las consultas por código. Valorar si conviene extraer el formateo a un helper o compartir
-la generación completa con los futuros generadores de FUN-02.
+`FunctionalCodeGenerator` centraliza la generación de los códigos `INC`, `USR`, `PLN`, `PPA`,
+`PRV` y `ACT`. Cada servicio aporta el prefijo y la consulta de existencia de su repositorio.
+El generador usa `Locale.ROOT` para formatear el número aleatorio con siete dígitos del `0` al
+`9`, incluidos los ceros iniciales, y genera otro candidato si el código ya existe.
 
 ## Seguimiento
 

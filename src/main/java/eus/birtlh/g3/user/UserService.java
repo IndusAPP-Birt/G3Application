@@ -1,5 +1,6 @@
 package eus.birtlh.g3.user;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.user.dto.CreateUserRequest;
@@ -37,7 +38,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
-    private final UserCodeGenerator userCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene todos los roles disponibles como opciones de catálogo públicas.
@@ -296,7 +297,10 @@ public class UserService {
             );
         }
 
-        String userCode = userCodeGenerator.generateUserCode();
+        String userCode = functionalCodeGenerator.generate(
+                "USR",
+                userRepository::existsByUserCode
+        );
 
         User user = userRepository.save(
                 new User(

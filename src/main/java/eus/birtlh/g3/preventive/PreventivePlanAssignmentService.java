@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.MachineStatus;
@@ -39,7 +40,7 @@ public class PreventivePlanAssignmentService {
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventivePlanRepository preventivePlanRepository;
     private final MachineRepository machineRepository;
-    private final PreventivePlanAssignmentCodeGenerator preventivePlanAssignmentCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene una página de asignaciones preventivas como DTOs de respuesta.
@@ -254,7 +255,10 @@ public class PreventivePlanAssignmentService {
             );
         }
 
-        String preventivePlanAssignmentCode = preventivePlanAssignmentCodeGenerator.generatePreventivePlanAssignmentCode();
+        String preventivePlanAssignmentCode = functionalCodeGenerator.generate(
+                "PPA",
+                preventivePlanAssignmentRepository::existsByPreventivePlanAssignmentCode
+        );
 
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.save(
                 new PreventivePlanAssignment(

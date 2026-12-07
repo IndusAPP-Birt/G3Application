@@ -1,5 +1,6 @@
 package eus.birtlh.g3.incident;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.dto.*;
@@ -47,8 +48,7 @@ public class IncidentService {
     private final UserRepository userRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final IncidentActionRepository incidentActionRepository;
-    private final IncidentCodeGenerator incidentCodeGenerator;
-    private final IncidentActionCodeGenerator incidentActionCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
@@ -517,7 +517,10 @@ public class IncidentService {
             );
         }
 
-        String incidentCode = incidentCodeGenerator.generateIncidentCode();
+        String incidentCode = functionalCodeGenerator.generate(
+                "INC",
+                incidentRepository::existsByIncidentCode
+        );
 
         Incident incident = incidentRepository.save(
                 new Incident(
@@ -686,7 +689,10 @@ public class IncidentService {
             );
         }
 
-        String incidentActionCode = incidentActionCodeGenerator.generateIncidentActionCode();
+        String incidentActionCode = functionalCodeGenerator.generate(
+                "ACT",
+                incidentActionRepository::existsByIncidentActionCode
+        );
 
         IncidentAction incidentAction = incidentActionRepository.save(
                 new IncidentAction(

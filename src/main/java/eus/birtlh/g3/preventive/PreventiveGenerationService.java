@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
@@ -27,7 +28,7 @@ public class PreventiveGenerationService {
 
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventiveRepository preventiveRepository;
-    private final PreventiveCodeGenerator preventiveCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Genera preventivos pendientes para las asignaciones elegibles que han entrado en su ventana
@@ -61,7 +62,10 @@ public class PreventiveGenerationService {
                 LocalDate generationDate = today.plusDays(preventivePlanAssignment.getNoticeDays());
 
                 if (!preventivePlanAssignment.getNextDueDate().isAfter(generationDate)) {
-                    String preventiveCode = preventiveCodeGenerator.generatePreventiveCode();
+                    String preventiveCode = functionalCodeGenerator.generate(
+                            "PRV",
+                            preventiveRepository::existsByPreventiveCode
+                    );
 
                     preventiveRepository.save(
                             new Preventive(
