@@ -13,7 +13,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Envía una notificación de correo cuando un inspector recibe un preventivo.
+ * Envía al inspector entrante un correo de asignación inicial o de reasignación del preventivo.
  *
  * <p>Escucha el evento después de confirmar la asignación y traduce sus datos a un
  * {@link EmailNotification}. Los fallos de envío se registran sin afectar a la ejecución
@@ -29,12 +29,12 @@ public class PreventiveAssignedEmailNotificationListener {
     private final EmailNotificationService emailNotificationService;
 
     /**
-     * Procesa una asignación confirmada y notifica al inspector asociado.
+     * Notifica al inspector destinatario si el preventivo se le ha asignado o reasignado.
      *
      * <p>Resuelve de nuevo el preventivo y el inspector mediante sus identificadores para
      * construir el mensaje sin acoplar el evento a entidades JPA.</p>
      *
-     * @param event evento publicado al asignar un inspector a un preventivo
+     * @param event evento que identifica al preventivo, al inspector entrante y el tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(PreventiveAssignedEvent event) {
@@ -51,13 +51,19 @@ public class PreventiveAssignedEmailNotificationListener {
             return;
         }
 
+        String subject = event.reassignment()
+                ? "Reasignación de mantenimiento preventivo"
+                : "Nueva asignación de mantenimiento preventivo";
+
+        String action = event.reassignment() ? "reasignado" : "asignado";
+
         EmailNotification notification = new EmailNotification(
                 inspector.getEmail(),
-                "Nueva asignación de mantenimiento preventivo",
+                subject,
                 """
-                Se te ha asignado el preventivo "%s".
-                Fecha prevista: %s.
-                """.formatted(preventive.getPlanName(), preventive.getDueDate())
+                        Se te ha %s el preventivo "%s".
+                        Fecha prevista: %s.
+                        """.formatted(action, preventive.getPlanName(), preventive.getDueDate())
         );
 
         try {

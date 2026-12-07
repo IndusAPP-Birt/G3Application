@@ -22,12 +22,12 @@ import java.time.LocalDate;
  * @param planName nombre histórico de la plantilla en el momento de generar el preventivo
  * @param planDescription descripción histórica de la plantilla en el momento de generar el
  *                        preventivo
- * @param assignedByAdministrator administrador que realizó la asignación; puede ser {@code null}
+ * @param assignedByAdministrator administrador que realizó la asignación vigente; puede ser {@code null}
  * @param assignedInspector inspector responsable; puede ser {@code null}
  * @param dueDate fecha prevista para realizar el preventivo
  * @param status estado actual de la ejecución
  * @param workPerformed trabajo realizado; puede ser {@code null} antes de registrarlo
- * @param assignedAt fecha de asignación del inspector; puede ser {@code null}
+ * @param assignedAt instante en que se asignó al inspector vigente; puede ser {@code null}
  * @param startedAt fecha de inicio de la ejecución; puede ser {@code null}
  * @param completedAt fecha de finalización de la ejecución; puede ser {@code null}
  * @param createdAt fecha de creación del preventivo
@@ -43,11 +43,13 @@ public record PreventiveResponse(
         PreventivePlanAssignmentResponse preventivePlanAssignment,
         String planName,
         String planDescription,
+        @Schema(description = "Administrador que realizó la asignación vigente.")
         UserResponse assignedByAdministrator,
         UserResponse assignedInspector,
         LocalDate dueDate,
         PreventiveStatus status,
         String workPerformed,
+        @Schema(description = "Instante de la asignación inicial o de la última reasignación efectiva.")
         Instant assignedAt,
         Instant startedAt,
         Instant completedAt,

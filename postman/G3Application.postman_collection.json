@@ -195,8 +195,9 @@
         {"name": "Consultar preventivos asignados por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/assigned-by-me?page={{page}}&size={{size}}"}},
         {"name": "Filtrar por fecha prevista", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-due-date?from={{from}}&to={{to}}&page={{page}}&size={{size}}"}},
         {
-          "name": "Asignar inspector",
+          "name": "Asignar o reasignar inspector",
           "request": {
+            "description": "Con el JWT de administrador, usa el ID de un inspector habilitado. Para reasignar un preventivo en ASSIGNED o IN_PROGRESS, conserva preventiveId y cambia inspectorId por el de otro inspector habilitado. La respuesta mantiene el estado, el trabajo y la fecha de inicio. Repetir la petición con el mismo inspector conserva la asignación y evita otra notificación. Un preventivo COMPLETED devuelve 409.",
             "method": "PUT",
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"inspectorId\": {{inspectorId}}\n}"},

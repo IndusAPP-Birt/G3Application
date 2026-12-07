@@ -10,7 +10,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
 
 - Gestión de usuarios, roles y activos industriales.
 - Definición de planes preventivos y asignación a máquinas.
-- Generación automática, asignación y ejecución de preventivos.
+- Generación automática, asignación y ejecución de preventivos. Un administrador puede cambiar el inspector de un preventivo asignado o en curso conservando el trabajo registrado.
 - Comunicación, asignación, reparación y cierre de incidencias.
 - Notificaciones mediante correo electrónico y Telegram.
 

@@ -16,8 +16,8 @@ import java.time.LocalDate;
  *
  * <p>Conserva una instantánea del nombre y la descripción de la plantilla para preservar el
  * contexto histórico de la ejecución. Su ciclo de trabajo avanza de pendiente a asignado, en
- * progreso y completado. La asignación registra tanto al inspector responsable como al
- * administrador que la realiza.</p>
+ * progreso y completado. La asignación vigente identifica al inspector responsable, al
+ * administrador que lo asignó y la fecha del último cambio de responsable.</p>
  */
 @Entity
 @Table(
@@ -131,8 +131,7 @@ public class Preventive {
     }
 
     /**
-     * Asigna el preventivo a un inspector y registra el administrador y el momento de la
-     * asignación.
+     * Pasa el preventivo pendiente a asignado y registra el inspector, el administrador y la fecha.
      *
      * @param inspector usuario inspector ya autorizado y validado
      * @param administrator administrador autenticado que realiza la asignación
@@ -142,6 +141,19 @@ public class Preventive {
         assignedByAdministrator = administrator;
         assignedAt = Instant.now();
         status = PreventiveStatus.ASSIGNED;
+    }
+
+    /**
+     * Cambia el inspector responsable de un preventivo asignado o en curso y registra
+     * el administrador y la fecha de la nueva asignación. Conserva el estado y el trabajo previo.
+     *
+     * @param inspector nuevo inspector validado por el servicio
+     * @param administrator administrador autenticado que realiza la reasignación
+     */
+    void reassignInspector(User inspector, User administrator) {
+        assignedInspector = inspector;
+        assignedByAdministrator = administrator;
+        assignedAt = Instant.now();
     }
 
     /**

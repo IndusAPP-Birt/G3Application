@@ -13,7 +13,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |
-| SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
+| SEG-08 | Reasignación de inspectores en preventivos | Alta | Implementada |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
 | SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
@@ -49,9 +49,16 @@ Configurar orígenes explícitos y externalizados por entorno; métodos GET, POS
 
 ### SEG-08 — Reasignación de inspectores
 
-Permitir al administrador reasignar puntualmente preventivos en `ASSIGNED` o `IN_PROGRESS` a inspectores habilitados. `PENDING` conserva la asignación inicial y `COMPLETED` no admite reasignación. Mantener estado, trabajo, fecha de inicio e incidencias. El inspector anterior pierde los permisos derivados de la asignación y el nuevo los adquiere; actualizar las consultas correspondientes.
+El administrador utiliza `PUT /api/preventives/{id}/assignment` para la asignación inicial en
+`PENDING` o para cambiar el inspector en `ASSIGNED` e `IN_PROGRESS`. El destinatario debe ser
+un inspector habilitado. La reasignación conserva el estado, el trabajo, la fecha de inicio y
+las incidencias con sus responsables y estados. Las consultas y los permisos del preventivo
+reflejan al inspector vigente. En `COMPLETED`, la operación devuelve HTTP 409.
 
-No transferir automáticamente las incidencias vinculadas, ni alterar sus técnicos o estados. Se recomienda notificar al nuevo inspector; endpoint, evento y notificación al anterior pendientes de diseño.
+Cada cambio efectivo registra el administrador y la fecha de asignación y publica
+`PreventiveAssignedEvent`. Tras confirmarse la transacción, el nuevo inspector recibe un
+correo y el chat central de Telegram recibe un aviso que distingue asignación y reasignación.
+Repetir la petición con el inspector vigente habilitado conserva los datos y evita avisos duplicados.
 
 ### SEG-09 — Reasignación de técnicos
 
@@ -88,6 +95,7 @@ outbox queda fuera de este alcance inicial.
 | FUN-01 | Consulta de usuarios habilitados por rol | Alta | Implementada |
 | FUN-02 | Códigos funcionales de entidades | Alta | Implementada |
 | FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
+| FUN-04 | Dashboard operativo de mantenimiento | Media | Pendiente de definición |
 
 ### FUN-01 — Usuarios habilitados por rol
 
@@ -114,6 +122,34 @@ Las colisiones entre altas simultáneas se tratarán en la revisión conjunta de
 
 Permitir al inspector asociado vigente rechazar la resolución de una incidencia en estado `RESOLVED`, devolviéndola a `IN_PROGRESS` y notificando la no conformidad al técnico asignado. Mantener técnico, actuaciones y autores; no permitir el rechazo desde `CLOSED`. Propuesta: `PUT /api/incidents/{id}/reject-resolution`. Valorar motivo obligatorio, su conservación y la exigencia de una nueva actuación antes de volver a resolver. Revisar el tratamiento de la fecha de resolución al retroceder de estado, el evento de notificación y la posibilidad de rechazos sucesivos. Coordinar con SEG-09. No requiere nuevos estados; contrato y persistencia de la no conformidad pendientes de diseño.
 
+### FUN-04 — Dashboard operativo de mantenimiento
+
+Propuesta para después de la versión `0.4.0`. La primera fase contempla tres vistas con
+permisos e indicadores propios. Las rutas propuestas se concretarán al definir su contrato.
+
+- **Resumen de administración** (`GET /api/dashboard/overview`). Mostrar preventivos vencidos
+  (fecha prevista anterior a hoy y estado distinto de `COMPLETED`) y pendientes de asignar
+  (`PENDING`). Ambos contadores pueden incluir el mismo preventivo. Incluir incidencias
+  críticas pendientes de resolución (`OPEN`, `ASSIGNED` o `IN_PROGRESS`), incidencias
+  pendientes de cierre (`RESOLVED`) y máquinas activas sin ninguna asignación activa a un plan activo.
+- **Mi trabajo** (`GET /api/dashboard/me`). Obtener la identidad del JWT. Para el inspector,
+  mostrar sus preventivos asignados, en curso, vencidos o que vencen hoy, y las incidencias
+  bajo su responsabilidad pendientes de asignar o cerrar. Para el técnico, mostrar sus
+  incidencias asignadas, en reparación o críticas pendientes de resolución y las actuaciones
+  que ha registrado hoy. Tras una reasignación (SEG-08 y SEG-09), calcular la carga según el
+  responsable vigente de cada recurso y la actividad según el autor de cada actuación.
+- **Cumplimiento preventivo** (`GET /api/dashboard/preventives/compliance?from=…&to=…`).
+  Para administración, agrupar las ejecuciones generadas por su fecha prevista (`dueDate`)
+  e indicar cuántas se completaron en plazo, tarde o siguen pendientes. Calcular el porcentaje
+  sobre las ejecuciones del periodo cuyo plazo ya terminó, contando en el numerador las de
+  ese mismo grupo completadas en plazo. Usar la zona horaria de generación para comparar
+  fechas y devolver `null` si el denominador es cero.
+
+**Ampliaciones a valorar.** Tendencias de incidencias comunicadas y cerradas, detalle de
+máquinas sin cobertura, reparto de carga por responsable y frecuencia de incidencias por
+máquina. Los indicadores históricos dependen del periodo de datos conservado. El historial
+de rechazos de FUN-03 queda fuera del alcance actual.
+
 ## Contrato REST
 
 | ID | Observación | Prioridad / estado |
@@ -134,8 +170,9 @@ En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianExcepti
 | EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
 | EVO-04 | Generación común de códigos funcionales con formato independiente de la configuración regional de la JVM (FUN-02). **Implementada.** |
+| EVO-05 | Valorar un aviso directo al inspector saliente cuando otro inspector asuma su preventivo (SEG-08). |
 
-La prioridad y el diseño de EVO-01, EVO-02 y EVO-03 siguen pendientes y son independientes del cierre de las mejoras SEG.
+La prioridad y el diseño de EVO-01, EVO-02, EVO-03 y EVO-05 siguen pendientes y son independientes del cierre de las mejoras SEG.
 
 ### EVO-04 — Formato común de los códigos funcionales
 

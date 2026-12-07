@@ -585,7 +585,7 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Obtiene los preventivos asignados por mí",
-            description = "Devuelve una página de preventivos cuya asignación fue realizada por el administrador autenticado."
+            description = "Devuelve una página de preventivos cuya asignación vigente fue realizada por el administrador autenticado."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -748,20 +748,24 @@ public class PreventiveController {
     }
 
     /**
-     * Asigna un inspector a un preventivo pendiente.
+     * Asigna un inspector habilitado a un preventivo pendiente o cambia el responsable
+     * de un preventivo asignado o en curso.
      *
      * @param id identificador positivo del preventivo al que se asignará el inspector
      * @param request identificador validado del inspector que recibirá la asignación
      * @return respuesta HTTP 200 con el preventivo actualizado y su marca temporal
      */
     @Operation(
-            summary = "Asigna un inspector a un preventivo",
-            description = "Asigna el inspector indicado a un preventivo pendiente."
+            summary = "Asigna o reasigna el inspector de un preventivo",
+            description = "En PENDING, asignar un inspector habilitado cambia el estado a ASSIGNED. "
+                    + "En ASSIGNED o IN_PROGRESS, la reasignación conserva el estado, el trabajo, la fecha "
+                    + "de inicio y las incidencias vinculadas. Repetir la petición con el inspector "
+                    + "vigente habilitado conserva los datos y evita una segunda notificación."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Inspector asignado correctamente."
+                    description = "Preventivo con la asignación vigente."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -781,7 +785,7 @@ public class PreventiveController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El preventivo no está pendiente de asignación."
+                    description = "El preventivo está completado."
             )
     })
     @PutMapping("/{id}/assignment")
