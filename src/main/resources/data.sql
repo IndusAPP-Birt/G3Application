@@ -1,30 +1,30 @@
-INSERT INTO users (name, last_name, email, password_hash, role, enabled, created_at, updated_at)
+INSERT INTO users (user_code, name, last_name, email, password_hash, role, enabled, created_at, updated_at)
 VALUES
-    ('Ane', 'García', 'ane.garcia@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Iker', 'Martínez', 'iker.martinez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Leire', 'López', 'leire.lopez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Luis Arnaldo', 'Palma', 'lpalma@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Alexander', 'San Jose', 'alsanjose@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Koldobika Gorka', 'Marzana', 'kmarzana@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Jesus Angel', 'Ruiz', 'jesuruiz@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Markel', 'Ortega', 'markel.ortega@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Unai', 'Fernández', 'unai.fernandez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Maialen', 'Sanz', 'maialen.sanz@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Gorka', 'Molina', 'gorka.molina@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Miren', 'Serrano', 'miren.serrano@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Eneko', 'Gil', 'eneko.gil@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('June', 'Ramos', 'june.ramos@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Ainhoa', 'Castro', 'ainhoa.castro@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Asier', 'Vega', 'asier.vega@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Amaia', 'Iglesias', 'amaia.iglesias@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Xabier', 'Herrera', 'xabier.herrera@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Oihana', 'Vidal', 'oihana.vidal@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Beñat', 'Núñez', 'benat.nunez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Lorea', 'Crespo', 'lorea.crespo@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Ander', 'Prieto', 'ander.prieto@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Nahia', 'Blanco', 'nahia.blanco@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Ibai', 'Fuentes', 'ibai.fuentes@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Sara', 'Campos', 'sara.campos@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+    ('USR0000001', 'Ane', 'García', 'ane.garcia@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000002', 'Iker', 'Martínez', 'iker.martinez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000003', 'Leire', 'López', 'leire.lopez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000004', 'Luis Arnaldo', 'Palma', 'lpalma@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000005', 'Alexander', 'San Jose', 'alsanjose@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000006', 'Koldobika Gorka', 'Marzana', 'kmarzana@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000007', 'Jesus Angel', 'Ruiz', 'jesuruiz@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000008', 'Markel', 'Ortega', 'markel.ortega@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000009', 'Unai', 'Fernández', 'unai.fernandez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000010', 'Maialen', 'Sanz', 'maialen.sanz@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000011', 'Gorka', 'Molina', 'gorka.molina@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000012', 'Miren', 'Serrano', 'miren.serrano@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000013', 'Eneko', 'Gil', 'eneko.gil@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000014', 'June', 'Ramos', 'june.ramos@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000015', 'Ainhoa', 'Castro', 'ainhoa.castro@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000016', 'Asier', 'Vega', 'asier.vega@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000017', 'Amaia', 'Iglesias', 'amaia.iglesias@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000018', 'Xabier', 'Herrera', 'xabier.herrera@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000019', 'Oihana', 'Vidal', 'oihana.vidal@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000020', 'Beñat', 'Núñez', 'benat.nunez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000021', 'Lorea', 'Crespo', 'lorea.crespo@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000022', 'Ander', 'Prieto', 'ander.prieto@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000023', 'Nahia', 'Blanco', 'nahia.blanco@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000024', 'Ibai', 'Fuentes', 'ibai.fuentes@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('USR0000025', 'Sara', 'Campos', 'sara.campos@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO machines (
     asset_code, name, manufacturer, model, serial_number, location, commissioned_at, status, created_at, updated_at
@@ -58,23 +58,25 @@ SELECT
     CURRENT_TIMESTAMP
 FROM SYSTEM_RANGE(1, 100) AS generated(machine_number);
 
-INSERT INTO preventive_plans (name, description, active, created_at, updated_at)
+INSERT INTO preventive_plans (preventive_plan_code, name, description, active, created_at, updated_at)
 VALUES
-    ('Revisión de seguridad operativa', 'Comprobar resguardos, mandos de parada, señalización y estado general del activo.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Lubricación programada', 'Revisar niveles, puntos de engrase, fugas y estado del lubricante.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Inspección de transmisión', 'Verificar correas, poleas, acoplamientos y elementos de transmisión.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión eléctrica', 'Comprobar conexiones, protecciones, cableado visible y funcionamiento del cuadro eléctrico.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Mantenimiento neumático', 'Revisar presión, filtros, purgas, fugas y estado de racores y mangueras.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Calibración de precisión', 'Verificar tolerancias, ajustar parámetros y registrar los resultados de calibración.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión del sistema de refrigeración', 'Comprobar niveles, caudal, limpieza, filtros y posibles pérdidas del circuito.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Inspección hidráulica', 'Revisar niveles, presión, fugas, mangueras y funcionamiento de cilindros hidráulicos.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Revisión de equipos de elevación', 'Verificar cadenas, eslingas, finales de carrera, frenos y dispositivos de seguridad.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
-    ('Procedimiento preventivo archivado', 'Plantilla conservada como histórico y no disponible para nuevas asignaciones.', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
+    ('PLN0000001', 'Revisión de seguridad operativa', 'Comprobar resguardos, mandos de parada, señalización y estado general del activo.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000002', 'Lubricación programada', 'Revisar niveles, puntos de engrase, fugas y estado del lubricante.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000003', 'Inspección de transmisión', 'Verificar correas, poleas, acoplamientos y elementos de transmisión.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000004', 'Revisión eléctrica', 'Comprobar conexiones, protecciones, cableado visible y funcionamiento del cuadro eléctrico.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000005', 'Mantenimiento neumático', 'Revisar presión, filtros, purgas, fugas y estado de racores y mangueras.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000006', 'Calibración de precisión', 'Verificar tolerancias, ajustar parámetros y registrar los resultados de calibración.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000007', 'Revisión del sistema de refrigeración', 'Comprobar niveles, caudal, limpieza, filtros y posibles pérdidas del circuito.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000008', 'Inspección hidráulica', 'Revisar niveles, presión, fugas, mangueras y funcionamiento de cilindros hidráulicos.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000009', 'Revisión de equipos de elevación', 'Verificar cadenas, eslingas, finales de carrera, frenos y dispositivos de seguridad.', TRUE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP),
+    ('PLN0000010', 'Procedimiento preventivo archivado', 'Plantilla conservada como histórico y no disponible para nuevas asignaciones.', FALSE, CURRENT_TIMESTAMP, CURRENT_TIMESTAMP);
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA0' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     CASE plan.name
@@ -100,9 +102,11 @@ END
 WHERE machine.status = 'ACTIVE';
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA1' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     180,
@@ -117,9 +121,11 @@ WHERE machine.status = 'ACTIVE'
   AND MOD(machine.id, 3) = 0;
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA2' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     90,
@@ -134,9 +140,11 @@ WHERE machine.status = 'ACTIVE'
   AND MOD(machine.id, 4) = 0;
 
 INSERT INTO preventive_plan_assignments (
-    preventive_plan_id, machine_id, interval_days, notice_days, next_due_date, active, created_at, updated_at
+    preventive_plan_assignment_code, preventive_plan_id, machine_id, interval_days, notice_days, next_due_date,
+    active, created_at, updated_at
 )
 SELECT
+    'PPA3' || LPAD(CAST(machine.id AS VARCHAR), 6, '0'),
     plan.id,
     machine.id,
     180,
@@ -150,6 +158,7 @@ JOIN preventive_plans AS plan ON plan.name = 'Inspección hidráulica'
 WHERE machine.asset_code = 'MAQ-0011';
 
 INSERT INTO preventives (
+    preventive_code,
     preventive_plan_assignment_id,
     plan_name,
     plan_description,
@@ -165,6 +174,7 @@ INSERT INTO preventives (
     updated_at
 )
 SELECT
+    'PRV' || LPAD(CAST(assignment.id AS VARCHAR), 7, '0'),
     assignment.id,
     plan.name,
     plan.description,
@@ -423,8 +433,9 @@ JOIN users AS technician ON technician.email = 'eneko.gil@example.com'
 WHERE machine.asset_code = 'MAQ-0007'
   AND preventive.plan_name = 'Inspección de transmisión';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000001',
     incident.id,
     'Se sustituye el elemento elástico deteriorado del acoplamiento.',
     technician.id,
@@ -433,8 +444,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'unai.fernandez@example.com'
 WHERE incident.description = 'Desgaste crítico en el acoplamiento elástico del eje de transmisión.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000002',
     incident.id,
     'Se reajusta el parámetro de referencia del eje de posicionamiento.',
     technician.id,
@@ -443,8 +455,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'gorka.molina@example.com'
 WHERE incident.description = 'Desviación de calibración fuera de tolerancia en el eje de posicionamiento.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000003',
     incident.id,
     'Se realiza una prueba de repetibilidad y el resultado queda dentro de tolerancia.',
     technician.id,
@@ -453,8 +466,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'gorka.molina@example.com'
 WHERE incident.description = 'Desviación de calibración fuera de tolerancia en el eje de posicionamiento.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000004',
     incident.id,
     'Se reaprietan las conexiones del bornero y se comprueba el par de apriete.',
     technician.id,
@@ -463,8 +477,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'miren.serrano@example.com'
 WHERE incident.description = 'Conexión floja detectada en el bornero del cuadro eléctrico.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000005',
     incident.id,
     'Se verifica el aislamiento eléctrico y el funcionamiento de las protecciones.',
     technician.id,
@@ -473,8 +488,9 @@ FROM incidents AS incident
 JOIN users AS technician ON technician.email = 'miren.serrano@example.com'
 WHERE incident.description = 'Conexión floja detectada en el bornero del cuadro eléctrico.';
 
-INSERT INTO incident_actions (incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
 SELECT
+    'ACT0000006',
     incident.id,
     'Se alinea el acoplamiento y se verifica la ausencia de vibraciones anómalas.',
     technician.id,

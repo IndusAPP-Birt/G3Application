@@ -196,6 +196,59 @@ public class UserController {
     }
 
     /**
+     * Obtiene un usuario por su código funcional único.
+     *
+     * @param userCode código funcional con el formato {@code USR} seguido de siete dígitos
+     * @return respuesta HTTP 200 con el usuario y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene un usuario por código funcional",
+            description = "Devuelve los datos del usuario identificado por su código funcional único e inmutable."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Usuario obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional no tiene el formato válido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un usuario con el código funcional indicado."
+            )
+    })
+    @GetMapping("/by-code/{userCode}")
+    public ResponseEntity<ApiSuccessResponse<UserResponse>> findByUserCode(
+            @Parameter(
+                    description = "Código funcional único del usuario.",
+                    example = "USR0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)USR\\d{7}",
+                    message = "El código debe tener el formato USR seguido de siete dígitos."
+            )
+            String userCode
+    ) {
+        return  ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        userService.getUserByCode(userCode),
+                        "Usuario obtenido correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene el perfil público del usuario identificado por el JWT de la petición.
      *
      * @param jwt token JWT validado del que se obtiene el email del usuario autenticado
@@ -631,6 +684,9 @@ public class UserController {
     /**
      * Actualiza los datos administrativos de un usuario, excepto su contraseña.
      *
+     * <p>Un administrador no puede deshabilitarse ni cambiar su propio rol, y debe
+     * permanecer al menos un administrador habilitado tras cualquier actualización.</p>
+     *
      * @param id identificador positivo del usuario que se desea actualizar
      * @param request datos administrables que sustituyen los datos actuales del usuario
      * @return respuesta HTTP 200 con el usuario actualizado y su marca temporal
@@ -640,6 +696,8 @@ public class UserController {
             description = """
                 Sustituye los datos administrativos del usuario, excepto su contraseña.
                 El correo se normaliza a minúsculas.
+                Un administrador no puede deshabilitarse ni cambiar su propio rol, y debe
+                permanecer al menos un administrador habilitado.
                 """
     )
     @ApiResponses(value = {
@@ -665,7 +723,7 @@ public class UserController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El correo electrónico pertenece a otro usuario o la actualización vulnera la protección de cuentas administrativas."
+                    description = "El correo electrónico pertenece a otro usuario, el administrador autenticado intenta deshabilitarse o cambiar su rol, o la actualización dejaría el sistema sin administradores habilitados."
             )
     })
     @PutMapping("/{id}")

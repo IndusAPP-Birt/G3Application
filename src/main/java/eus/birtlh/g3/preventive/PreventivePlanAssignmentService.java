@@ -1,5 +1,6 @@
 package eus.birtlh.g3.preventive;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.MachineStatus;
@@ -23,6 +24,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Locale;
+
 /**
  * Servicio de aplicación que coordina los casos de uso de asignaciones de plantillas preventivas
  * a máquinas.
@@ -37,6 +40,7 @@ public class PreventivePlanAssignmentService {
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventivePlanRepository preventivePlanRepository;
     private final MachineRepository machineRepository;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene una página de asignaciones preventivas como DTOs de respuesta.
@@ -79,6 +83,23 @@ public class PreventivePlanAssignmentService {
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
                         "Asignación de plan preventivo con id " + id + " no encontrada."
+                ));
+
+        return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
+    }
+
+    /**
+     * Obtiene una asignación activa o inactiva por su código funcional tras normalizarlo a mayúsculas.
+     *
+     * @param preventivePlanAssignmentCode código funcional de la asignación solicitada
+     * @return DTO público de la asignación encontrada
+     * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public PreventivePlanAssignmentResponse getPreventivePlanAssignmentByCode(String preventivePlanAssignmentCode) {
+        PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findByPreventivePlanAssignmentCode(preventivePlanAssignmentCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
+                        "Asignación de plan preventivo con código " + preventivePlanAssignmentCode + " no encontrada."
                 ));
 
         return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
@@ -189,8 +210,9 @@ public class PreventivePlanAssignmentService {
     /**
      * Asigna una plantilla preventiva a una máquina con su planificación inicial.
      *
-     * <p>Comprueba que existan tanto la plantilla como la máquina y que ambas estén activas antes
-     * de crear la asignación. Las dos relaciones quedan inmutables después de la creación.</p>
+     * <p>Comprueba que la plantilla y la máquina existan, estén activas y que la pareja esté
+     * disponible. A continuación genera el código funcional y guarda la asignación. El código
+     * y las dos relaciones son inmutables.</p>
      *
      * @param request datos validados de la asignación y de su calendario inicial
      * @return DTO público de la asignación creada
@@ -233,8 +255,14 @@ public class PreventivePlanAssignmentService {
             );
         }
 
+        String preventivePlanAssignmentCode = functionalCodeGenerator.generate(
+                "PPA",
+                preventivePlanAssignmentRepository::existsByPreventivePlanAssignmentCode
+        );
+
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.save(
                 new PreventivePlanAssignment(
+                        preventivePlanAssignmentCode,
                         preventivePlan,
                         machine,
                         request.intervalDays(),
@@ -250,13 +278,19 @@ public class PreventivePlanAssignmentService {
      * Actualiza el calendario y la activación de una asignación preventiva existente.
      *
      * <p>No modifica la plantilla ni la máquina asociadas, que son relaciones inmutables. La
-     * próxima fecha se reprograma de forma explícita con el valor indicado en la solicitud.</p>
+     * próxima fecha se reprograma de forma explícita con el valor indicado en la solicitud. La
+     * desactivación está permitida independientemente del estado de ambas; para activar la
+     * asignación, el plan debe estar activo y la máquina en estado {@link MachineStatus#ACTIVE}.</p>
      *
      * @param id identificador de la asignación preventiva que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
      * @return DTO público de la asignación actualizada
      * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el
      *                                                    identificador indicado
+     * @throws PreventivePlanInactiveException si se intenta activar la asignación y su plan está
+     *                                          inactivo
+     * @throws MachineNotActiveException si se intenta activar la asignación y su máquina no está
+     *                                    activa
      */
     @Transactional
     public PreventivePlanAssignmentResponse updatePreventivePlanAssignment(
@@ -267,6 +301,22 @@ public class PreventivePlanAssignmentService {
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
                         "Asignación de plan preventivo con id " + id + " no encontrada."
                 ));
+
+        if (request.active()) {
+            if (!preventivePlanAssignment.getPreventivePlan().isActive()) {
+                throw new PreventivePlanInactiveException(
+                        "El plan preventivo asociado debe estar activo para activar la asignación."
+                );
+            }
+
+            Machine machine = preventivePlanAssignment.getMachine();
+
+            if (machine.getStatus() != MachineStatus.ACTIVE) {
+                throw new MachineNotActiveException(
+                        "La máquina asociada debe estar activa para activar la asignación."
+                );
+            }
+        }
 
         preventivePlanAssignment.changeIntervalDays(request.intervalDays());
         preventivePlanAssignment.changeNoticeDays(request.noticeDays());

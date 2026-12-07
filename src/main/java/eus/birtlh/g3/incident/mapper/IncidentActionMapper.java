@@ -30,6 +30,7 @@ public final class IncidentActionMapper {
 
         return new IncidentActionResponse(
                 incidentAction.getId(),
+                incidentAction.getIncidentActionCode(),
                 incidentAction.getIncident().getId(),
                 incidentAction.getWorkPerformed(),
                 UserMapper.toResponse(incidentAction.getPerformedByTechnician()),

@@ -135,6 +135,20 @@ public class GlobalExceptionHandler {
     }
 
     /**
+     * Devuelve una respuesta HTTP 404 cuando no se encuentra la actuación solicitada.
+     *
+     * @param ex excepción que identifica la actuación buscada
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(IncidentActionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentActionNotFoundException(
+            IncidentActionNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
      * Devuelve una respuesta HTTP 400 cuando el rango de fechas de una consulta preventiva no es
      * válido.
      *

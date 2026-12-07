@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -153,6 +154,60 @@ public class PreventivePlanAssignmentController {
                 ApiSuccessResponse.success(
                         preventivePlanAssignmentService.getPreventivePlanAssignmentById(id),
                         "Asignación de plan preventivo obtenida correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene una asignación de plan preventivo por su código funcional.
+     *
+     * @param preventivePlanAssignmentCode código con el prefijo {@code PPA} seguido de siete dígitos
+     * @return respuesta HTTP 200 con la asignación y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene una asignación preventiva por código funcional",
+            description = "Permite al administrador consultar una asignación activa o inactiva por su código funcional."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Asignación de plan preventivo obtenida correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional tiene un formato inválido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe una asignación con el código funcional indicado."
+            )
+    })
+    @GetMapping("/by-code/{preventivePlanAssignmentCode}")
+    public ResponseEntity<ApiSuccessResponse<PreventivePlanAssignmentResponse>> findPreventivePlanAssignmentByCode(
+            @Parameter(
+                    description = "Prefijo PPA en mayúsculas o minúsculas seguido de siete dígitos.",
+                    example = "PPA0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)PPA\\d{7}",
+                    message = "El código debe tener el formato PPA seguido de siete dígitos."
+            )
+            String preventivePlanAssignmentCode
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        preventivePlanAssignmentService.getPreventivePlanAssignmentByCode(preventivePlanAssignmentCode),
+                        "Asignación de plan preventivo obtenida correctamente."
+
                 )
         );
     }
@@ -404,7 +459,8 @@ public class PreventivePlanAssignmentController {
      */
     @Operation(
             summary = "Asigna un plan preventivo a una máquina",
-            description = "Crea una asignación activa entre un plan preventivo y una máquina, con su calendario inicial."
+            description = "Crea una asignación activa entre un plan preventivo y una máquina con el calendario indicado. " +
+                    "El servidor genera su código funcional y lo devuelve en la respuesta."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -455,13 +511,16 @@ public class PreventivePlanAssignmentController {
     /**
      * Actualiza el calendario y la activación de una asignación preventiva existente.
      *
+     * <p>La activación exige que el plan asociado esté activo y la máquina en estado
+     * {@code ACTIVE}; la desactivación está permitida independientemente de ambos estados.</p>
+     *
      * @param id identificador positivo de la asignación que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
      * @return respuesta HTTP 200 con la asignación actualizada y su marca temporal
      */
     @Operation(
             summary = "Actualiza una asignación preventiva",
-            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente."
+            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente. Para activarla, el plan asociado debe estar activo y la máquina en estado ACTIVE; la desactivación está siempre permitida."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -479,6 +538,10 @@ public class PreventivePlanAssignmentController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "409",
+                    description = "No se puede activar la asignación porque su plan está inactivo o su máquina no está activa."
             ),
             @ApiResponse(
                     responseCode = "404",

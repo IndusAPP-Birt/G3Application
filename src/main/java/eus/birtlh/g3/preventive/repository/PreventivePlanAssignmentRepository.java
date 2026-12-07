@@ -5,14 +5,30 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Optional;
+
 /**
  * Repositorio de persistencia para las asignaciones de plantillas preventivas a máquinas.
  *
- * <p>Hereda las operaciones CRUD proporcionadas por Spring Data JPA. Los métodos de consulta
- * específicos se incorporarán cuando los casos de uso de asignación, planificación o generación
- * los requieran.</p>
+ * <p>Incluye consultas por código funcional, estado de activación, plantilla y máquina.</p>
  */
 public interface PreventivePlanAssignmentRepository extends JpaRepository<PreventivePlanAssignment, Long> {
+
+    /**
+     * Comprueba si una asignación ya utiliza el código funcional indicado.
+     *
+     * @param preventivePlanAssignmentCode código funcional candidato
+     * @return {@code true} si existe una asignación con ese código
+     */
+    boolean existsByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
+
+    /**
+     * Busca una asignación por coincidencia exacta de su código funcional.
+     *
+     * @param preventivePlanAssignmentCode código funcional normalizado a mayúsculas
+     * @return asignación encontrada o un {@link Optional} vacío
+     */
+    Optional<PreventivePlanAssignment> findByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
 
     /**
      * Busca las asignaciones preventivas según su estado de activación.

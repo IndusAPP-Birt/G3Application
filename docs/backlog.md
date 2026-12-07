@@ -7,16 +7,17 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | ID | Mejora | Prioridad | Estado |
 |---|---|---|---|
 | SEG-01 | Protección de cuentas administrativas | Alta | Implementada |
-| SEG-02 | Activación de asignaciones preventivas | Alta | Pendiente |
+| SEG-02 | Activación de asignaciones preventivas | Alta | Implementada |
 | SEG-03 | Habilitación del inspector destinatario | Alta | Implementada |
-| SEG-04 | Elegibilidad de generación automática | Alta | Pendiente |
-| SEG-05 | Consulta de incidencias por inspector asignado | Alta | Pendiente |
+| SEG-04 | Elegibilidad de generación automática | Alta | Implementada |
+| SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
 | SEG-07 | Política CORS | Alta | Pendiente |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Pendiente |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Pendiente |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
 | SEG-11 | Notificación de bloqueos temporales de inicio de sesión | Media | Implementada |
+| SEG-12 | Entrega asíncrona de alertas de bloqueo | Media | Pendiente |
 
 ### SEG-01 — Cuentas administrativas
 
@@ -34,9 +35,9 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 
 `PreventiveGenerationService`: generar únicamente cuando la asignación y el plan estén activos, la máquina esté `ACTIVE` y se cumplan las condiciones temporales. Si no procede la generación, no avanzar `nextDueDate`. Mantener el avance habitual tras una generación correcta.
 
-### SEG-05 — Consulta de incidencias del preventivo
+### SEG-05 — Consulta de incidencias de preventivos
 
-`GET /api/preventives/{preventiveId}/incidents`: mantener acceso global del administrador; limitar al inspector actualmente asignado, comprobando la identidad en el servicio. Denegar con 403 al inspector ajeno; mantener denegación al técnico. Reclasificar el permiso del inspector como C. La consulta del conjunto no concede permisos de gestión individual.
+`GET /api/preventives/{preventiveId}/incidents`: mantener acceso global de solo lectura para administradores e inspectores, también cuando el inspector no sea el actualmente asignado al preventivo. Mantener la denegación al técnico. La consulta del conjunto no concede permisos de gestión individual: crear incidencias, iniciar o completar preventivos y cualquier otra operación de modificación continúan limitadas al inspector actualmente asignado.
 
 ### SEG-06 — Invalidación anticipada de JWT
 
@@ -72,12 +73,20 @@ Al pasar una combinación de correo electrónico e IP cliente de no bloqueada a 
 
 Notificar el bloqueo a los administradores habilitados y valorar también el chat central de Telegram. Definir destinatarios, canal o canales, contenido y tratamiento de errores sin afectar al bloqueo ni a la respuesta de login. El bloqueo es temporal para la combinación de correo e IP; no implica deshabilitar la cuenta. Depende de SEG-10.
 
+### SEG-12 — Entrega asíncrona de alertas de bloqueo
+
+Procesar fuera de la petición de inicio de sesión el correo generado por SEG-11, para que la
+latencia o un error SMTP no retrasen la respuesta de autenticación ni alteren el bloqueo ya
+registrado. Definir executor, límites de tiempo y tratamiento de rechazos; registrar los fallos
+sin incluir contraseñas ni credenciales. La entrega garantizada mediante cola persistente u
+outbox queda fuera de este alcance inicial.
+
 ## Mejoras funcionales e integración
 
 | ID | Mejora | Prioridad propuesta | Estado |
 |---|---|---|---|
 | FUN-01 | Consulta de usuarios habilitados por rol | Alta | Implementada |
-| FUN-02 | Códigos funcionales de entidades | Alta | Pendiente de definición |
+| FUN-02 | Códigos funcionales de entidades | Alta | Implementada |
 | FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
 
 ### FUN-01 — Usuarios habilitados por rol
@@ -89,7 +98,17 @@ validaciones de asignación del backend. Coordinar su uso con SEG-03, SEG-08 y S
 
 ### FUN-02 — Códigos funcionales
 
-Incorporar códigos funcionales únicos y estables por tipo de entidad para su presentación y localización desde el frontend, manteniendo los IDs técnicos como claves primarias y referencias internas de la API. Reutilizar `assetCode` de máquinas y el código de incidencias existente; definir códigos para usuarios, planes, asignaciones y preventivos, y valorar los de actuaciones. Determinar formatos, generación concurrente, inicialización de datos existentes y consultas por código. No sustituir las comprobaciones de autorización. Alcance y formatos definitivos pendientes de diseño.
+Implementados los códigos funcionales de usuarios (`USR`), planes preventivos (`PLN`),
+asignaciones (`PPA`), ejecuciones preventivas (`PRV`) y actuaciones de incidencias (`ACT`).
+Cada uno tiene un prefijo y siete
+dígitos, es único e inmutable y dispone de consulta por código. Los datos iniciales incluyen
+estos códigos. Las máquinas utilizan `assetCode` y las incidencias conservan su código `INC`.
+La API mantiene los IDs técnicos en sus relaciones y aplica los permisos de cada recurso.
+
+El registro de una actuación devuelve su `incidentActionCode`. La consulta
+`GET /api/incidents/actions/by-code/{incidentActionCode}` aplica los permisos de lectura
+del detalle de la incidencia. EVO-04 unificó la generación de códigos y su formato regional.
+Las colisiones entre altas simultáneas se tratarán en la revisión conjunta de concurrencia.
 
 ### FUN-03 — No conformidad con la resolución
 
@@ -99,7 +118,7 @@ Permitir al inspector asociado vigente rechazar la resolución de una incidencia
 
 | ID | Observación | Prioridad / estado |
 |---|---|---|
-| API-01 | `POST /api/incidents/{id}/actions` devuelve Location hacia `/api/incidents/{id}/actions/{actionId}`, sin GET individual disponible. Revisar la respuesta o incorporar la consulta. | Baja propuesta / pendiente de revisión |
+| API-01 | `POST /api/incidents/{id}/actions` devuelve en `Location` la URL de `GET /api/incidents/{id}/actions/{actionId}`, que consulta la actuación dentro de su incidencia. | Baja / Implementada |
 | API-02 | Incorporar `WWW-Authenticate: Bearer` a las respuestas 401 del `RestAuthenticationEntryPoint`, conservando el contrato JSON. | Baja / pendiente |
 | API-03 | Distinguir técnico sin rol adecuado de técnico deshabilitado al asignar incidencias. | Baja propuesta / pendiente |
 
@@ -107,19 +126,27 @@ Permitir al inspector asociado vigente rechazar la resolución de una incidencia
 
 En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianException` únicamente para usuarios cuyo rol no sea `ROLE_MAINTENANCE_TECHNICIAN`. Incorporar `MaintenanceTechnicianDisabledException` cuando el técnico tenga el rol correcto, pero esté deshabilitado. Ambos casos devuelven HTTP 400 con un mensaje específico. Aplicar la distinción tanto a la asignación inicial como a la futura reasignación de SEG-09; si falla la validación, no modificar la incidencia ni publicar eventos.
 
-## Evoluciones futuras (fuera del alcance actual)
+## Evoluciones
 
 | ID | Evolución |
 |---|---|
 | EVO-01 | Histórico de asignaciones, reasignaciones y cambios de inspector asociado: recurso, responsable anterior/nuevo, actor, fecha, estado y posible motivo. |
 | EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
+| EVO-04 | Generación común de códigos funcionales con formato independiente de la configuración regional de la JVM (FUN-02). **Implementada.** |
 
-Prioridades y diseño de EVO pendientes; no condicionan el cierre de las mejoras SEG.
+La prioridad y el diseño de EVO-01, EVO-02 y EVO-03 siguen pendientes y son independientes del cierre de las mejoras SEG.
+
+### EVO-04 — Formato común de los códigos funcionales
+
+`FunctionalCodeGenerator` centraliza la generación de los códigos `INC`, `USR`, `PLN`, `PPA`,
+`PRV` y `ACT`. Cada servicio aporta el prefijo y la consulta de existencia de su repositorio.
+El generador usa `Locale.ROOT` para formatear el número aleatorio con siete dígitos del `0` al
+`9`, incluidos los ceros iniciales, y genera otro candidato si el código ya existe.
 
 ## Seguimiento
 
-Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 está implementada; coordinar FUN-03 con SEG-09. Incorporar FUN-02 y FUN-03 a la planificación una vez confirmados su prioridad y alcance.
+Orden recomendado (no obligatorio): SEG-10, 11, 07, 05, 01, 03, 08, 09, 02, 04 y 06. Coordinar SEG-02/04, SEG-03/08 y SEG-05/08/09. FUN-01 y FUN-02 están implementadas. Coordinar FUN-03 con SEG-09 e incorporarla a la planificación una vez confirmados su prioridad y alcance.
 
 Estados: Pendiente → En desarrollo → Implementada → En validación → Validada → Cerrada.
 

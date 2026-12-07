@@ -17,6 +17,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.Pattern;
 import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
@@ -191,6 +192,59 @@ public class PreventiveController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         preventiveService.getPreventiveById(id),
+                        "Preventivo obtenido correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene una ejecución preventiva por su código funcional.
+     *
+     * @param preventiveCode código con el prefijo {@code PRV} seguido de siete dígitos
+     * @return respuesta HTTP 200 con el preventivo y su marca temporal
+     */
+    @Operation(
+            summary = "Obtiene un preventivo por código funcional",
+            description = "Permite al administrador consultar una ejecución preventiva por su código en cualquier estado."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Preventivo obtenido correctamente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El código funcional tiene un formato inválido."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            ),
+            @ApiResponse(
+                    responseCode = "404",
+                    description = "No existe un preventivo con el código funcional indicado."
+            )
+    })
+    @GetMapping("/by-code/{preventiveCode}")
+    public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> findPreventiveByCode(
+            @Parameter(
+                    description = "Prefijo PRV en mayúsculas o minúsculas seguido de siete dígitos.",
+                    example = "PRV0000001"
+            )
+            @PathVariable
+            @Pattern(
+                    regexp = "(?i)PRV\\d{7}",
+                    message = "El código debe tener el formato PRV seguido de siete dígitos."
+            )
+            String preventiveCode
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        preventiveService.getPreventiveByCode(preventiveCode),
                         "Preventivo obtenido correctamente."
                 )
         );

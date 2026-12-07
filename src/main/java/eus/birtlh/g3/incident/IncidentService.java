@@ -1,5 +1,6 @@
 package eus.birtlh.g3.incident;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.dto.*;
@@ -47,7 +48,7 @@ public class IncidentService {
     private final UserRepository userRepository;
     private final ApplicationEventPublisher applicationEventPublisher;
     private final IncidentActionRepository incidentActionRepository;
-    private final IncidentCodeGenerator incidentCodeGenerator;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
@@ -162,6 +163,66 @@ public class IncidentService {
     }
 
     /**
+     * Consulta una actuación dentro de una incidencia que el usuario puede ver.
+     *
+     * @param incidentId identificador de la incidencia
+     * @param incidentActionId identificador de la actuación
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @return DTO público de la actuación encontrada
+     * @throws IncidentNotFoundException si no existe la incidencia
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @throws IncidentActionNotFoundException si la incidencia no contiene la actuación indicada
+     */
+    @Transactional(readOnly = true)
+    public IncidentActionResponse getIncidentActionById(
+            Long incidentId,
+            Long incidentActionId,
+            String authenticatedUserEmail
+    ) {
+        Incident incident = incidentRepository.findById(incidentId)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + incidentId + " no encontrada."
+                ));
+
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
+
+        IncidentAction incidentAction = incidentActionRepository.findByIdAndIncidentId(incidentActionId, incidentId)
+                .orElseThrow(() -> new IncidentActionNotFoundException(
+                        "Actuación con id " + incidentActionId
+                                + " no encontrada en la incidencia con id "  + incidentId
+                ));
+
+        return IncidentActionMapper.toResponse(incidentAction);
+    }
+
+    /**
+     * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
+     * del usuario sobre la incidencia a la que pertenece.
+     *
+     * @param incidentActionCode código funcional de la actuación
+     * @param authenticatedUserEmail correo del usuario autenticado
+     * @return DTO público de la actuación encontrada
+     * @throws IncidentActionNotFoundException si no existe una actuación con ese código
+     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    @Transactional(readOnly = true)
+    public IncidentActionResponse getIncidentActionByCode(
+            String incidentActionCode,
+            String authenticatedUserEmail
+    ) {
+        IncidentAction incidentAction = incidentActionRepository.findByIncidentActionCode(incidentActionCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new IncidentActionNotFoundException(
+                        "Actuación con código " + incidentActionCode + " no encontrada."
+                ));
+
+        validateUserCanViewIncident(incidentAction.getIncident(), authenticatedUserEmail);
+
+        return IncidentActionMapper.toResponse(incidentAction);
+    }
+
+    /**
      * Obtiene una página de incidencias asociadas a un preventivo.
      *
      * <p>La autorización de la consulta corresponde a la configuración de seguridad. Tanto la
@@ -171,7 +232,7 @@ public class IncidentService {
      * @param page índice de página basado en cero
      * @param size número de incidencias por página
      * @param preventiveId identificador del preventivo solicitado
-     * @return página de incidencias públicas del preventivo; su contenido puede estar vacío
+     * @return página de incidencias asociadas al preventivo; su contenido puede estar vacío
      * @throws PreventiveNotFoundException si no existe el preventivo indicado
      */
     @Transactional(readOnly = true)
@@ -456,7 +517,10 @@ public class IncidentService {
             );
         }
 
-        String incidentCode = incidentCodeGenerator.generateIncidentCode();
+        String incidentCode = functionalCodeGenerator.generate(
+                "INC",
+                incidentRepository::existsByIncidentCode
+        );
 
         Incident incident = incidentRepository.save(
                 new Incident(
@@ -590,8 +654,8 @@ public class IncidentService {
      * Registra una actuación de trabajo en una incidencia cuya reparación está en curso.
      *
      * <p>Solo el técnico de mantenimiento actualmente asignado puede registrar la actuación.
-     * Cada solicitud crea un registro inmutable asociado a la incidencia, sin modificar su
-     * estado.</p>
+     * Tras validar el técnico y el estado, genera el código funcional y guarda la actuación.
+     * La incidencia conserva su estado.</p>
      *
      * @param id identificador de la incidencia sobre la que se registra el trabajo
      * @param request descripción ya validada del trabajo realizado
@@ -625,8 +689,14 @@ public class IncidentService {
             );
         }
 
+        String incidentActionCode = functionalCodeGenerator.generate(
+                "ACT",
+                incidentActionRepository::existsByIncidentActionCode
+        );
+
         IncidentAction incidentAction = incidentActionRepository.save(
                 new IncidentAction(
+                        incidentActionCode,
                         incident,
                         request.workPerformed(),
                         maintenanceTechnician

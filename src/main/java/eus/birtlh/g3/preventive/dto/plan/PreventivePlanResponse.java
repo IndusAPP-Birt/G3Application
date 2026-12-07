@@ -1,5 +1,7 @@
 package eus.birtlh.g3.preventive.dto.plan;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
 import java.time.Instant;
 
 /**
@@ -9,6 +11,7 @@ import java.time.Instant;
  * planificación asociada se exponen mediante recursos específicos.</p>
  *
  * @param id identificador único del plan preventivo
+ * @param preventivePlanCode código funcional único e inmutable del plan preventivo
  * @param name nombre descriptivo de la plantilla
  * @param description acciones preventivas o instrucciones; puede ser {@code null}
  * @param active indica si la plantilla está disponible para nuevas asignaciones
@@ -17,6 +20,11 @@ import java.time.Instant;
  */
 public record PreventivePlanResponse(
         long id,
+        @Schema(
+                description = "Código funcional único e inmutable del plan preventivo, generado durante el alta.",
+                example = "PLN0000001"
+        )
+        String preventivePlanCode,
         String name,
         String description,
         boolean active,

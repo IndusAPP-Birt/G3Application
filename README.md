@@ -4,7 +4,7 @@ API REST para la gestión del mantenimiento industrial: planificación de revisi
 
 Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de aplicaciones web** (CFGS DAW, BirtLH).
 
-**Estado:** en desarrollo · **Versión:** `0.2.0`
+**Estado:** en desarrollo · **Versión:** `0.3.0`
 
 ## Funcionalidades
 
@@ -103,7 +103,7 @@ No versionar credenciales, claves ni tokens reales.
 También puede ejecutarse el JAR generado:
 
 ```bash
-java -jar target/g3-0.2.0.jar --spring.profiles.active=dev
+java -jar target/g3-0.3.0.jar --spring.profiles.active=dev
 ```
 
 Desde IntelliJ IDEA, importar `pom.xml`, seleccionar JDK 21 y configurar las variables de entorno de `eus.birtlh.g3.G3Application`. Generar los metadatos de construcción con `./mvnw generate-resources` antes de ejecutar directamente desde el IDE.
@@ -141,18 +141,11 @@ El entorno remoto de integración se aloja en [Render](https://g3application.onr
 Para ejecutar Docker localmente, tras preparar `.env`:
 
 ```bash
-docker build -t g3:0.2.0 .
-docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.2.0
+docker build -t g3:0.3.0 .
+docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.3.0
 ```
 
 La construcción Docker omite las pruebas. La infraestructura de testing está preparada, pero las pruebas automatizadas están pendientes de implementación.
-
-## Documentación técnica
-
-- [Modelo de control de acceso, roles y permisos](docs/security/access-control.md).
-- [Matriz de acceso a endpoints](docs/security/endpoint-access-matrix.md).
-
-La documentación de arquitectura, dominio, seguridad, API, despliegue, pruebas y mejoras pendientes se incorporará progresivamente a `docs/`.
 
 ## Estado y limitaciones
 

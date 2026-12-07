@@ -6,7 +6,8 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte entidades {@link User} persistidas en sus DTOs públicos de respuesta.
+ * Convierte entidades {@link User} persistidas en sus DTOs públicos de respuesta, incluido su
+ * código funcional.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class UserMapper {
@@ -14,7 +15,8 @@ public final class UserMapper {
     /**
      * Transforma un usuario persistido en su representación pública.
      *
-     * <p>El hash de contraseña no se incluye en el DTO resultante.</p>
+     * <p>El hash de contraseña no se incluye en el DTO resultante; el código funcional se expone
+     * para presentar y localizar al usuario sin depender de su identificador técnico.</p>
      *
      * @param user usuario que se desea exponer
      * @return DTO público correspondiente al usuario
@@ -31,6 +33,7 @@ public final class UserMapper {
 
         return new UserResponse(
                 user.getId(),
+                user.getUserCode(),
                 user.getName(),
                 user.getLastName(),
                 user.getEmail(),

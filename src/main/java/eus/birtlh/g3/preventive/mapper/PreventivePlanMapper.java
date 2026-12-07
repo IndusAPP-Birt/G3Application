@@ -32,6 +32,7 @@ public final class PreventivePlanMapper {
 
         return new PreventivePlanResponse(
                 plan.getId(),
+                plan.getPreventivePlanCode(),
                 plan.getName(),
                 plan.getDescription(),
                 plan.isActive(),

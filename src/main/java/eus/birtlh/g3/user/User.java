@@ -11,15 +11,18 @@ import java.time.Instant;
 @Table(
         name = "users",
         indexes = {
+                @Index(name = "users_user_code_key", columnList = "user_code", unique = true),
                 @Index(name = "users_email_key", columnList = "email", unique = true)
         }
 )
 /**
  * Entidad persistente que representa a un usuario del sistema.
  *
- * <p>La validación de los datos de entrada se realiza en los DTOs. Por ello, el constructor y
- * los métodos que modifican el estado tienen visibilidad de paquete: solo los casos de uso del
- * módulo {@code user} pueden crear o modificar usuarios.</p>
+ * <p>Además de su identificador técnico, cada usuario dispone de un código funcional único e
+ * inmutable para su presentación y localización. La validación de los datos de entrada se
+ * realiza en los DTOs. Por ello, el constructor y los métodos que modifican el estado tienen
+ * visibilidad de paquete: solo los casos de uso del módulo {@code user} pueden crear o modificar
+ * usuarios.</p>
  */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
@@ -28,6 +31,9 @@ public class User {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "user_code", nullable = false, updatable = false, length = 10)
+    private String userCode;
 
     @Column(nullable = false, length = UserValidationConstraints.MAX_NAME_LENGTH)
     private String name;
@@ -58,6 +64,7 @@ public class User {
     /**
      * Crea un usuario con los datos ya validados por el DTO correspondiente.
      *
+     * @param userCode código funcional único e inmutable del usuario
      * @param name nombre del usuario
      * @param lastName apellido del usuario; puede ser {@code null}
      * @param email dirección de correo electrónico del usuario
@@ -65,12 +72,14 @@ public class User {
      * @param role rol asignado al usuario
      */
     User(
+            String userCode,
             String name,
             String lastName,
             String email,
             String passwordHash,
             Role role
     ) {
+        this.userCode = userCode;
         this.name = name;
         this.lastName = lastName;
         this.email = email;

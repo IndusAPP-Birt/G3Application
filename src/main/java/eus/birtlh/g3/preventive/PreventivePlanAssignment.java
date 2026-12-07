@@ -11,7 +11,7 @@ import java.time.LocalDate;
 
 /**
  * Entidad persistente que asigna una plantilla preventiva a una máquina y configura su
- * planificación.
+ * planificación. Cada asignación recibe durante el alta un código funcional único e inmutable.
  *
  * <p>Una misma plantilla puede asignarse a varios activos y una máquina puede recibir varias
  * plantillas. La combinación de plan y máquina es única. Las dos relaciones son inmutables;
@@ -20,6 +20,9 @@ import java.time.LocalDate;
 @Entity
 @Table(
         name = "preventive_plan_assignments",
+        indexes = {
+                @Index(name = "preventive_plan_assignments_code_key", columnList = "preventive_plan_assignment_code", unique = true)
+        },
         uniqueConstraints = @UniqueConstraint(
                 name = "preventive_plan_assignments_plan_machine_key",
                 columnNames = {"preventive_plan_id", "machine_id"}
@@ -32,6 +35,9 @@ public class PreventivePlanAssignment {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
+
+    @Column(name = "preventive_plan_assignment_code", nullable = false, updatable = false, length = 10)
+    private String preventivePlanAssignmentCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "preventive_plan_id", nullable = false, updatable = false)
@@ -60,9 +66,10 @@ public class PreventivePlanAssignment {
     private Instant updatedAt;
 
     /**
-     * Crea una asignación preventiva activa con los datos ya validados por el DTO
-     * correspondiente.
+     * Crea una asignación activa con el código generado por el servicio, la plantilla y la
+     * máquina seleccionadas y el calendario indicado en el DTO de alta.
      *
+     * @param preventivePlanAssignmentCode código funcional generado para la asignación
      * @param preventivePlan plantilla preventiva que se asigna
      * @param machine máquina a la que se aplica la plantilla
      * @param intervalDays número de días entre mantenimientos preventivos consecutivos
@@ -70,12 +77,14 @@ public class PreventivePlanAssignment {
      * @param nextDueDate próxima fecha pendiente de generación
      */
     PreventivePlanAssignment(
+            String preventivePlanAssignmentCode,
             PreventivePlan preventivePlan,
             Machine machine,
             int intervalDays,
             int noticeDays,
             LocalDate nextDueDate
     ) {
+        this.preventivePlanAssignmentCode = preventivePlanAssignmentCode;
         this.preventivePlan = preventivePlan;
         this.machine = machine;
         this.intervalDays = intervalDays;

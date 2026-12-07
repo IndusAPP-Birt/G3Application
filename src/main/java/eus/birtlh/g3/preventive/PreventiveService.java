@@ -31,6 +31,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Locale;
 
 /**
  * Servicio de aplicación que coordina los casos de uso de ejecuciones preventivas.
@@ -98,6 +99,23 @@ public class PreventiveService {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
                         "Preventivo con id " + id + " no encontrado."
+                ));
+
+        return PreventiveMapper.toResponse(preventive);
+    }
+
+    /**
+     * Obtiene un preventivo por su código funcional tras normalizarlo a mayúsculas.
+     *
+     * @param preventiveCode código funcional de la ejecución solicitada
+     * @return DTO público del preventivo encontrado
+     * @throws PreventiveNotFoundException si no existe un preventivo con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public PreventiveResponse getPreventiveByCode(String preventiveCode) {
+        Preventive preventive = preventiveRepository.findByPreventiveCode(preventiveCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new PreventiveNotFoundException(
+                        "Preventivo con código " + preventiveCode + " no encontrado."
                 ));
 
         return PreventiveMapper.toResponse(preventive);

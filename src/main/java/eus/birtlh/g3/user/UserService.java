@@ -1,5 +1,6 @@
 package eus.birtlh.g3.user;
 
+import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.user.dto.CreateUserRequest;
@@ -37,6 +38,7 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final PasswordEncoder passwordEncoder;
+    private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
      * Obtiene todos los roles disponibles como opciones de catálogo públicas.
@@ -85,7 +87,29 @@ public class UserService {
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + id + " no encontrado."
+                        "Usuario con id " + id + " no encontrado."
+                ));
+
+        return UserMapper.toResponse(user);
+    }
+
+    /**
+     * Obtiene un usuario por su código funcional único.
+     *
+     * <p>Normaliza el código a mayúsculas antes de consultar el repositorio para admitir el
+     * formato recibido sin distinguir mayúsculas de minúsculas.</p>
+     *
+     * @param userCode código funcional del usuario solicitado
+     * @return DTO público del usuario encontrado
+     * @throws UserNotFoundException si no existe un usuario con el código indicado
+     */
+    @Transactional(readOnly = true)
+    public UserResponse getUserByCode(
+            String userCode
+    ) {
+        User user = userRepository.findByUserCode(userCode.toUpperCase(Locale.ROOT))
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario con código de usuario " + userCode + " no encontrado."
                 ));
 
         return UserMapper.toResponse(user);
@@ -273,8 +297,14 @@ public class UserService {
             );
         }
 
+        String userCode = functionalCodeGenerator.generate(
+                "USR",
+                userRepository::existsByUserCode
+        );
+
         User user = userRepository.save(
                 new User(
+                        userCode,
                         request.name(),
                         request.lastName(),
                         request.email(),
