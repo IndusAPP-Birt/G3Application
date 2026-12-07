@@ -10,7 +10,7 @@
 	</parent>
 	<groupId>eus.birtlh</groupId>
 	<artifactId>g3</artifactId>
-	<version>0.2.0</version>
+	<version>0.3.0</version>
 	<name>G3 - IndusAPP Backend</name>
 	<description>
 		API REST para la gestión del mantenimiento preventivo

@@ -2,7 +2,9 @@
 
 ## [Unreleased]
 
-### Changed
+## [0.3.0] - 2026-12-07
+
+### Added
 
 - **FUN-02 (usuarios):** incorporado el código funcional único e inmutable `userCode`, generado
   automáticamente y disponible para consultar usuarios por código.
@@ -15,11 +17,14 @@
 - **FUN-02 (actuaciones):** cada actuación recibe al registrarse un código funcional único e
   inmutable (`incidentActionCode`). Quien puede consultar el detalle de la incidencia también
   puede consultar la actuación por su código.
+- **API-01:** la URL devuelta en `Location` al registrar una actuación permite consultarla
+  mediante `GET /api/incidents/{id}/actions/{actionId}`.
+
+### Changed
+
 - **EVO-04:** unificada la generación de los seis tipos de códigos funcionales. Cada código
   conserva su prefijo y utiliza siete dígitos del `0` al `9` con independencia de la
   configuración regional de la JVM.
-- **API-01:** la URL devuelta en `Location` al registrar una actuación permite consultarla
-  mediante `GET /api/incidents/{id}/actions/{actionId}`.
 - **SEG-02:** la activación de una asignación preventiva exige un plan activo y una
   máquina en estado `ACTIVE`; la desactivación se permite independientemente de ambos estados.
 - **SEG-04:** la generación automática exige asignación y plan activos, máquina `ACTIVE` y
