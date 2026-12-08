@@ -23,10 +23,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de máquinas industriales.
- *
- * <p>Obtiene entidades {@link Machine} y las transforma en DTOs públicos antes de devolverlas a
- * la capa HTTP.</p>
+ * Servicio para consultar, registrar y actualizar máquinas industriales.
  */
 @Service
 @RequiredArgsConstructor
@@ -35,7 +32,7 @@ public class MachineService {
     private final MachineRepository machineRepository;
 
     /**
-     * Obtiene todos los estados operativos disponibles como opciones de catálogo públicas.
+     * Obtiene el catálogo de estados operativos de las máquinas.
      *
      * @return lista de estados disponibles con su código y descripción
      */
@@ -47,11 +44,11 @@ public class MachineService {
     }
 
     /**
-     * Obtiene una página de máquinas registradas como DTOs de respuesta.
+     * Obtiene una página de máquinas registradas por orden ascendente de ID.
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de máquinas por página
-     * @return página de máquinas públicas; su contenido puede estar vacío
+     * @return página de máquinas registradas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getAllMachines(int page, int size) {
@@ -72,29 +69,29 @@ public class MachineService {
     }
 
     /**
-     * Obtiene una máquina por su identificador como DTO de respuesta.
+     * Obtiene una máquina por su ID.
      *
-     * @param id identificador de la máquina solicitada
-     * @return DTO público de la máquina encontrada
-     * @throws MachineNotFoundException si no existe una máquina con el identificador indicado
+     * @param id ID de la máquina solicitada
+     * @return datos de la máquina encontrada
+     * @throws MachineNotFoundException si no existe una máquina con el ID indicado
      */
     @Transactional(readOnly = true)
     public MachineResponse getMachineById(Long id) {
         Machine machine = machineRepository.findById(id)
                 .orElseThrow(() -> new MachineNotFoundException(
-                        "Máquina con " + id + " no encontrada."
+                        "No existe una máquina con el ID " + id + "."
                 ));
 
         return MachineMapper.toResponse(machine);
     }
 
     /**
-     * Obtiene una página de máquinas cuyo código patrimonial contiene el texto indicado.
+     * Busca máquinas cuyo código patrimonial contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @param assetCode texto parcial del código patrimonial con el que filtrar
-     * @return página de máquinas coincidentes; su contenido puede estar vacío
+     * @param page      número de página. La primera página es la 0.
+     * @param size      número de máquinas por página
+     * @param assetCode texto de búsqueda del código patrimonial
+     * @return página de máquinas coincidentes por orden ascendente de ID, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesByAssetCode(
@@ -120,12 +117,12 @@ public class MachineService {
     }
 
     /**
-     * Obtiene una página de máquinas cuyo número de serie contiene el texto indicado.
+     * Busca máquinas cuyo número de serie contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @param serialNumber texto parcial del número de serie con el que filtrar
-     * @return página de máquinas coincidentes; su contenido puede estar vacío
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de máquinas por página
+     * @param serialNumber texto de búsqueda del número de serie
+     * @return página de máquinas coincidentes por orden ascendente de ID, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesBySerialNumber(
@@ -153,13 +150,10 @@ public class MachineService {
     /**
      * Obtiene una página de máquinas según su estado operativo.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
-     * entre páginas.</p>
-     *
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @param status estado con el que filtrar las máquinas
-     * @return página de máquinas con el estado indicado; su contenido puede estar vacío
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de máquinas por página
+     * @param status estado operativo con el que filtrar las máquinas
+     * @return página de máquinas con el estado indicado por orden ascendente de ID, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesByStatus(
@@ -185,22 +179,18 @@ public class MachineService {
     }
 
     /**
-     * Registra una máquina a partir de los datos validados de una solicitud administrativa.
+     * Registra una máquina industrial en estado inicial {@link MachineStatus#ACTIVE}.
      *
-     * <p>Comprueba la unicidad del código patrimonial y, si se ha indicado, del número de serie.
-     * La máquina se crea inicialmente en estado {@link MachineStatus#ACTIVE}.</p>
-     *
-     * @param request datos normalizados y validados de la máquina que se desea registrar
-     * @return DTO público de la máquina creada
-     * @throws AssetCodeAlreadyInUseException si ya existe una máquina con el código patrimonial
-     *                                        indicado
-     * @throws SerialNumberAlreadyInUseException si el número de serie indicado ya está asignado
+     * @param request código patrimonial, nombre, fecha de puesta en servicio y datos opcionales de la máquina
+     * @return datos de la máquina creada
+     * @throws AssetCodeAlreadyInUseException si el código patrimonial ya está en uso
+     * @throws SerialNumberAlreadyInUseException si el número de serie ya está en uso
      */
     @Transactional
     public MachineResponse createMachine(CreateMachineRequest request) {
         if (machineRepository.existsByAssetCode(request.assetCode())) {
             throw new AssetCodeAlreadyInUseException(
-                    "El código patrimonial " + request.assetCode() + " ya existe."
+                    "El código patrimonial " + request.assetCode() + " ya está en uso."
             );
         }
 
@@ -209,7 +199,7 @@ public class MachineService {
                 machineRepository.existsBySerialNumber(request.serialNumber())
         ) {
             throw new SerialNumberAlreadyInUseException(
-                    "El número de serie " + request.serialNumber() + " ya existe."
+                    "El número de serie " + request.serialNumber() + " ya está en uso."
             );
         }
 
@@ -229,26 +219,22 @@ public class MachineService {
     }
 
     /**
-     * Actualiza los datos administrativos ordinarios de una máquina.
+     * Actualiza los datos y el estado operativo de una máquina.
      *
-     * <p>El código patrimonial se corrige mediante un caso de uso independiente y la fecha de
-     * puesta en servicio permanece inmutable.</p>
+     * <p>Se conservan el código patrimonial y la fecha de puesta en servicio. Los campos opcionales
+     * omitidos quedan sin valor.</p>
      *
-     * <p>Comprueba que el número de serie, si se ha indicado, no pertenezca a otra máquina.
-     * Fuerza la sincronización con la base de datos antes de construir la respuesta para incluir
-     * la fecha {@code updatedAt} actualizada.</p>
-     *
-     * @param id identificador de la máquina que se desea actualizar
-     * @param request datos normalizados y validados que sustituyen los datos actualizables
-     * @return DTO público de la máquina actualizada
-     * @throws MachineNotFoundException si no existe una máquina con el identificador indicado
+     * @param id      ID de la máquina que se actualiza
+     * @param request nombre, fabricante, modelo, número de serie, ubicación y estado operativo
+     * @return datos de la máquina tras aplicar la actualización
+     * @throws MachineNotFoundException si no existe una máquina con el ID indicado
      * @throws SerialNumberAlreadyInUseException si el número de serie pertenece a otra máquina
      */
     @Transactional
     public MachineResponse updateMachine(Long id, UpdateMachineRequest request) {
         Machine machine = machineRepository.findById(id)
                 .orElseThrow(() -> new MachineNotFoundException(
-                        "Máquina con " + id + " no encontrada."
+                        "No existe una máquina con el ID " + id + "."
                 ));
 
         if (
@@ -256,7 +242,7 @@ public class MachineService {
                         machineRepository.existsBySerialNumberAndIdNot(request.serialNumber(), id)
         ) {
             throw new SerialNumberAlreadyInUseException(
-                    "El número de serie " + request.serialNumber() + " ya existe."
+                    "El número de serie " + request.serialNumber() + " ya está en uso."
             );
         }
 
@@ -275,14 +261,10 @@ public class MachineService {
     /**
      * Corrige el código patrimonial de una máquina registrada.
      *
-     * <p>Comprueba que el código normalizado no esté asignado a otra máquina. Fuerza la
-     * sincronización con la base de datos antes de construir la respuesta para incluir la fecha
-     * {@code updatedAt} actualizada.</p>
-     *
-     * @param id identificador de la máquina cuyo código se desea corregir
-     * @param request datos normalizados y validados con el nuevo código patrimonial
-     * @return DTO público de la máquina actualizada
-     * @throws MachineNotFoundException si no existe una máquina con el identificador indicado
+     * @param id      ID de la máquina cuyo código patrimonial se corrige
+     * @param request nuevo código patrimonial de la máquina
+     * @return datos de la máquina con el código patrimonial actualizado
+     * @throws MachineNotFoundException si no existe una máquina con el ID indicado
      * @throws AssetCodeAlreadyInUseException si el código patrimonial pertenece a otra máquina
      */
     @Transactional
@@ -292,12 +274,12 @@ public class MachineService {
     ) {
         Machine machine = machineRepository.findById(id)
                 .orElseThrow(() -> new MachineNotFoundException(
-                        "Máquina con " + id + " no encontrada."
+                        "No existe una máquina con el ID " + id + "."
                 ));
 
         if (machineRepository.existsByAssetCodeAndIdNot(request.assetCode(), id)) {
             throw new AssetCodeAlreadyInUseException(
-                    "El código patrimonial " + request.assetCode() + " ya existe."
+                    "El código patrimonial " + request.assetCode() + " ya está en uso."
             );
         }
 

@@ -1,7 +1,7 @@
 package eus.birtlh.g3.machine.exception;
 
 /**
- * Indica que no existe la máquina solicitada.
+ * Indica que no se ha encontrado una máquina necesaria para la operación.
  */
 public class MachineNotFoundException extends RuntimeException {
 

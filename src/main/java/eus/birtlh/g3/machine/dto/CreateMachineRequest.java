@@ -11,19 +11,17 @@ import java.time.LocalDate;
 import java.util.Locale;
 
 /**
- * Datos necesarios para que un administrador registre una máquina industrial.
+ * Datos para registrar una máquina industrial.
  *
- * <p>Antes de validarse, elimina los espacios extremos de todos los textos. Por política de la
- * aplicación, el código patrimonial se normaliza a mayúsculas; el resto de valores conserva las
- * mayúsculas y minúsculas introducidas por el cliente.</p>
+ * <p>El código patrimonial se normaliza a mayúsculas.</p>
  *
- * @param assetCode código patrimonial único de la máquina, normalizado a mayúsculas
- * @param name nombre descriptivo de la máquina
- * @param manufacturer fabricante de la máquina; puede ser {@code null}
- * @param model modelo de la máquina; puede ser {@code null}
- * @param serialNumber número de serie de la máquina; puede ser {@code null}
- * @param location ubicación de la máquina; puede ser {@code null}
- * @param commissionedAt fecha de puesta en servicio de la máquina
+ * @param assetCode      código patrimonial único de la máquina
+ * @param name           nombre descriptivo de la máquina
+ * @param manufacturer   fabricante de la máquina, opcional
+ * @param model          modelo de la máquina, opcional
+ * @param serialNumber   número de serie de la máquina, opcional y único si se indica
+ * @param location       ubicación de la máquina, opcional
+ * @param commissionedAt fecha de puesta en servicio, igual o anterior a la fecha actual
  */
 @Schema(
         description = "Datos necesarios para registrar una máquina industrial."
@@ -31,7 +29,7 @@ import java.util.Locale;
 public record CreateMachineRequest(
         @Schema(
                 description = "Código patrimonial único de la máquina.",
-                example = "MAQ-0001",
+                example = "MAQ-0101",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         @NotBlank(message = "El código patrimonial es obligatorio.")
@@ -78,8 +76,8 @@ public record CreateMachineRequest(
         String model,
 
         @Schema(
-                description = "Número de serie de la máquina.",
-                example = "SN-MAQ-0001"
+                description = "Número de serie de la máquina. Si se indica, debe ser único.",
+                example = "SN-MAQ-0101"
         )
         @Size(
                 min = MachineValidationConstraints.MIN_SERIAL_NUMBER_LENGTH,
@@ -100,7 +98,7 @@ public record CreateMachineRequest(
         String location,
 
         @Schema(
-                description = "Fecha de puesta en servicio.",
+                description = "Fecha de puesta en servicio, igual o anterior a la fecha actual.",
                 example = "2025-01-15",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )

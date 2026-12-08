@@ -9,13 +9,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Entidad persistente que representa una máquina industrial registrada en el sistema.
- *
- * <p>La validación de los datos de entrada se realiza en los DTOs. Por ello, el constructor y
- * los métodos que modifican el estado tienen visibilidad de paquete: solo los casos de uso del
- * módulo {@code machine} pueden crear o modificar máquinas. La fecha de puesta en servicio es
- * inmutable una vez creada la entidad; el código patrimonial puede corregirse mediante un caso
- * de uso específico.</p>
+ * Representa una máquina industrial registrada.
  */
 @Entity
 @Table(
@@ -73,17 +67,15 @@ public class Machine {
     private Instant updatedAt;
 
     /**
-     * Crea una máquina industrial con los datos ya validados por el DTO correspondiente.
+     * Crea una máquina industrial en estado {@link MachineStatus#ACTIVE}.
      *
-     * <p>Las máquinas se registran inicialmente en estado {@link MachineStatus#ACTIVE}.</p>
-     *
-     * @param assetCode código patrimonial único de la máquina
-     * @param name nombre descriptivo de la máquina
-     * @param manufacturer fabricante de la máquina; puede ser {@code null}
-     * @param model modelo de la máquina; puede ser {@code null}
-     * @param serialNumber número de serie de la máquina; puede ser {@code null}
-     * @param location ubicación de la máquina; puede ser {@code null}
-     * @param commissionedAt fecha de puesta en servicio de la máquina
+     * @param assetCode      código patrimonial único de la máquina
+     * @param name           nombre descriptivo de la máquina
+     * @param manufacturer   fabricante de la máquina, opcional
+     * @param model          modelo de la máquina, opcional
+     * @param serialNumber   número de serie de la máquina, opcional y único si se indica
+     * @param location       ubicación de la máquina, opcional
+     * @param commissionedAt fecha de puesta en servicio, que se conserva tras el alta
      */
     Machine(
             String assetCode,
@@ -105,7 +97,8 @@ public class Machine {
     }
 
     /**
-     * Establece las fechas de creación y de última actualización antes de persistir la máquina.
+     * Establece el mismo instante de creación y de última actualización al guardar la máquina
+     * por primera vez.
      */
     @PrePersist
     private void onPersist() {
@@ -114,7 +107,7 @@ public class Machine {
     }
 
     /**
-     * Actualiza la fecha de última modificación antes de actualizar la máquina persistida.
+     * Registra el instante de la última actualización de la máquina.
      */
     @PreUpdate
     private void onUpdate() {
@@ -124,10 +117,7 @@ public class Machine {
     /**
      * Corrige el código patrimonial de la máquina.
      *
-     * <p>Este cambio se realiza mediante un caso de uso independiente para evitar mezclar una
-     * corrección de identificación con la actualización ordinaria de los datos operativos.</p>
-     *
-     * @param assetCode código patrimonial único ya validado
+     * @param assetCode nuevo código patrimonial normalizado
      */
     void changeAssetCode(String assetCode) {
         this.assetCode = assetCode;
@@ -145,7 +135,7 @@ public class Machine {
     /**
      * Cambia el fabricante de la máquina.
      *
-     * @param manufacturer fabricante ya validado; puede ser {@code null}
+     * @param manufacturer nuevo fabricante de la máquina, opcional
      */
     void changeManufacturer(String manufacturer) {
         this.manufacturer = manufacturer;
@@ -154,7 +144,7 @@ public class Machine {
     /**
      * Cambia el modelo de la máquina.
      *
-     * @param model modelo ya validado; puede ser {@code null}
+     * @param model nuevo modelo de la máquina, opcional
      */
     void changeModel(String model) {
         this.model = model;
@@ -163,7 +153,7 @@ public class Machine {
     /**
      * Cambia el número de serie de la máquina.
      *
-     * @param serialNumber número de serie ya validado; puede ser {@code null}
+     * @param serialNumber nuevo número de serie de la máquina, opcional
      */
     void changeSerialNumber(String serialNumber) {
         this.serialNumber = serialNumber;
@@ -172,7 +162,7 @@ public class Machine {
     /**
      * Cambia la ubicación de la máquina.
      *
-     * @param location ubicación ya validada; puede ser {@code null}
+     * @param location nueva ubicación de la máquina, opcional
      */
     void changeLocation(String location) {
         this.location = location;
@@ -181,7 +171,7 @@ public class Machine {
     /**
      * Cambia el estado operativo de la máquina.
      *
-     * @param status estado ya validado que se desea asignar
+     * @param status nuevo estado operativo de la máquina
      */
     void changeStatus(MachineStatus status) {
         this.status = status;

@@ -6,21 +6,21 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte los estados internos de máquina en opciones de catálogo para la API.
+ * Convierte estados operativos de máquinas en opciones de catálogo.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MachineStatusMapper {
 
     /**
-     * Transforma un estado de máquina en su código y descripción legible.
+     * Devuelve el código y la descripción del estado operativo.
      *
-     * @param status estado que se desea exponer
-     * @return opción de catálogo correspondiente al estado
-     * @throws IllegalArgumentException si el estado es {@code null}
+     * @param status estado operativo que se desea exponer
+     * @return opción de catálogo correspondiente al estado operativo
+     * @throws IllegalArgumentException si el estado operativo es nulo
      */
     public static CatalogOptionResponse toResponse(MachineStatus status) {
         if (status == null) {
-            throw new IllegalArgumentException("El estado de la máquina es obligatorio.");
+            throw new IllegalArgumentException("El estado operativo es obligatorio.");
         }
 
         String description = switch (status) {
