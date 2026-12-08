@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.4.0] - 2026-12-08
+
 ### Changed
 
 - **SEG-07:** la API procesa las solicitudes CORS de los orígenes configurados mediante
