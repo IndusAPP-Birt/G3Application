@@ -1,7 +1,7 @@
 package eus.birtlh.g3.user.exception;
 
 /**
- * Indica que no existe el usuario solicitado.
+ * Indica que no se ha encontrado un usuario necesario para la operación.
  */
 public class UserNotFoundException extends RuntimeException {
 

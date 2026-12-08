@@ -7,6 +7,9 @@ import lombok.NoArgsConstructor;
 
 import java.time.Instant;
 
+/**
+ * Representa una cuenta de usuario. Cada usuario tiene un ID y un código funcional único e inmutable.
+ */
 @Entity
 @Table(
         name = "users",
@@ -15,15 +18,6 @@ import java.time.Instant;
                 @Index(name = "users_email_key", columnList = "email", unique = true)
         }
 )
-/**
- * Entidad persistente que representa a un usuario del sistema.
- *
- * <p>Además de su identificador técnico, cada usuario dispone de un código funcional único e
- * inmutable para su presentación y localización. La validación de los datos de entrada se
- * realiza en los DTOs. Por ello, el constructor y los métodos que modifican el estado tienen
- * visibilidad de paquete: solo los casos de uso del módulo {@code user} pueden crear o modificar
- * usuarios.</p>
- */
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class User {
@@ -62,14 +56,14 @@ public class User {
     private Instant updatedAt;
 
     /**
-     * Crea un usuario con los datos ya validados por el DTO correspondiente.
+     * Crea un usuario con la cuenta habilitada.
      *
-     * @param userCode código funcional único e inmutable del usuario
-     * @param name nombre del usuario
-     * @param lastName apellido del usuario; puede ser {@code null}
-     * @param email dirección de correo electrónico del usuario
+     * @param userCode     código funcional único e inmutable del usuario
+     * @param name         nombre del usuario
+     * @param lastName     apellidos del usuario, opcionales
+     * @param email        dirección de correo electrónico del usuario
      * @param passwordHash hash de la contraseña del usuario
-     * @param role rol asignado al usuario
+     * @param role         rol asignado al usuario
      */
     User(
             String userCode,
@@ -88,7 +82,8 @@ public class User {
     }
 
     /**
-     * Establece las fechas de creación y de última actualización antes de persistir el usuario.
+     * Establece el mismo instante de creación y de última actualización al guardar el usuario
+     * por primera vez.
      */
     @PrePersist
     private void onPersist() {
@@ -97,7 +92,7 @@ public class User {
     }
 
     /**
-     * Actualiza la fecha de última modificación antes de actualizar el usuario persistido.
+     * Registra el instante de la última actualización del usuario.
      */
     @PreUpdate
     private void onUpdate() {
@@ -114,9 +109,9 @@ public class User {
     }
 
     /**
-     * Cambia el apellido del usuario.
+     * Cambia los apellidos del usuario.
      *
-     * @param lastName apellido ya validado; puede ser {@code null}
+     * @param lastName nuevos apellidos del usuario, opcionales
      */
     void changeLastName(String lastName) {
         this.lastName = lastName;
@@ -134,7 +129,7 @@ public class User {
     /**
      * Cambia el hash de la contraseña del usuario.
      *
-     * @param passwordHash hash ya generado y validado
+     * @param passwordHash nuevo hash de la contraseña
      */
     void changePasswordHash(String passwordHash) {
         this.passwordHash = passwordHash;
@@ -143,30 +138,28 @@ public class User {
     /**
      * Cambia el rol asignado al usuario.
      *
-     * @param role rol ya autorizado y validado
+     * @param role nuevo rol asignado al usuario
      */
     void changeRole(Role role) {
         this.role = role;
     }
 
     /**
-     * Habilita el acceso del usuario al sistema.
+     * Marca la cuenta como habilitada.
      */
     void enable() {
         this.enabled = true;
     }
 
     /**
-     * Deshabilita el acceso del usuario al sistema.
+     * Marca la cuenta como deshabilitada.
      */
     void disable() {
         this.enabled = false;
     }
 
     /**
-     * Obtiene el hash de contraseña exclusivamente para construir el principal de Spring Security.
-     *
-     * <p>Su visibilidad de paquete evita que el hash forme parte de la API pública de la entidad.</p>
+     * Obtiene el hash de la contraseña para construir {@link UserPrincipal}.
      *
      * @return hash BCrypt de la contraseña del usuario
      */

@@ -6,29 +6,25 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte entidades {@link User} persistidas en sus DTOs públicos de respuesta, incluido su
- * código funcional.
+ * Convierte usuarios en perfiles de respuesta de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class UserMapper {
 
     /**
-     * Transforma un usuario persistido en su representación pública.
+     * Construye el perfil de respuesta del usuario.
      *
-     * <p>El hash de contraseña no se incluye en el DTO resultante; el código funcional se expone
-     * para presentar y localizar al usuario sin depender de su identificador técnico.</p>
-     *
-     * @param user usuario que se desea exponer
-     * @return DTO público correspondiente al usuario
-     * @throws IllegalArgumentException si el usuario es {@code null} o no está persistido
+     * @param user usuario con ID
+     * @return perfil del usuario
+     * @throws IllegalArgumentException si el usuario es nulo o carece de ID
      */
     public static UserResponse toResponse(User user) {
         if (user == null) {
-            throw new IllegalArgumentException("El usuario es obligatorio");
+            throw new IllegalArgumentException("El usuario es obligatorio.");
         }
 
         if (user.getId() == null) {
-            throw new IllegalArgumentException("El usuario debe estar persistido.");
+            throw new IllegalArgumentException("El usuario debe tener un ID.");
         }
 
         return new UserResponse(

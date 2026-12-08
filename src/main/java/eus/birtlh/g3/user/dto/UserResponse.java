@@ -6,20 +6,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * Datos públicos de un usuario persistido, expuestos por la API.
+ * Perfil de usuario devuelto por la API.
  *
- * <p>No incluye información sensible, como el hash de la contraseña. El rol se representa como
- * una opción de catálogo para no exponer directamente el modelo interno.</p>
- *
- * @param id identificador único del usuario
- * @param userCode código funcional único e inmutable del usuario
- * @param name nombre del usuario
- * @param lastName apellido del usuario; puede ser {@code null}
- * @param email dirección de correo electrónico del usuario
- * @param role rol asignado al usuario
- * @param enabled indica si el usuario puede acceder al sistema
- * @param createdAt fecha de creación del usuario
- * @param updatedAt fecha de última actualización del usuario
+ * @param id        ID del usuario
+ * @param userCode  código funcional único e inmutable del usuario
+ * @param name      nombre del usuario
+ * @param lastName  apellidos del usuario, opcionales
+ * @param email     dirección de correo electrónico del usuario
+ * @param role      rol asignado al usuario, con su código y descripción
+ * @param enabled   indica si la cuenta está habilitada
+ * @param createdAt instante de creación del usuario
+ * @param updatedAt instante de la última actualización del usuario
  */
 public record UserResponse(
         long id,

@@ -11,19 +11,18 @@ import jakarta.validation.constraints.Size;
 import java.util.Locale;
 
 /**
- * Datos necesarios para que un administrador actualice completamente un usuario.
+ * Datos para actualizar un usuario.
  *
- * <p>Antes de validarse, elimina los espacios extremos de nombre, apellidos y correo electrónico.
- * Por política de la aplicación, el correo electrónico completo se normaliza a minúsculas.</p>
+ * <p>El correo electrónico se normaliza a minúsculas.</p>
  *
- * @param name nombre del usuario
- * @param lastName apellido del usuario; puede ser {@code null}
- * @param email dirección de correo electrónico normalizada
- * @param role rol que el administrador asigna al usuario
- * @param enabled estado de acceso que el administrador asigna al usuario
+ * @param name     nombre del usuario
+ * @param lastName apellidos del usuario, opcionales
+ * @param email    dirección de correo electrónico normalizada
+ * @param role     rol asignado al usuario
+ * @param enabled  indica si la cuenta queda habilitada tras la actualización
  */
 @Schema(
-        description = "Datos administrativos con los que se actualiza un usuario."
+        description = "Datos necesarios para actualizar un usuario."
 )
 public record UpdateUserRequest(
         @Schema(
@@ -58,7 +57,8 @@ public record UpdateUserRequest(
         @NotBlank(message = "La dirección de correo electrónico es obligatoria.")
         @Size(
                 max = UserValidationConstraints.MAX_EMAIL_LENGTH,
-                message = "La dirección de correo electrónico no puede superar los {max} caracteres.")
+                message = "La dirección de correo electrónico no puede superar los {max} caracteres."
+        )
         @Email(message = "La dirección de correo electrónico debe tener un formato válido.")
         String email,
 
@@ -71,11 +71,11 @@ public record UpdateUserRequest(
         Role role,
 
         @Schema(
-                description = "Indica si el usuario puede acceder a la aplicación.",
+                description = "Indica si la cuenta queda habilitada (true) o deshabilitada (false).",
                 example = "true",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El estado es obligatorio.")
+        @NotNull(message = "El estado de habilitación es obligatorio.")
         Boolean enabled
 ) {
     public UpdateUserRequest {

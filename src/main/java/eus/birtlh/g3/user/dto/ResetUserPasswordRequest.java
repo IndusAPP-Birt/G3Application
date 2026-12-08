@@ -6,19 +6,18 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos necesarios para que un administrador restablezca la contraseña de un usuario.
+ * Datos para restablecer la contraseña de un usuario.
  *
- * <p>La contraseña se conserva sin transformaciones para que el servicio la codifique exactamente
- * como la ha proporcionado el administrador.</p>
+ * <p>La validación usa la contraseña recibida, incluidos posibles espacios iniciales y finales.</p>
  *
- * @param password nueva contraseña en texto plano que el servicio debe convertir en hash
+ * @param password nueva contraseña del usuario
  */
 @Schema(
-        description = "Datos necesarios para restablecer la contraseña de un usuario."
+        description = "Solicitud de restablecimiento de contraseña."
 )
 public record ResetUserPasswordRequest(
         @Schema(
-                description = "Nueva contraseña en texto plano; se almacena como hash.",
+                description = "Nueva contraseña del usuario.",
                 example = "NuevaClave123!",
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED

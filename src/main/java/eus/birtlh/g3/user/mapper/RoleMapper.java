@@ -6,13 +6,13 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte los roles internos del dominio en opciones de catálogo para la API.
+ * Convierte roles de usuario en opciones de catálogo.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class RoleMapper {
 
     /**
-     * Transforma un rol en su código y descripción legible.
+     * Devuelve el código y la descripción del rol.
      *
      * @param role rol que se desea exponer
      * @return opción de catálogo correspondiente al rol

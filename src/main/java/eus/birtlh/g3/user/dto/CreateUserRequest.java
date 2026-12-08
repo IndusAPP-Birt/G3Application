@@ -11,17 +11,15 @@ import jakarta.validation.constraints.Size;
 import java.util.Locale;
 
 /**
- * Datos necesarios para que un administrador cree un usuario.
+ * Datos para crear un usuario.
  *
- * <p>Antes de validarse, elimina los espacios extremos de nombre, apellidos y correo electrónico.
- * Por política de la aplicación, el correo electrónico completo se normaliza a minúsculas. La
- * contraseña se mantiene sin transformar para conservar exactamente el valor introducido.</p>
+ * <p>El correo electrónico se normaliza a minúsculas y la contraseña se conserva tal como se recibe.</p>
  *
- * @param name nombre del usuario
- * @param lastName apellido del usuario; puede ser {@code null}
- * @param email dirección de correo electrónico normalizada
- * @param password contraseña en texto plano que el servicio debe convertir en hash
- * @param role rol que el administrador asigna al usuario
+ * @param name     nombre del usuario
+ * @param lastName apellidos del usuario, opcionales
+ * @param email    dirección de correo electrónico normalizada
+ * @param password contraseña inicial del usuario
+ * @param role     rol asignado al usuario
  */
 @Schema(
         description = "Datos necesarios para crear un usuario."
@@ -46,9 +44,9 @@ public record CreateUserRequest(
                 example = "García"
         )
         @Size(
-            min = UserValidationConstraints.MIN_LAST_NAME_LENGTH,
-            max = UserValidationConstraints.MAX_LAST_NAME_LENGTH,
-            message = "Los apellidos, si se indican, deben tener entre {min} y {max} caracteres."
+                min = UserValidationConstraints.MIN_LAST_NAME_LENGTH,
+                max = UserValidationConstraints.MAX_LAST_NAME_LENGTH,
+                message = "Los apellidos, si se indican, deben tener entre {min} y {max} caracteres."
         )
         String lastName,
 
@@ -60,12 +58,13 @@ public record CreateUserRequest(
         @NotBlank(message = "La dirección de correo electrónico es obligatoria.")
         @Size(
                 max = UserValidationConstraints.MAX_EMAIL_LENGTH,
-                message = "La dirección de correo electrónico no puede superar los {max} caracteres.")
+                message = "La dirección de correo electrónico no puede superar los {max} caracteres."
+        )
         @Email(message = "La dirección de correo electrónico debe tener un formato válido.")
         String email,
 
         @Schema(
-                description = "Contraseña inicial en texto plano; se almacena como hash.",
+                description = "Contraseña inicial del usuario.",
                 example = "Password123!",
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED

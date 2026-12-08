@@ -1,10 +1,7 @@
 package eus.birtlh.g3.user;
 
 /**
- * Límites de validación compartidos para los datos de un {@link User}.
- *
- * <p>Los DTOs los reutilizan para validar la entrada y {@code User} emplea los límites aplicables
- * a sus campos persistentes para definir las longitudes de las columnas.</p>
+ * Límites de longitud para los datos de usuario.
  */
 public final class UserValidationConstraints {
 
@@ -14,22 +11,22 @@ public final class UserValidationConstraints {
     /** Longitud mínima permitida para el nombre. */
     public static final int MIN_NAME_LENGTH = 2;
 
-    /** Longitud máxima permitida para el apellido. */
+    /** Longitud máxima permitida para los apellidos. */
     public static final int MAX_LAST_NAME_LENGTH = 100;
 
-    /** Longitud mínima permitida para el apellido. */
+    /** Longitud mínima permitida para los apellidos, si se indican. */
     public static final int MIN_LAST_NAME_LENGTH = 2;
 
     /** Longitud máxima permitida para la dirección de correo electrónico. */
     public static final int MAX_EMAIL_LENGTH = 254;
 
-    /** Longitud mínima permitida para la contraseña en texto plano. */
+    /** Longitud mínima de la contraseña introducida por el usuario. */
     public static final int MIN_PASSWORD_LENGTH = 8;
 
-    /** Longitud máxima permitida para la contraseña en texto plano. */
+    /** Longitud máxima de la contraseña introducida por el usuario. */
     public static final int MAX_PASSWORD_LENGTH = 64;
 
-    /** Longitud máxima permitida para el hash de contraseña almacenado. */
+    /** Longitud de la columna que almacena el hash de la contraseña. */
     public static final int MAX_PASSWORD_HASH_LENGTH = 255;
 
     /**

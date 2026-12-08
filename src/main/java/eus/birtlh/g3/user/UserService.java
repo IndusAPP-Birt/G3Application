@@ -27,10 +27,8 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de usuarios.
- *
- * <p>Obtiene y persiste entidades {@link User}, y las transforma en DTOs públicos antes de
- * devolverlas a la capa HTTP.</p>
+ * Gestiona el alta, la consulta y la actualización de usuarios, incluido el restablecimiento
+ * de contraseñas.
  */
 @Service
 @RequiredArgsConstructor
@@ -41,7 +39,7 @@ public class UserService {
     private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
-     * Obtiene todos los roles disponibles como opciones de catálogo públicas.
+     * Obtiene el catálogo de roles de usuario.
      *
      * @return lista de roles disponibles con su código y descripción
      */
@@ -52,11 +50,11 @@ public class UserService {
     }
 
     /**
-     * Obtiene una página de usuarios registrados como DTOs de respuesta.
+     * Obtiene una página de usuarios registrados ordenados por ID ascendente.
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de usuarios por página
-     * @return página de usuarios públicos; su contenido puede estar vacío
+     * @return página de usuarios registrados. Puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getAllUsers(int page, int size) {
@@ -77,17 +75,17 @@ public class UserService {
     }
 
     /**
-     * Obtiene un usuario por su identificador como DTO de respuesta.
+     * Obtiene un usuario por su ID.
      *
-     * @param id identificador del usuario solicitado
-     * @return DTO público del usuario encontrado
-     * @throws UserNotFoundException si no existe un usuario con el identificador indicado
+     * @param id ID del usuario solicitado
+     * @return perfil del usuario encontrado
+     * @throws UserNotFoundException si no existe un usuario con el ID indicado
      */
     @Transactional(readOnly = true)
     public UserResponse getUserById(Long id) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con id " + id + " no encontrado."
+                        "No existe un usuario con el ID " + id + "."
                 ));
 
         return UserMapper.toResponse(user);
@@ -100,7 +98,7 @@ public class UserService {
      * formato recibido sin distinguir mayúsculas de minúsculas.</p>
      *
      * @param userCode código funcional del usuario solicitado
-     * @return DTO público del usuario encontrado
+     * @return perfil del usuario encontrado
      * @throws UserNotFoundException si no existe un usuario con el código indicado
      */
     @Transactional(readOnly = true)
@@ -109,18 +107,18 @@ public class UserService {
     ) {
         User user = userRepository.findByUserCode(userCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con código de usuario " + userCode + " no encontrado."
+                        "No existe un usuario con el código funcional " + userCode + "."
                 ));
 
         return UserMapper.toResponse(user);
     }
 
     /**
-     * Obtiene el usuario identificado por el JWT de la petición autenticada.
+     * Obtiene el perfil del usuario autenticado.
      *
-     * @param email email normalizado incluido como sujeto del token JWT
-     * @return DTO público del usuario autenticado
-     * @throws UserNotFoundException si no existe un usuario para el sujeto autenticado
+     * @param email dirección de correo electrónico normalizada que figura como sujeto del JWT
+     * @return perfil del usuario autenticado
+     * @throws UserNotFoundException si no existe el usuario identificado por el JWT
      */
     @Transactional(readOnly = true)
     public UserResponse getAuthenticatedUser(String email) {
@@ -135,11 +133,11 @@ public class UserService {
     /**
      * Obtiene una página de usuarios cuyo correo electrónico contiene el texto indicado.
      *
-     * <p>Normaliza el término de búsqueda antes de consultar el repositorio y conserva el orden
-     * ascendente por identificador.</p>
+     * <p>La búsqueda ignora las diferencias entre mayúsculas y minúsculas y ordena los
+     * resultados por ID ascendente.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de usuarios por página
+     * @param page  número de página. La primera página es la 0.
+     * @param size  número de usuarios por página
      * @param email término parcial con el que filtrar el correo electrónico
      * @return página de usuarios coincidentes; su contenido puede estar vacío
      */
@@ -167,15 +165,15 @@ public class UserService {
     }
 
     /**
-     * Obtiene una página de usuarios según su estado de acceso.
+     * Obtiene una página de usuarios según el estado de habilitación de su cuenta.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de usuarios por página
-     * @param enabled {@code true} para usuarios habilitados; {@code false} para deshabilitados
-     * @return página de usuarios con el estado indicado; su contenido puede estar vacío
+     * @param page    número de página. La primera página es la 0.
+     * @param size    número de usuarios por página
+     * @param enabled {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
+     * @return página de usuarios con el estado de habilitación indicado. Puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getUsersByEnabled(
@@ -203,10 +201,10 @@ public class UserService {
     /**
      * Obtiene una página de usuarios según el rol que tienen asignado.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @param role rol con el que filtrar los usuarios
      * @return página de usuarios con el rol indicado; su contenido puede estar vacío
@@ -240,12 +238,12 @@ public class UserService {
      * <p>Los administradores pueden consultar cualquier rol. Los inspectores solo pueden
      * consultar técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de usuarios por página
-     * @param role rol de los usuarios habilitados que se desea consultar
+     * @param page                   número de página. La primera página es la 0.
+     * @param size                   número de usuarios por página
+     * @param role                   rol de los usuarios habilitados que se desea consultar
      * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return página de usuarios habilitados con el rol indicado; su contenido puede estar vacío
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws UserNotFoundException     si no existe el usuario identificado por el token
      * @throws UserAccessDeniedException si el usuario no puede consultar el rol solicitado
      */
     @Transactional(readOnly = true)
@@ -280,20 +278,19 @@ public class UserService {
     }
 
     /**
-     * Crea un usuario a partir de los datos validados de una solicitud administrativa.
+     * Crea un usuario habilitado y le asigna un código funcional.
      *
-     * <p>Codifica la contraseña antes de persistirla y devuelve el usuario creado sin exponer su
-     * hash.</p>
+     * <p>Genera el hash de la contraseña antes de guardar el usuario.</p>
      *
-     * @param request datos normalizados y validados del usuario que se desea crear
-     * @return DTO público del usuario creado
+     * @param request datos del usuario que se crea
+     * @return perfil del usuario creado
      * @throws EmailAlreadyInUseException si ya existe un usuario con el correo electrónico indicado
      */
     @Transactional
     public UserResponse createUser(CreateUserRequest request) {
         if (userRepository.existsByEmail(request.email())) {
             throw new EmailAlreadyInUseException(
-                    "El email " + request.email() + " ya existe."
+                    "La dirección de correo electrónico " + request.email() + " ya está en uso."
             );
         }
 
@@ -321,18 +318,17 @@ public class UserService {
      *
      * <p>Comprueba que el correo electrónico no pertenezca a otro usuario y protege las cuentas
      * administrativas: el administrador autenticado no puede deshabilitarse ni cambiar su propio
-     * rol, y debe permanecer al menos un administrador habilitado. La contraseña se actualiza
-     * mediante un caso de uso independiente. Fuerza la sincronización con la base de datos antes
-     * de construir la respuesta para incluir la fecha {@code updatedAt} actualizada.</p>
+     * rol, y debe permanecer al menos un administrador habilitado. Sincroniza los cambios
+     * antes de construir el perfil de respuesta.</p>
      *
-     * @param id identificador del usuario que se desea actualizar
-     * @param request datos normalizados y validados que sustituyen los datos administrables
+     * @param id                     ID del usuario que se actualiza
+     * @param request                nombre, apellidos, correo electrónico, rol y estado de habilitación
      * @param authenticatedUserEmail correo electrónico incluido como sujeto del JWT administrativo
-     * @return DTO público del usuario actualizado
-     * @throws UserNotFoundException si no existe un usuario con el identificador indicado
-     * @throws EmailAlreadyInUseException si el correo electrónico pertenece a otro usuario
+     * @return perfil actualizado del usuario
+     * @throws UserNotFoundException                    si no existe el usuario indicado o el administrador autenticado
+     * @throws EmailAlreadyInUseException               si el correo electrónico pertenece a otro usuario
      * @throws AdministrativeAccountProtectionException si el cambio vulnera la protección de las
-     * cuentas administrativas
+     *                                                  cuentas administrativas
      */
     @Transactional
     public UserResponse updateUser(
@@ -342,7 +338,7 @@ public class UserService {
     ) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + id + " no encontrado."
+                        "No existe un usuario con el ID " + id + "."
                 ));
 
         User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
@@ -354,7 +350,7 @@ public class UserService {
 
         if (userRepository.existsByEmailAndIdNot(request.email(), id)) {
             throw new EmailAlreadyInUseException(
-                    "El email " + request.email() + " ya existe."
+                    "La dirección de correo electrónico " + request.email() + " ya está en uso."
             );
         }
 
@@ -365,7 +361,7 @@ public class UserService {
 
         if (request.enabled()) {
             user.enable();
-        } else  {
+        } else {
             user.disable();
         }
 
@@ -375,15 +371,15 @@ public class UserService {
     }
 
     /**
-     * Restablece la contraseña de un usuario con una solicitud administrativa validada.
+     * Restablece la contraseña del usuario indicado.
      *
      * <p>Codifica la nueva contraseña antes de almacenarla y sincroniza la modificación para que
      * la respuesta incluya la fecha {@code updatedAt} actualizada.</p>
      *
-     * @param id identificador del usuario cuya contraseña se desea restablecer
-     * @param request nueva contraseña validada
-     * @return DTO público del usuario con la contraseña actualizada, sin exponer su hash
-     * @throws UserNotFoundException si no existe un usuario con el identificador indicado
+     * @param id      ID del usuario
+     * @param request solicitud que contiene la nueva contraseña
+     * @return perfil actualizado del usuario
+     * @throws UserNotFoundException si no existe un usuario con el ID indicado
      */
     @Transactional
     public UserResponse resetUserPassword(
@@ -392,7 +388,7 @@ public class UserService {
     ) {
         User user = userRepository.findById(id)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + id + " no encontrado."
+                        "No existe un usuario con el ID " + id + "."
                 ));
 
         user.changePasswordHash(passwordEncoder.encode(request.password()));
@@ -410,7 +406,7 @@ public class UserService {
      * técnicos de mantenimiento habilitados.</p>
      *
      * @param authenticatedUser usuario autenticado obtenido desde el sujeto del JWT
-     * @param requestRole rol solicitado en la consulta
+     * @param requestRole       rol solicitado en la consulta
      * @throws UserAccessDeniedException si el usuario no tiene permiso para consultar el rol
      */
     private void validateActiveUsersByRoleAccess(
@@ -437,10 +433,10 @@ public class UserService {
      * deje al sistema sin administradores habilitados.
      *
      * @param authenticatedUser administrador autenticado que solicita el cambio
-     * @param targetUser usuario cuyos datos se desean modificar
-     * @param request datos administrativos solicitados
+     * @param targetUser        usuario cuyos datos se desean modificar
+     * @param request           datos administrativos solicitados
      * @throws AdministrativeAccountProtectionException si el cambio vulnera una regla de
-     * protección administrativa
+     *                                                  protección administrativa
      */
     private void validateAdministrativeAccountUpdate(
             User authenticatedUser,
