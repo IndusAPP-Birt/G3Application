@@ -96,6 +96,9 @@ outbox queda fuera de este alcance inicial.
 | FUN-02 | Códigos funcionales de entidades | Alta | Implementada |
 | FUN-03 | Rechazo de resolución de incidencias | Alta | Pendiente de definición |
 | FUN-04 | Dashboard operativo de mantenimiento | Media | Pendiente de definición |
+| FUN-05 | Generación manual de todos los preventivos elegibles | Media | Pendiente de definición |
+| FUN-06 | Bandeja de incidencias relacionadas con el inspector | Por definir | Pendiente de definición |
+| FUN-07 | Consulta de actuaciones propias del técnico | Por definir | Pendiente de definición |
 
 ### FUN-01 — Usuarios habilitados por rol
 
@@ -149,6 +152,44 @@ permisos e indicadores propios. Las rutas propuestas se concretarán al definir 
 máquinas sin cobertura, reparto de carga por responsable y frecuencia de incidencias por
 máquina. Los indicadores históricos dependen del periodo de datos conservado. El historial
 de rechazos de FUN-03 queda fuera del alcance actual.
+
+### FUN-05 — Generación manual de todos los preventivos elegibles
+
+Permitir al administrador usar «Generar preventivos ahora» desde el listado de preventivos.
+Si la aplicación estaba parada a la hora del cron, el administrador podrá lanzar la generación
+al restablecer el servicio, sin esperar a la siguiente ejecución programada.
+El endpoint propuesto, `POST /api/preventives/generate`, exige el rol de administrador y
+ejecuta la misma generación que el cron para todas las asignaciones activas, tomando como
+referencia la fecha actual en la zona horaria configurada para la generación.
+
+Aplicar las mismas reglas de SEG-04 que en la tarea programada. La asignación y el plan deben
+estar activos, la máquina debe estar en `ACTIVE` y el vencimiento debe haber entrado en su
+ventana de aviso. Si procede, crear el preventivo en `PENDING` con `nextDueDate` como fecha
+prevista y avanzar `nextDueDate` según el intervalo. Si no procede, conservar la planificación.
+En el estudio general de concurrencia se tratará cómo evitar duplicados para una misma
+asignación y vencimiento cuando se solapen dos peticiones o una petición y el cron.
+
+### FUN-06 — Bandeja de incidencias relacionadas con el inspector
+
+Proponer `GET /api/incidents/related-by-me` para devolver al inspector autenticado una lista
+paginada de las incidencias que comunicó, que gestiona como responsable o cuyo preventivo tiene
+asignado actualmente. Mostrar cada incidencia una sola vez. Mantener
+`GET /api/incidents/reported-by-me` para consultar exclusivamente las que él comunicó.
+
+**Acceso al detalle pendiente de estudio.** Si una inspectora recibe un preventivo con una
+incidencia que comunicó otro inspector, la nueva bandeja mostraría esa incidencia. Si la
+inspectora tampoco es responsable de la incidencia, hoy recibe HTTP 403 al abrirla.
+Valorar si debe poder consultar el detalle y las actuaciones mientras tenga asignado el preventivo.
+La asignación o reasignación del técnico y el cierre corresponden al inspector responsable,
+según el estado.
+
+### FUN-07 — Consulta de actuaciones propias del técnico
+
+Proponer `GET /api/incidents/actions/performed-by-me` para el rol de técnico de mantenimiento.
+Identificar al técnico mediante el JWT y devolver una lista paginada de las actuaciones que
+registró como autor, incluso si la incidencia se reasignó a otro técnico o ya está cerrada.
+Incluir el código de la actuación, la fecha, el trabajo registrado y el identificador de
+la incidencia. La consulta del detalle de la incidencia sigue sujeta a la asignación vigente.
 
 ## Contrato REST
 
