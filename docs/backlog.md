@@ -62,7 +62,7 @@ Repetir la petición con el inspector vigente habilitado conserva los datos y ev
 
 ### SEG-09 — Reasignación de técnicos
 
-El inspector que comunicó la incidencia utiliza `PUT /api/incidents/{id}/assignment` para asignar un técnico habilitado en `OPEN` o reasignarla a otro en `ASSIGNED` o `IN_PROGRESS`. La reasignación actualiza el técnico y la fecha de asignación, conserva el estado, la fecha de inicio, las actuaciones y sus autores. Las consultas y los permisos del técnico reflejan la asignación vigente. En `RESOLVED` y `CLOSED`, la operación devuelve HTTP 409.
+El inspector responsable de la incidencia utiliza `PUT /api/incidents/{id}/assignment` para asignar un técnico habilitado en `OPEN` o reasignarla a otro en `ASSIGNED` o `IN_PROGRESS`. La reasignación actualiza el técnico y la fecha de asignación, conserva el estado, la fecha de inicio, las actuaciones y sus autores. Las consultas y los permisos del técnico reflejan la asignación vigente. En `RESOLVED` y `CLOSED`, la operación devuelve HTTP 409.
 
 Cada cambio efectivo publica `IncidentAssignedEvent`. Tras confirmarse la transacción, el técnico entrante recibe un correo y el chat central de Telegram recibe un aviso. Ambos distinguen asignación inicial y reasignación. Repetir la petición con el técnico vigente habilitado conserva las fechas y evita avisos duplicados.
 
@@ -167,13 +167,13 @@ En la asignación de técnicos, conservar `UserIsNotMaintenanceTechnicianExcepti
 | ID | Evolución |
 |---|---|
 | EVO-01 | Histórico de asignaciones, reasignaciones y cambios de inspector asociado: recurso, responsable anterior/nuevo, actor, fecha, estado y posible motivo. |
-| EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. No se garantiza recuperar información histórica no conservada. |
+| EVO-02 | Separar comunicador original y responsable vigente de una incidencia; adaptar consultas y autorización, preservando la autoría original. Implementada junto con EVO-06, pendiente de validación local. |
 | EVO-03 | Transferencia coordinada y opcional de incidencias vinculadas a preventivos, con selección de recursos, validaciones y trazabilidad. Sin propagación automática en el alcance actual. |
 | EVO-04 | Generación común de códigos funcionales con formato independiente de la configuración regional de la JVM (FUN-02). **Implementada.** |
 | EVO-05 | Valorar un aviso directo al inspector saliente cuando otro inspector asuma su preventivo (SEG-08). |
-| EVO-06 | Cambio puntual del inspector responsable de una incidencia por cualquier administrador. Pendiente de diseño. |
+| EVO-06 | Cambio puntual del inspector responsable de una incidencia por cualquier administrador. Implementada, pendiente de validación local. |
 
-La prioridad y el diseño de EVO-01, EVO-02, EVO-03, EVO-05 y EVO-06 siguen pendientes y son independientes del cierre de las mejoras SEG.
+La prioridad y el diseño de EVO-01, EVO-03 y EVO-05 siguen pendientes y son independientes del cierre de las mejoras SEG.
 
 ### EVO-04 — Formato común de los códigos funcionales
 
@@ -185,11 +185,22 @@ El generador usa `Locale.ROOT` para formatear el número aleatorio con siete dí
 ### EVO-06 — Cambio de inspector de una incidencia
 
 Permitir que cualquier administrador cambie al inspector responsable de una incidencia concreta.
-El nuevo inspector asumiría los permisos de asignación y reasignación de técnicos y de cierre.
-La reasignación del preventivo en SEG-08 conserva al inspector de las incidencias ya comunicadas.
-Queda por definir en qué estados se permitirá el cambio. Al reutilizar la relación existente en
-`Incident`, puede perderse la referencia al comunicador original. Coordinar con EVO-02 las
-consultas por comunicador y los permisos de ambos inspectores.
+
+- `reportedByInspector` identifica al inspector que comunicó la incidencia y conserva su valor
+  original. La consulta `reported-by-me` se basa en este atributo, de acuerdo con EVO-02.
+- `responsibleInspector` es un atributo de `Incident` que identifica al inspector que la
+  gestiona. Al crear la incidencia, se inicializa con el inspector que la comunica.
+  En una base persistente con incidencias previas, rellenar el campo desde `reportedByInspector`.
+
+El traspaso de una incidencia actualiza su `responsibleInspector`. El servicio comprueba
+este atributo para autorizar la asignación o reasignación del técnico y el cierre en
+`RESOLVED`. Tras el traspaso, el inspector entrante asume esos permisos y el saliente los pierde.
+La reasignación de un preventivo mediante SEG-08 conserva el responsable de cada incidencia.
+El endpoint `PUT /api/incidents/{id}/responsible-inspector` permite el traspaso en `OPEN`,
+`ASSIGNED`, `IN_PROGRESS` y `RESOLVED`. En `CLOSED` devuelve HTTP 409. El inspector que
+comunicó la incidencia y el responsable vigente pueden consultar el detalle y las actuaciones.
+Tras confirmar un cambio efectivo, se avisa por correo al inspector entrante y por Telegram
+al chat central.
 
 ## Seguimiento
 

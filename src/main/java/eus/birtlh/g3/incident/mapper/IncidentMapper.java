@@ -46,6 +46,7 @@ public final class IncidentMapper {
                 IncidentSeverityMapper.toResponse(incident.getSeverity()),
                 IncidentStatusMapper.toResponse(incident.getStatus()),
                 UserMapper.toResponse(incident.getReportedByInspector()),
+                UserMapper.toResponse(incident.getResponsibleInspector()),
                 incident.getAssignedTechnician() == null
                 ? null : UserMapper.toResponse(incident.getAssignedTechnician()),
                 incident.getAssignedAt(),
@@ -88,6 +89,7 @@ public final class IncidentMapper {
                 incidentResponse.severity(),
                 incidentResponse.status(),
                 incidentResponse.reportedByInspector(),
+                incidentResponse.responsibleInspector(),
                 incidentResponse.assignedTechnician(),
                 incidentResponse.assignedAt(),
                 incidentResponse.startedAt(),

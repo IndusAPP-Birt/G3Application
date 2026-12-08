@@ -11,7 +11,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
 - Gestión de usuarios, roles y activos industriales.
 - Definición de planes preventivos y asignación a máquinas.
 - Generación automática, asignación y ejecución de preventivos. Un administrador puede cambiar el inspector de un preventivo asignado o en curso conservando el trabajo registrado.
-- Comunicación, asignación, reparación y cierre de incidencias. El inspector que comunicó una incidencia puede cambiar el técnico mientras esté asignada o en curso, conservando las actuaciones y sus autores.
+- Comunicación, asignación, reparación y cierre de incidencias. El inspector responsable puede cambiar el técnico mientras la incidencia esté asignada o en curso. Un administrador puede transferir la gestión a otro inspector y conservar la autoría original.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico

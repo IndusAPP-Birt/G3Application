@@ -19,6 +19,7 @@ import java.util.List;
  * @param severity nivel de gravedad como opción de catálogo
  * @param status estado actual de la incidencia como opción de catálogo
  * @param reportedByInspector inspector que comunicó la incidencia
+ * @param responsibleInspector inspector responsable de gestionar la incidencia
  * @param assignedTechnician técnico responsable vigente; puede ser {@code null} mientras no se asigne
  * @param assignedAt instante de la asignación inicial o de la última reasignación efectiva; puede ser {@code null}
  * @param startedAt fecha de inicio de la reparación; puede ser {@code null}
@@ -36,6 +37,7 @@ public record IncidentDetailResponse(
         CatalogOptionResponse severity,
         CatalogOptionResponse status,
         UserResponse reportedByInspector,
+        UserResponse responsibleInspector,
         UserResponse assignedTechnician,
         @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
         Instant assignedAt,

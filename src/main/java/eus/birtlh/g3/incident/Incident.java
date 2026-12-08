@@ -59,6 +59,10 @@ public class Incident {
     @JoinColumn(name = "reported_by_inspector_id", nullable = false, updatable = false)
     private User reportedByInspector;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "responsible_inspector_id", nullable = false)
+    private User responsibleInspector;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_technician_id")
     private User assignedTechnician;
@@ -102,6 +106,7 @@ public class Incident {
         this.description = description;
         this.severity = severity;
         this.reportedByInspector = reportedByInspector;
+        this.responsibleInspector = reportedByInspector;
     }
 
     /**
@@ -141,6 +146,15 @@ public class Incident {
     void reassignTechnician(User technician) {
         assignedTechnician = technician;
         assignedAt = Instant.now();
+    }
+
+    /**
+     * Transfiere la gestión de la incidencia al inspector validado por el servicio.
+     *
+     * @param responsibleInspector inspector que asumirá la gestión
+     */
+    void reassignResponsibleInspector(User responsibleInspector) {
+        this.responsibleInspector = responsibleInspector;
     }
 
     /**

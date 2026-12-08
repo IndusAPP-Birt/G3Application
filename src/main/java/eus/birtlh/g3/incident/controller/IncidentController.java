@@ -184,7 +184,8 @@ public class IncidentController {
      * Obtiene el detalle de una incidencia por su identificador.
      *
      * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
-     * consultarla administración, el inspector que comunicó la incidencia o el técnico asignado.</p>
+     * consultarla administración, el inspector que la comunicó, el responsable vigente o el
+     * técnico asignado.</p>
      *
      * @param id identificador positivo de la incidencia solicitada
      * @param jwt token JWT del usuario autenticado
@@ -192,7 +193,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Obtiene el detalle de una incidencia",
-            description = "Devuelve la incidencia solicitada con sus actuaciones de trabajo en orden cronológico."
+            description = "Devuelve la incidencia solicitada con sus actuaciones de trabajo en orden cronológico. "
+                    + "Pueden consultarla administración, el inspector que la comunicó, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -241,7 +243,8 @@ public class IncidentController {
      * Obtiene el detalle de una incidencia por su código de negocio.
      *
      * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
-     * consultarla administración, el inspector que comunicó la incidencia o el técnico asignado.
+     * consultarla administración, el inspector que la comunicó, el responsable vigente o el
+     * técnico asignado.
      * El código admite mayúsculas o minúsculas y se normaliza en el servicio.</p>
      *
      * @param incidentCode código de negocio con el formato {@code INC} seguido de siete dígitos
@@ -250,7 +253,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Obtiene una incidencia por código",
-            description = "Devuelve el detalle de una incidencia y sus actuaciones a partir de su código de negocio."
+            description = "Devuelve el detalle de una incidencia y sus actuaciones a partir de su código de negocio. "
+                    + "Pueden consultarla administración, el inspector que la comunicó, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -299,7 +303,8 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una actuación mediante la ubicación que devuelve el alta en la cabecera {@code Location}.
+     * Obtiene una actuación desde la URL devuelta en {@code Location} con los permisos
+     * de lectura de la incidencia.
      *
      * @param id identificador positivo de la incidencia
      * @param actionId identificador positivo de la actuación dentro de la incidencia
@@ -309,7 +314,7 @@ public class IncidentController {
     @Operation(
             summary = "Obtiene una actuación por identificador",
             description = "Consulta una actuación de la incidencia indicada. Disponible para administración, " +
-                    "el inspector que comunicó la incidencia y el técnico actualmente asignado."
+                    "el inspector que comunicó la incidencia, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -366,7 +371,7 @@ public class IncidentController {
     @Operation(
             summary = "Obtiene una actuación por código funcional",
             description = "Consulta una actuación por su código único. Disponible para administración, " +
-                    "el inspector que comunicó la incidencia y el técnico actualmente asignado."
+                    "el inspector que comunicó la incidencia, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -909,7 +914,7 @@ public class IncidentController {
      * incidencia asignada o en curso.
      *
      * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
-     * quien comunicó la incidencia y que el técnico seleccionado esté habilitado.</p>
+     * el responsable de la incidencia y que el técnico seleccionado esté habilitado.</p>
      *
      * @param id identificador positivo de la incidencia que se asigna
      * @param request identificador validado del técnico de mantenimiento
@@ -918,7 +923,7 @@ public class IncidentController {
      */
     @Operation(
             summary = "Asigna o reasigna el técnico de una incidencia",
-            description = "El inspector que comunicó la incidencia puede asignar un técnico habilitado en OPEN "
+            description = "El inspector responsable puede asignar un técnico habilitado en OPEN "
                     + "o cambiarlo en ASSIGNED o IN_PROGRESS. La reasignación conserva el estado, "
                     + "la fecha de inicio, las actuaciones y sus autores."
     )
@@ -937,7 +942,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere el rol de inspector o la incidencia no fue comunicada por el inspector autenticado."
+                    description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -972,6 +977,48 @@ public class IncidentController {
                                 jwt.getSubject()
                         ),
                         "Técnico de mantenimiento asignado correctamente."
+                )
+        );
+    }
+
+    /**
+     * Cambia el inspector responsable de una incidencia que todavía no está cerrada.
+     *
+     * @param id identificador de la incidencia
+     * @param request identificador validado del inspector entrante
+     * @param jwt token JWT del administrador autenticado
+     * @return respuesta HTTP 200 con la incidencia y su inspector responsable vigente
+     */
+    @Operation(
+            summary = "Cambia el inspector responsable de una incidencia",
+            description = "Un administrador puede transferir la gestión a un inspector habilitado. "
+                    + "La incidencia conserva al inspector que la comunicó. "
+                    + "Solicitar el inspector vigente conserva la asignación y evita otro aviso."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(responseCode = "200", description = "Incidencia con el inspector responsable vigente."),
+            @ApiResponse(responseCode = "400", description = "Solicitud inválida o inspector sin el rol requerido o deshabilitado."),
+            @ApiResponse(responseCode = "401", description = "No se ha proporcionado un JWT válido."),
+            @ApiResponse(responseCode = "403", description = "La operación requiere el rol de administrador."),
+            @ApiResponse(responseCode = "404", description = "No existe la incidencia, el inspector o el administrador autenticado."),
+            @ApiResponse(responseCode = "409", description = "La incidencia está cerrada.")
+    })
+    @PutMapping("/{id}/responsible-inspector")
+    public ResponseEntity<ApiSuccessResponse<IncidentResponse>> reassignResponsibleInspector(
+            @PathVariable
+            @Positive(message = "El identificador debe ser mayor que cero.")
+            Long id,
+
+            @Valid
+            @RequestBody ReassignResponsibleInspectorRequest request,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.reassignResponsibleInspector(id, request.inspectorId(), jwt.getSubject()),
+                        "Inspector responsable registrado correctamente."
                 )
         );
     }
@@ -1184,10 +1231,10 @@ public class IncidentController {
     }
 
     /**
-     * Cierra una incidencia resuelta tras la validación del inspector que la comunicó.
+     * Cierra una incidencia resuelta a petición de su inspector responsable.
      *
      * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
-     * quien comunicó la incidencia y que esta se encuentre resuelta.</p>
+     * el responsable de la incidencia y que esta se encuentre resuelta.</p>
      *
      * @param id identificador positivo de la incidencia que se cierra
      * @param jwt token JWT del inspector autenticado
@@ -1195,7 +1242,7 @@ public class IncidentController {
      */
     @Operation(
             summary = "Cierra una incidencia resuelta",
-            description = "Cierra una incidencia resuelta cuando lo solicita el inspector que la comunicó."
+            description = "Cierra una incidencia resuelta cuando lo solicita el inspector responsable."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -1212,7 +1259,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere el rol de inspector o la incidencia no fue comunicada por el inspector autenticado."
+                    description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
             ),
             @ApiResponse(
                     responseCode = "404",
