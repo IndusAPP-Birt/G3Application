@@ -4,6 +4,9 @@
 
 ### Changed
 
+- **SEG-07:** la API procesa las solicitudes CORS de los orígenes configurados mediante
+  `CORS_ALLOWED_ORIGINS`. El preflight se atiende antes de autenticar y el frontend puede leer
+  la cabecera `Location`.
 - **SEG-08:** los administradores pueden reasignar un preventivo asignado o en curso a otro
   inspector habilitado. Se conservan el estado, la fecha de inicio, el trabajo y las incidencias
   vinculadas. El nuevo inspector recibe un correo y la reasignación se comunica al chat central de Telegram.

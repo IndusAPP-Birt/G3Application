@@ -65,6 +65,7 @@ Utilizar [`.env.example`](.env.example) como plantilla para configurar las varia
 | `MAIL_PORT` | `587` |
 | `SPRING_PROFILES_ACTIVE` | `dev` recomendado |
 | `PORT` | `8080` |
+| `CORS_ALLOWED_ORIGINS` | Orígenes autorizados para la API, separados por comas. Vacío por defecto. |
 | `PREVENTIVE_GENERATION_CRON` | `0 0 6 * * *` (`-` para desactivar) |
 | `PREVENTIVE_GENERATION_ZONE` | `Europe/Madrid` |
 | `LOGIN_PROTECTION_MAX_FAILED_ATTEMPTS` | `5` |
@@ -138,6 +139,13 @@ La API utiliza H2 en memoria e inicializa los datos mediante `src/main/resources
 
 El entorno remoto de integración se aloja en [Render](https://g3application.onrender.com), mediante Docker, desde `main` y con despliegue manual. Utiliza el perfil `dev` previsto y `/actuator/health` como health check. Las variables de entorno se configuran en Render.
 
+Para conectar el frontend de Vercel, configura `CORS_ALLOWED_ORIGINS=https://indus-app-ui.vercel.app`
+en el servicio de Render. Indica el esquema y el dominio del frontend, sin rutas ni barras
+finales. Tras desplegar, abre la pestaña **Red** del navegador y prueba el inicio de sesión.
+La petición `OPTIONS /api/auth/login` debe devolver un estado `2xx` y la cabecera
+`Access-Control-Allow-Origin: https://indus-app-ui.vercel.app`. A continuación debe aparecer el
+`POST /api/auth/login`.
+
 Para ejecutar Docker localmente, tras preparar `.env`:
 
 ```bash
@@ -149,6 +157,6 @@ La construcción Docker omite las pruebas. La infraestructura de testing está p
 
 ## Estado y limitaciones
 
-La compilación, ejecución local y autenticación han sido comprobadas. El despliegue remoto ha permitido validar manualmente el flujo de autenticación, incluido el bloqueo temporal de inicio de sesión. También están pendientes la persistencia definitiva de producción, las pruebas automatizadas y la integración completa del frontend, incluida la configuración CORS.
+La compilación, ejecución local y autenticación han sido comprobadas. El despliegue remoto ha permitido validar manualmente el flujo de autenticación, incluido el bloqueo temporal de inicio de sesión. Quedan pendientes la persistencia definitiva de producción, las pruebas automatizadas y la validación en Render de la integración con el frontend de Vercel.
 
 Mantener la documentación sincronizada con los cambios del código y no incluir secretos en el repositorio.

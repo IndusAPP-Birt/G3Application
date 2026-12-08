@@ -12,7 +12,7 @@ Registro de mejoras identificadas en la revisión de la versión `0.2.0`. No imp
 | SEG-04 | Elegibilidad de generación automática | Alta | Implementada |
 | SEG-05 | Consulta de incidencias de preventivos por inspectores | Alta | Implementada |
 | SEG-06 | Invalidación anticipada de JWT | Media | Pendiente |
-| SEG-07 | Política CORS | Alta | Pendiente |
+| SEG-07 | Política CORS | Alta | Implementada, pendiente de validación en Render |
 | SEG-08 | Reasignación de inspectores en preventivos | Alta | Implementada |
 | SEG-09 | Reasignación de técnicos en incidencias | Alta | Implementada |
 | SEG-10 | Limitación temporal de intentos de inicio de sesión | Alta | Implementada |
@@ -45,7 +45,14 @@ Invalidar tokens anteriores al deshabilitar cuentas, modificar roles o cambiar c
 
 ### SEG-07 — CORS
 
-Configurar orígenes explícitos y externalizados por entorno; métodos GET, POST, PUT y preflight OPTIONS; cabeceras Authorization, Content-Type y Accept; exposición de Location cuando sea necesaria. Evitar comodines indiscriminados y cookies de autenticación. Integrar con Spring Security sin ampliar permisos. Validar orígenes autorizados y no autorizados antes de completar la integración.
+La política CORS de `/api/**` lee los orígenes de `CORS_ALLOWED_ORIGINS`, separados por comas.
+Usar orígenes explícitos por entorno. Admite `GET`, `POST`, `PUT` y el preflight `OPTIONS`,
+acepta `Authorization`, `Content-Type` y `Accept`, y expone `Location`. Spring Security procesa
+el preflight antes de la autenticación y aplica los permisos de cada ruta a la petición real.
+La política deshabilita credenciales CORS.
+
+Validar en Render el preflight desde el origen autorizado de Vercel, el rechazo de un origen
+ajeno y la respuesta del login desde el navegador.
 
 ### SEG-08 — Reasignación de inspectores
 
