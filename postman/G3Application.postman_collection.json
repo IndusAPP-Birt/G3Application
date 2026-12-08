@@ -2,7 +2,7 @@
   "info": {
     "_postman_id": "f194a86d-ef88-4a50-a079-d662dc4030f2",
     "name": "G3 API",
-    "description": "Colección completa para G3. Selecciona un entorno de Postman antes de usarla y ajusta las variables que dependan de identificadores existentes. Para el flujo de incidencias, usa un token de inspector al comunicar, asignar o cerrar y uno del técnico asignado al iniciar, registrar actuaciones o resolver.",
+    "description": "Colección completa para G3. Selecciona un entorno de Postman antes de usarla y ajusta las variables que dependan de identificadores existentes. Para el flujo de incidencias, usa el token del inspector del preventivo al comunicar, el del responsable de la incidencia al asignar técnico o cerrar, el del técnico asignado al iniciar, registrar actuaciones o resolver y el de administrador para cambiar al inspector responsable.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
@@ -195,8 +195,9 @@
         {"name": "Consultar preventivos asignados por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/assigned-by-me?page={{page}}&size={{size}}"}},
         {"name": "Filtrar por fecha prevista", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-due-date?from={{from}}&to={{to}}&page={{page}}&size={{size}}"}},
         {
-          "name": "Asignar inspector",
+          "name": "Asignar o reasignar inspector",
           "request": {
+            "description": "Con el JWT de administrador, usa el ID de un inspector habilitado. Para reasignar un preventivo en ASSIGNED o IN_PROGRESS, conserva preventiveId y cambia inspectorId por el de otro inspector habilitado. La respuesta mantiene el estado, el trabajo y la fecha de inicio. Repetir la petición con el mismo inspector conserva la asignación y evita otra notificación. Un preventivo COMPLETED devuelve 409.",
             "method": "PUT",
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"inspectorId\": {{inspectorId}}\n}"},
@@ -234,7 +235,8 @@
         {"name": "Filtrar por inspector comunicador", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-reporter/{{inspectorId}}?page={{page}}&size={{size}}"}},
         {"name": "Filtrar por técnico asignado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-technician/{{technicianId}}?page={{page}}&size={{size}}"}},
         {"name": "Comunicar incidencia", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"description\": \"Se detecta una fuga en la válvula de presión.\",\n  \"severity\": \"HIGH\"\n}"}, "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents"}},
-        {"name": "Asignar técnico de mantenimiento", "request": {"method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"maintenanceTechnicianId\": {{technicianId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/assignment"}},
+        {"name": "Asignar o reasignar técnico de mantenimiento", "request": {"description": "Usa el JWT del inspector responsable de la incidencia. En OPEN, indica el technicianId de un técnico habilitado. Para reasignar en ASSIGNED o IN_PROGRESS, conserva incidentId y elige otro técnico habilitado. La respuesta mantiene el estado y la fecha de inicio. Repetir el PUT con el técnico vigente conserva assignedAt y evita nuevos avisos. En RESOLVED o CLOSED devuelve 409.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"maintenanceTechnicianId\": {{technicianId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/assignment"}},
+        {"name": "Cambiar inspector responsable", "request": {"description": "Usa el JWT de administrador. Indica el ID de la incidencia y el ID de un inspector habilitado. El traspaso se permite hasta RESOLVED inclusive.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"inspectorId\": {{inspectorId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/responsible-inspector"}},
         {"name": "Iniciar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/start"}},
         {"name": "Registrar actuación", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"workPerformed\": \"Se sustituye el componente deteriorado y se comprueba su funcionamiento.\"\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions"}},
         {"name": "Resolver incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/resolve"}},

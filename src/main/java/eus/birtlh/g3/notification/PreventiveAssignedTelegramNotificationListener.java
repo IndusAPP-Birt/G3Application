@@ -13,7 +13,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Envía una notificación central de Telegram cuando se asigna un inspector a un preventivo.
+ * Comunica al chat central de Telegram la asignación inicial o la reasignación de un preventivo.
  *
  * <p>Escucha el evento después de confirmar la asignación y obtiene de nuevo los datos del
  * preventivo y del inspector para construir el mensaje. Los fallos del proveedor se registran
@@ -29,12 +29,12 @@ public class PreventiveAssignedTelegramNotificationListener {
     private final TelegramNotificationService telegramNotificationService;
 
     /**
-     * Procesa una asignación confirmada y la comunica al chat central de Telegram.
+     * Identifica la asignación inicial o la reasignación en el título del mensaje al chat central.
      *
      * <p>Resuelve de nuevo el preventivo y el inspector mediante sus identificadores para
      * construir el mensaje sin acoplar el evento a entidades JPA.</p>
      *
-     * @param event evento publicado al asignar un inspector a un preventivo
+     * @param event evento que identifica al preventivo, al inspector entrante y el tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(PreventiveAssignedEvent event) {
@@ -51,13 +51,18 @@ public class PreventiveAssignedTelegramNotificationListener {
             return;
         }
 
-        String message = """
-                Nueva asignación de mantenimiento preventivo
+        String title = event.reassignment()
+                ? "Reasignación de mantenimiento preventivo"
+                : "Nueva asignación de mantenimiento preventivo";
 
+        String message = """
+                %s
+                
                 Preventivo: %s
                 Fecha prevista: %s
                 Inspector asignado: %s
                 """.formatted(
+                title,
                 preventive.getPlanName(),
                 preventive.getDueDate(),
                 inspector.getEmail()

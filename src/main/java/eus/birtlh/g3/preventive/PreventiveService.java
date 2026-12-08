@@ -340,13 +340,15 @@ public class PreventiveService {
     }
 
     /**
-     * Asigna un inspector a un preventivo pendiente.
+     * Asigna o reasigna el preventivo a un inspector habilitado.
      *
-     * <p>Comprueba que el preventivo, el inspector y el administrador autenticado existan, que el
-     * inspector tenga ese rol, esté habilitado y que el preventivo esté pendiente. La entidad
-     * registra al inspector y al administrador responsable de la asignación, y cambia su estado
-     * a {@link PreventiveStatus#ASSIGNED}. Tras sincronizar el cambio, publica un
-     * {@link PreventiveAssignedEvent} para que otros módulos reaccionen a la asignación.</p>
+     * <p>La asignación inicial pasa el preventivo de pendiente a asignado. En estado asignado
+     * o en curso, cambiar el inspector conserva el estado, la fecha de inicio, el trabajo y las
+     * incidencias. Cada cambio registra el administrador y la fecha de la asignación vigente
+     * y publica un {@link PreventiveAssignedEvent} tras sincronizar la entidad.</p>
+     *
+     * <p>Si el inspector solicitado ya es el responsable y sigue habilitado, devuelve el
+     * preventivo con sus fechas originales y omite la publicación del evento.</p>
      *
      * @param id identificador del preventivo al que se asignará el inspector
      * @param request identificador validado del inspector que recibirá la asignación
@@ -357,7 +359,7 @@ public class PreventiveService {
      *                               autenticado
      * @throws UserIsNotInspectorException si el usuario indicado no tiene el rol de inspector
      * @throws InspectorDisabledException si el inspector indicado está deshabilitado
-     * @throws InvalidPreventiveStatusTransitionException si el preventivo no está pendiente
+     * @throws InvalidPreventiveStatusTransitionException si el preventivo está completado
      */
     @Transactional
     public PreventiveResponse assignInspectorToPreventive(
@@ -370,9 +372,9 @@ public class PreventiveService {
                         "Preventivo con " + id + " no encontrado."
                 ));
 
-        if (preventive.getStatus() != PreventiveStatus.PENDING) {
+        if (preventive.getStatus() == PreventiveStatus.COMPLETED) {
             throw new InvalidPreventiveStatusTransitionException(
-                    "Solo se puede asignar un inspector a un preventivo pendiente."
+                    "No se puede cambiar el inspector de un preventivo completado."
             );
         }
 
@@ -398,11 +400,22 @@ public class PreventiveService {
                         "Administrador autenticado no encontrado."
                 ));
 
-        preventive.assignInspector(inspector, administrator);
+        boolean reassignment = preventive.getStatus() != PreventiveStatus.PENDING;
+
+        if (reassignment) {
+            if (inspector.getId().equals(preventive.getAssignedInspector().getId())) {
+                return PreventiveMapper.toResponse(preventive);
+            }
+
+            preventive.reassignInspector(inspector, administrator);
+        } else {
+            preventive.assignInspector(inspector, administrator);
+        }
+
         preventiveRepository.flush();
 
         applicationEventPublisher.publishEvent(
-                new PreventiveAssignedEvent(preventive.getId(), inspector.getId())
+                new PreventiveAssignedEvent(preventive.getId(), inspector.getId(), reassignment)
         );
 
         return PreventiveMapper.toResponse(preventive);

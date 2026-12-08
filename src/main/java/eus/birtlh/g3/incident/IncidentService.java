@@ -5,6 +5,7 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.dto.*;
 import eus.birtlh.g3.incident.event.IncidentAssignedEvent;
+import eus.birtlh.g3.incident.event.IncidentResponsibleInspectorReassignedEvent;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.incident.mapper.IncidentActionMapper;
 import eus.birtlh.g3.incident.mapper.IncidentMapper;
@@ -14,9 +15,11 @@ import eus.birtlh.g3.incident.repository.IncidentActionRepository;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
 import eus.birtlh.g3.preventive.Preventive;
 import eus.birtlh.g3.preventive.PreventiveStatus;
+import eus.birtlh.g3.preventive.exceptions.assignment.InspectorDisabledException;
 import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exceptions.execution.InvalidPreventiveStatusTransitionException;
 import eus.birtlh.g3.preventive.exceptions.execution.PreventiveNotFoundException;
+import eus.birtlh.g3.preventive.exceptions.execution.UserIsNotInspectorException;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import eus.birtlh.g3.user.Role;
 import eus.birtlh.g3.user.User;
@@ -105,8 +108,8 @@ public class IncidentService {
      * Obtiene el detalle de una incidencia por su identificador.
      *
      * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
-     * está disponible para administración, para el inspector que comunicó la incidencia y para
-     * el técnico actualmente asignado.</p>
+     * está disponible para administración, para el inspector que comunicó la incidencia,
+     * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
      * @param id identificador de la incidencia solicitada
      * @param authenticatedUserEmail correo del usuario autenticado
@@ -134,8 +137,8 @@ public class IncidentService {
      * Obtiene el detalle de una incidencia por su código de negocio.
      *
      * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
-     * está disponible para administración, para el inspector que comunicó la incidencia y para
-     * el técnico actualmente asignado.</p>
+     * está disponible para administración, para el inspector que comunicó la incidencia,
+     * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
      * @param incidentCode código de negocio de la incidencia solicitada
      * @param authenticatedUserEmail correo del usuario autenticado
@@ -538,12 +541,17 @@ public class IncidentService {
     }
 
     /**
-     * Asigna una incidencia abierta a un técnico de mantenimiento habilitado.
+     * Asigna o reasigna una incidencia a un técnico de mantenimiento habilitado.
      *
-     * <p>Solo el inspector que comunicó la incidencia puede realizar la asignación. El usuario
+     * <p>Solo el inspector responsable de la incidencia puede realizar la asignación. El usuario
      * seleccionado debe tener el rol {@link Role#ROLE_MAINTENANCE_TECHNICIAN} y estar habilitado.
-     * La operación cambia el estado de {@link IncidentStatus#OPEN} a
-     * {@link IncidentStatus#ASSIGNED}.</p>
+     * La asignación inicial pasa la incidencia de {@link IncidentStatus#OPEN} a
+     * {@link IncidentStatus#ASSIGNED}. En estado asignado o en curso, la reasignación conserva
+     * el estado, la fecha de inicio, las actuaciones y sus autores.</p>
+     *
+     * <p>Cada cambio de técnico registra la fecha de la asignación vigente y publica un
+     * {@link IncidentAssignedEvent}. Si se solicita el mismo técnico habilitado, devuelve
+     * la incidencia con sus fechas vigentes y omite la publicación del evento.</p>
      *
      * @param id identificador de la incidencia que se quiere asignar
      * @param request identificador del técnico de mantenimiento seleccionado
@@ -551,8 +559,8 @@ public class IncidentService {
      * @return representación pública de la incidencia con el técnico asignado
      * @throws IncidentNotFoundException si no existe la incidencia indicada
      * @throws UserNotFoundException si no existe el inspector autenticado o el técnico indicado
-     * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
-     * @throws InvalidIncidentStatusTransitionException si la incidencia no está abierta
+     * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia está resuelta o cerrada
      * @throws UserIsNotMaintenanceTechnicianException si el usuario no es un técnico habilitado
      */
     @Transactional
@@ -571,15 +579,16 @@ public class IncidentService {
                         "Inspector autenticado no encontrado."
                 ));
 
-        if (!incident.getReportedByInspector().getId().equals(inspector.getId())) {
+        if (!incident.getResponsibleInspector().getId().equals(inspector.getId())) {
             throw new IncidentAccessDeniedException(
-                    "Solo el inspector que comunicó la incidencia puede asignarla."
+                    "Solo el inspector responsable de la incidencia puede asignar o reasignar al técnico."
             );
         }
 
-        if (incident.getStatus() != IncidentStatus.OPEN) {
+        if (incident.getStatus() == IncidentStatus.RESOLVED
+                || incident.getStatus() == IncidentStatus.CLOSED) {
             throw new InvalidIncidentStatusTransitionException(
-                    "Solo se puede asignar un técnico a una incidencia abierta."
+                    "No se puede cambiar el técnico de una incidencia resuelta o cerrada."
             );
         }
 
@@ -600,11 +609,98 @@ public class IncidentService {
             );
         }
 
-        incident.assignTechnician(maintenanceTechnician);
+        boolean reassignment = incident.getStatus() != IncidentStatus.OPEN;
+
+        if (reassignment) {
+            if (maintenanceTechnician.getId().equals(incident.getAssignedTechnician().getId())) {
+                return IncidentMapper.toResponse(incident);
+            }
+
+            incident.reassignTechnician(maintenanceTechnician);
+        } else {
+            incident.assignTechnician(maintenanceTechnician);
+        }
+
         incidentRepository.flush();
 
         applicationEventPublisher.publishEvent(
-                new IncidentAssignedEvent(incident.getId(), maintenanceTechnician.getId())
+                new IncidentAssignedEvent(incident.getId(), maintenanceTechnician.getId(), reassignment)
+        );
+
+        return IncidentMapper.toResponse(incident);
+    }
+
+    /**
+     * Transfiere la gestión de una incidencia que todavía no está cerrada.
+     *
+     * <p>Conserva el comunicador original, el técnico, el estado y las actuaciones.
+     * Publica el evento de traspaso tras sincronizar un cambio efectivo.</p>
+     *
+     * @param id identificador de la incidencia
+     * @param inspectorId identificador del inspector habilitado que asumirá la gestión
+     * @param authenticatedAdministratorEmail correo del administrador autenticado
+     * @return incidencia con el responsable vigente
+     * @throws UserNotFoundException si no existe el administrador autenticado o el inspector
+     * @throws IncidentAccessDeniedException si el solicitante no tiene el rol de administrador
+     * @throws IncidentNotFoundException si no existe la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia está cerrada
+     * @throws UserIsNotInspectorException si el destinatario no tiene el rol de inspector
+     * @throws InspectorDisabledException si el inspector destinatario está deshabilitado
+     */
+    @Transactional
+    public IncidentResponse reassignResponsibleInspector(
+            long id,
+            long inspectorId,
+            String authenticatedAdministratorEmail
+    ) {
+        User administrator = userRepository.findByEmail(authenticatedAdministratorEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Administrador autenticado no encontrado."
+                ));
+
+        if (administrator.getRole() != Role.ROLE_ADMINISTRATOR) {
+            throw new IncidentAccessDeniedException(
+                    "Solo un administrador puede cambiar el inspector responsable."
+            );
+        }
+
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "Incidencia con id " + id + " no encontrada."
+                ));
+
+        if (incident.getStatus() == IncidentStatus.CLOSED) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "No se puede cambiar el inspector responsable de una incidencia cerrada."
+            );
+        }
+
+        User inspector = userRepository.findById(inspectorId)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario con id " + inspectorId + " no encontrado."
+                ));
+
+        if (inspector.getRole() != Role.ROLE_INSPECTOR) {
+            throw new UserIsNotInspectorException(
+                    "El usuario indicado no tiene el rol de inspector."
+            );
+        }
+
+        if (!inspector.isEnabled()) {
+            throw new InspectorDisabledException(
+                    "El inspector indicado no está habilitado."
+            );
+        }
+
+        if (inspector.getId().equals(incident.getResponsibleInspector().getId())) {
+            return IncidentMapper.toResponse(incident);
+        }
+
+        incident.reassignResponsibleInspector(inspector);
+        incidentRepository.flush();
+
+        applicationEventPublisher.publishEvent(
+                new IncidentResponsibleInspectorReassignedEvent(incident.getId(), inspector.getId())
         );
 
         return IncidentMapper.toResponse(incident);
@@ -759,9 +855,9 @@ public class IncidentService {
     }
 
     /**
-     * Cierra una incidencia resuelta tras la validación del inspector que la comunicó.
+     * Cierra una incidencia resuelta a petición de su inspector responsable.
      *
-     * <p>Solo el inspector comunicador puede cerrar la incidencia. La operación exige que esté
+     * <p>Solo el inspector responsable puede cerrar la incidencia. La operación exige que esté
      * resuelta y cambia su estado de {@link IncidentStatus#RESOLVED} a
      * {@link IncidentStatus#CLOSED}.</p>
      *
@@ -770,7 +866,7 @@ public class IncidentService {
      * @return representación pública de la incidencia cerrada
      * @throws IncidentNotFoundException si no existe la incidencia indicada
      * @throws UserNotFoundException si no existe el inspector autenticado
-     * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
+     * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
      * @throws InvalidIncidentStatusTransitionException si la incidencia no está resuelta
      */
     @Transactional
@@ -829,12 +925,12 @@ public class IncidentService {
     }
 
     /**
-     * Comprueba que el inspector autenticado sea quien comunicó la incidencia.
+     * Comprueba que el inspector autenticado sea el responsable de la incidencia.
      *
      * @param incident incidencia que se desea cerrar
      * @param authenticatedInspectorEmail correo del inspector autenticado
      * @throws UserNotFoundException si no existe el inspector identificado por el token
-     * @throws IncidentAccessDeniedException si el inspector no comunicó la incidencia
+     * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
      */
     private void validateInspectorCanCloseIncident(
             Incident incident,
@@ -845,11 +941,11 @@ public class IncidentService {
                         "Inspector autenticado no encontrado."
                 ));
 
-        if (!incident.getReportedByInspector().getId()
+        if (!incident.getResponsibleInspector().getId()
                 .equals(authenticatedInspector.getId())
         ) {
             throw new IncidentAccessDeniedException(
-                    "Solo el inspector que comunicó la incidencia puede cerrarla."
+                    "Solo el inspector responsable de la incidencia puede cerrarla."
             );
         }
     }
@@ -858,7 +954,7 @@ public class IncidentService {
      * Comprueba que el usuario autenticado pueda consultar el detalle de la incidencia.
      *
      * <p>La consulta está permitida para administración, para el inspector que comunicó la
-     * incidencia y para el técnico actualmente asignado.</p>
+     * incidencia, para el inspector responsable y para el técnico actualmente asignado.</p>
      *
      * @param incident incidencia cuyo detalle se quiere consultar
      * @param authenticatedUserEmail correo del usuario autenticado
@@ -878,16 +974,17 @@ public class IncidentService {
             return;
         }
 
-        boolean isReportingInspector =
+        boolean isInspectorRelatedToIncident =
                 authenticatedUser.getRole() == Role.ROLE_INSPECTOR
-                        && incident.getReportedByInspector().getId().equals(authenticatedUser.getId());
+                        && (incident.getReportedByInspector().getId().equals(authenticatedUser.getId())
+                        || incident.getResponsibleInspector().getId().equals(authenticatedUser.getId()));
 
         boolean isAssignedMaintenanceTechnician =
                 authenticatedUser.getRole() == Role.ROLE_MAINTENANCE_TECHNICIAN
                         && incident.getAssignedTechnician() != null
                         && incident.getAssignedTechnician().getId().equals(authenticatedUser.getId());
 
-        if (!isReportingInspector && !isAssignedMaintenanceTechnician) {
+        if (!isInspectorRelatedToIncident && !isAssignedMaintenanceTechnician) {
             throw new IncidentAccessDeniedException(
                     "El usuario autenticado no puede consultar esta incidencia."
             );

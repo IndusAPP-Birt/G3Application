@@ -13,7 +13,7 @@ import org.springframework.transaction.event.TransactionalEventListener;
 import org.springframework.web.client.RestClientException;
 
 /**
- * Envía una notificación central de Telegram cuando se asigna una incidencia a un técnico.
+ * Comunica al chat central de Telegram la asignación inicial o la reasignación de una incidencia.
  *
  * <p>Escucha el evento después de confirmar la asignación y obtiene de nuevo los datos de la
  * incidencia y del técnico para construir el mensaje. Los fallos del proveedor se registran sin
@@ -29,12 +29,12 @@ public class IncidentAssignedTelegramNotificationListener {
     private final TelegramNotificationService telegramNotificationService;
 
     /**
-     * Procesa una asignación confirmada y la comunica al chat central de Telegram.
+     * Identifica la asignación inicial o la reasignación en el título del aviso al chat central.
      *
      * <p>Resuelve de nuevo la incidencia y el técnico mediante sus identificadores para construir
      * el mensaje sin acoplar el evento a entidades JPA.</p>
      *
-     * @param event evento publicado al asignar un técnico a una incidencia
+     * @param event evento que identifica la incidencia, el técnico entrante y el tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(IncidentAssignedEvent event) {
@@ -51,14 +51,19 @@ public class IncidentAssignedTelegramNotificationListener {
             return;
         }
 
+        String title = event.reassignment()
+                ? "Reasignación de incidencia de mantenimiento"
+                : "Nueva incidencia de mantenimiento asignada";
+
         String message = """
-                Nueva incidencia de mantenimiento asignada
+                %s
 
                 Incidencia: %s
                 Descripción: %s
                 Gravedad: %s
                 Técnico asignado: %s
                 """.formatted(
+                title,
                 incident.getId(),
                 incident.getDescription(),
                 incident.getSeverity(),

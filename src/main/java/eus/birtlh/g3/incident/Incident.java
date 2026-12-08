@@ -59,6 +59,10 @@ public class Incident {
     @JoinColumn(name = "reported_by_inspector_id", nullable = false, updatable = false)
     private User reportedByInspector;
 
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "responsible_inspector_id", nullable = false)
+    private User responsibleInspector;
+
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "assigned_technician_id")
     private User assignedTechnician;
@@ -102,6 +106,7 @@ public class Incident {
         this.description = description;
         this.severity = severity;
         this.reportedByInspector = reportedByInspector;
+        this.responsibleInspector = reportedByInspector;
     }
 
     /**
@@ -122,7 +127,7 @@ public class Incident {
     }
 
     /**
-     * Asigna la incidencia a un técnico de mantenimiento y registra el momento de la asignación.
+     * Pasa una incidencia abierta a asignada y registra el técnico responsable y la fecha.
      *
      * @param technician técnico ya autorizado y validado
      */
@@ -130,6 +135,26 @@ public class Incident {
         assignedTechnician = technician;
         assignedAt = Instant.now();
         status = IncidentStatus.ASSIGNED;
+    }
+
+    /**
+     * Cambia el técnico responsable de una incidencia asignada o en curso y registra
+     * el momento de la reasignación. Conserva el estado, el inicio de la reparación y sus actuaciones.
+     *
+     * @param technician nuevo técnico de mantenimiento validado por el servicio
+     */
+    void reassignTechnician(User technician) {
+        assignedTechnician = technician;
+        assignedAt = Instant.now();
+    }
+
+    /**
+     * Transfiere la gestión de la incidencia al inspector validado por el servicio.
+     *
+     * @param responsibleInspector inspector que asumirá la gestión
+     */
+    void reassignResponsibleInspector(User responsibleInspector) {
+        this.responsibleInspector = responsibleInspector;
     }
 
     /**

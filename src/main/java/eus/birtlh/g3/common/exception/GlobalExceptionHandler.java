@@ -239,10 +239,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 403 cuando un inspector intenta operar una incidencia que no
-     * ha comunicado.
+     * Devuelve una respuesta HTTP 403 cuando el usuario autenticado carece de permiso
+     * para consultar o gestionar la incidencia.
      *
-     * @param ex excepción que identifica la falta de autorización del inspector autenticado
+     * @param ex excepción que identifica la falta de autorización sobre la incidencia
      * @return respuesta de error con estado HTTP 403
      */
     @ExceptionHandler(IncidentAccessDeniedException.class)

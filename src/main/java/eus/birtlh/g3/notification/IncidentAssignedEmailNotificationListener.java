@@ -13,7 +13,7 @@ import org.springframework.transaction.event.TransactionPhase;
 import org.springframework.transaction.event.TransactionalEventListener;
 
 /**
- * Envía una notificación de correo cuando se asigna una incidencia a un técnico de mantenimiento.
+ * Envía al técnico entrante un correo de asignación inicial o de reasignación de la incidencia.
  *
  * <p>Escucha el evento después de confirmar la asignación y traduce sus datos a un
  * {@link EmailNotification}. Los fallos de envío se registran sin afectar a la incidencia ya
@@ -29,12 +29,12 @@ public class IncidentAssignedEmailNotificationListener {
     private final EmailNotificationService emailNotificationService;
 
     /**
-     * Procesa una asignación confirmada y notifica al técnico asociado.
+     * Distingue la asignación inicial de la reasignación en el asunto y el cuerpo del correo.
      *
      * <p>Resuelve de nuevo la incidencia y el técnico mediante sus identificadores para construir
      * el mensaje sin acoplar el evento a entidades JPA.</p>
      *
-     * @param event evento publicado al asignar un técnico a una incidencia
+     * @param event evento que identifica la incidencia, el técnico entrante y el tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(IncidentAssignedEvent event) {
@@ -51,16 +51,23 @@ public class IncidentAssignedEmailNotificationListener {
             return;
         }
 
+        String subject = event.reassignment()
+                ? "Reasignación de incidencia de mantenimiento"
+                : "Nueva incidencia de mantenimiento asignada";
+
+        String action = event.reassignment() ? "reasignado" : "asignado";
+
         EmailNotification notification = new EmailNotification(
                 maintenanceTechnician.getEmail(),
-                "Nueva incidencia de mantenimiento asignada",
+                subject,
                 """
-                Se te ha asignado una incidencia de mantenimiento.
+                        Se te ha %s una incidencia de mantenimiento.
 
-                Incidencia: %s
-                Descripción: %s
-                Gravedad: %s.
-                """.formatted(
+                        Incidencia: %s
+                        Descripción: %s
+                        Gravedad: %s.
+                        """.formatted(
+                        action,
                         incident.getId(),
                         incident.getDescription(),
                         incident.getSeverity()
