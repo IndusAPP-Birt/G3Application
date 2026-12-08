@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Añadidas pruebas automatizadas del módulo de usuarios para cubrir persistencia, validación,
+  permisos y flujos de autenticación y restablecimiento de contraseña.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed
