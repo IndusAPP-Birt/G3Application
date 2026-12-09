@@ -9,14 +9,14 @@ import jakarta.validation.constraints.Size;
 import java.util.Locale;
 
 /**
- * Credenciales necesarias para iniciar sesión.
+ * Credenciales para iniciar sesión.
  *
- * <p>El correo electrónico elimina los espacios extremos y se normaliza íntegramente a minúsculas
- * antes de validarse. La contraseña se conserva sin transformar para comprobarla exactamente con
- * el hash almacenado.</p>
+ * <p>Antes de validar el correo electrónico, se recortan sus espacios iniciales y finales
+ * y se convierte a minúsculas. Para comprobar las credenciales, se usa la contraseña tal
+ * como se recibe.</p>
  *
- * @param email dirección de correo electrónico normalizada del usuario
- * @param password contraseña en texto plano introducida por el usuario
+ * @param email    dirección de correo electrónico normalizada del usuario
+ * @param password contraseña introducida por el usuario
  */
 @Schema(
         description = "Credenciales necesarias para iniciar sesión."
@@ -24,7 +24,6 @@ import java.util.Locale;
 public record LoginRequest(
         @Schema(
                 description = "Dirección de correo electrónico del usuario.",
-                example = "admin@g3.local",
                 format = "email",
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 maxLength = UserValidationConstraints.MAX_EMAIL_LENGTH
@@ -37,8 +36,7 @@ public record LoginRequest(
         String email,
 
         @Schema(
-                description = "Contraseña en texto plano del usuario.",
-                example = "Admin123!",
+                description = "Contraseña actual del usuario.",
                 format = "password",
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED

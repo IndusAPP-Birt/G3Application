@@ -24,11 +24,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 /**
- * Controlador REST que expone las operaciones públicas de autenticación.
+ * Controlador REST de inicio de sesión.
  */
 @Tag(
         name = "Autenticación",
-        description = "Inicio de sesión y obtención de tokens JWT para consumir la API."
+        description = "Inicio de sesión mediante correo electrónico y contraseña."
 )
 @RestController
 @RequestMapping("/api/auth")
@@ -39,43 +39,53 @@ public class AuthController {
     private final LoginProtectionService loginProtectionService;
 
     /**
-     * Autentica un usuario mediante email y contraseña y devuelve un token de acceso JWT.
+     * Inicia sesión con correo electrónico y contraseña.
      *
-     * <p>Limita temporalmente los intentos fallidos por combinación de correo electrónico e IP
-     * cliente. Si la clave está bloqueada, no intenta autenticarla y devuelve HTTP 429.</p>
+     * <p>Comprueba el bloqueo por combinación de correo electrónico y dirección IP antes
+     * de autenticar las credenciales.</p>
      *
-     * @param request credenciales normalizadas y validadas del usuario
-     * @param httpServletRequest petición HTTP desde la que se resuelve la IP cliente
-     * @return respuesta HTTP 200 con el token de acceso, su tipo y su duración
+     * @param request            correo electrónico y contraseña del usuario
+     * @param httpServletRequest petición HTTP de la que se obtiene la dirección IP del cliente
+     * @return respuesta HTTP 200 con el token de acceso, su tipo y su validez en segundos
+     * @throws LoginTemporarilyBlockedException                             si la combinación de correo electrónico y dirección IP
+     *                                                                      está bloqueada
+     * @throws AuthenticationException                                      si se rechazan las credenciales
+     * @throws org.springframework.security.oauth2.jwt.JwtEncodingException si falla la generación del token
      */
     @Operation(
             summary = "Inicia sesión",
-            description = "Autentica un usuario mediante email y contraseña y devuelve un token de acceso JWT. Limita temporalmente los intentos fallidos por correo electrónico e IP cliente."
+            description = """
+                    Permite obtener un token de acceso con el correo electrónico y la contraseña.
+                    El bloqueo temporal por intentos fallidos se aplica a la combinación
+                    de correo electrónico y dirección IP del cliente.
+                    """
     )
     @SecurityRequirements
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Inicio de sesión correcto."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Las credenciales no tienen un formato válido."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "Las credenciales no son válidas o el usuario está deshabilitado."
-            ),
-            @ApiResponse(
-                    responseCode = "429",
-                    description = "Se ha superado el límite temporal de intentos de inicio de sesión.",
-                    headers = @Header(
-                            name = "Retry-After",
-                            description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
-                            schema = @Schema(type = "integer", format = "int64", example = "900")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve el token de acceso, su tipo y su validez en segundos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El cuerpo de la solicitud contiene datos inválidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "Credenciales no válidas."
+                    ),
+                    @ApiResponse(
+                            responseCode = "429",
+                            description = "El inicio de sesión está bloqueado temporalmente para la combinación de correo electrónico y dirección IP.",
+                            headers = @Header(
+                                    name = "Retry-After",
+                                    description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
+                                    schema = @Schema(type = "integer", format = "int64", example = "900")
+                            )
                     )
-            )
-    })
+            }
+    )
     @PostMapping("/login")
     public ResponseEntity<ApiSuccessResponse<AuthResponse>> login(
             @Valid
@@ -108,16 +118,13 @@ public class AuthController {
     }
 
     /**
-     * Obtiene la IP del cliente priorizando la cabecera proporcionada por Cloudflare.
+     * Obtiene la dirección IP del cliente.
      *
-     * <p>En producción usa {@code CF-Connecting-IP}; en entornos sin proxy, como el
-     * desarrollo local, usa la dirección remota de la conexión.</p>
+     * <p>Usa {@code CF-Connecting-IP} si la cabecera contiene texto. En caso
+     * contrario, usa la dirección remota de la conexión.</p>
      *
-     * <p>La cabecera {@code CF-Connecting-IP} se utiliza únicamente en el despliegue
-     * tras Cloudflare, donde representa la dirección pública del cliente. Su uso fue
-     * verificado en Render comparando temporalmente el valor recibido con la IP pública
-     * del cliente. No se conserva dicho registro para evitar almacenar IPs en los logs
-     * de producción.</p>
+     * <p>En Render se verificó el valor que entrega Cloudflare comparándolo con la dirección IP
+     * pública del cliente mediante un registro temporal que se retiró tras la comprobación.</p>
      *
      * @param request petición HTTP entrante
      * @return dirección IP del cliente

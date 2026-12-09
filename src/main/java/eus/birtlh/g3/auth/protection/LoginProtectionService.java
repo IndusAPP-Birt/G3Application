@@ -13,11 +13,10 @@ import java.util.Optional;
 import java.util.concurrent.atomic.AtomicReference;
 
 /**
- * Limita temporalmente los intentos fallidos de inicio de sesión mediante una caché local.
+ * Aplica el bloqueo temporal de inicio de sesión por correo electrónico y dirección IP.
  *
- * <p>La protección se aplica a la combinación de correo electrónico normalizado e IP cliente.
- * Un inicio de sesión correcto elimina los fallos acumulados para esa combinación. Al activar un
- * bloqueo, publica un único {@link LoginTemporarilyBlockedEvent}.</p>
+ * <p>Los intentos se registran en una caché local por combinación de correo electrónico
+ * normalizado y dirección IP. Cada nuevo bloqueo publica un {@link LoginTemporarilyBlockedEvent}.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -28,11 +27,11 @@ public class LoginProtectionService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     /**
-     * Obtiene el instante hasta el que permanece bloqueado un intento de inicio de sesión.
+     * Consulta cuándo termina el bloqueo vigente para el correo electrónico y la dirección IP.
      *
-     * @param email correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP cliente recibida en la petición
-     * @return instante de desbloqueo, o vacío si la clave no está bloqueada
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
+     * @return instante de desbloqueo o un {@link Optional} vacío si no hay un bloqueo vigente
      */
     public Optional<Instant> blockedUntil(String email, String ipAddress) {
         LoginAttempt attempt = loginAttemptsCache.getIfPresent(
@@ -51,10 +50,10 @@ public class LoginProtectionService {
     }
 
     /**
-     * Construye la clave de caché a partir del correo normalizado y la IP cliente.
+     * Recorta y convierte a minúsculas el correo electrónico para combinarlo con la dirección IP.
      *
-     * @param email correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP cliente recibida en la petición
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
      * @return clave de caché correspondiente al intento
      */
     private LoginAttemptKey loginAttemptKey(String email, String ipAddress) {
@@ -65,14 +64,13 @@ public class LoginProtectionService {
     }
 
     /**
-     * Registra un fallo de autenticación y bloquea temporalmente la clave si alcanza el umbral.
+     * Registra un intento fallido y activa el bloqueo si se alcanza el límite configurado.
      *
-     * <p>La actualización es atómica para cada clave. Si la ventana o un bloqueo anterior ya han
-     * caducado, inicia un nuevo conteo. Al alcanzar el umbral, publica el evento de bloqueo una
-     * única vez; los intentos posteriores durante el mismo bloqueo no generan eventos.</p>
+     * <p>El recuento se actualiza de forma atómica por combinación de correo electrónico y
+     * dirección IP. Cuando se activa un nuevo bloqueo, publica su evento.</p>
      *
-     * @param email correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP cliente recibida en la petición
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
      */
     public void registerFailure(String email, String ipAddress) {
         Instant now = Instant.now();
@@ -131,11 +129,11 @@ public class LoginProtectionService {
     }
 
     /**
-     * Crea el nuevo estado de intento, incluyendo el bloqueo cuando se alcanza el umbral.
+     * Crea el estado del recuento y calcula el fin del bloqueo si se alcanza el límite.
      *
-     * @param failedAttempts número de fallos acumulados
+     * @param failedAttempts  número de intentos fallidos acumulados
      * @param windowStartedAt instante de inicio de la ventana de conteo
-     * @param now instante usado para evaluar y calcular el bloqueo
+     * @param now             instante de referencia para calcular el fin del bloqueo
      * @return estado actualizado del intento
      */
     private LoginAttempt failedAttempt(
@@ -155,10 +153,10 @@ public class LoginProtectionService {
     }
 
     /**
-     * Elimina los fallos acumulados tras un inicio de sesión correcto.
+     * Elimina la entrada de caché de esa combinación tras un inicio de sesión correcto.
      *
-     * @param email correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP cliente recibida en la petición
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
      */
     public void registerSuccess(String email, String ipAddress) {
         loginAttemptsCache.invalidate(loginAttemptKey(email, ipAddress));

@@ -8,14 +8,10 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 
 /**
- * Propiedades externas necesarias para crear y validar tokens JWT.
+ * Configuración de los tokens JWT bajo el prefijo {@code security.jwt}.
  *
- * <p>Se enlaza con el prefijo {@code security.jwt}. La clave de firma se recibe mediante una
- * variable de entorno y se codifica en Base64; su conversión a clave criptográfica se realiza en
- * la configuración de seguridad.</p>
- *
- * @param signingKey clave de firma JWT codificada en Base64
- * @param issuer identificador de la aplicación emisora de los tokens
+ * @param signingKey     clave de firma codificada en Base64, que decodifica {@link JwtConfiguration}
+ * @param issuer         emisor incluido en los tokens y comprobado al validarlos
  * @param accessTokenTtl duración de validez del token de acceso
  */
 @Validated
@@ -27,7 +23,7 @@ public record JwtProperties(
         @NotBlank(message = "El emisor JWT es obligatorio.")
         String issuer,
 
-        @NotNull(message = "La duración del token JWT es obligatoria.")
+        @NotNull(message = "La duración de validez del token de acceso es obligatoria.")
         Duration accessTokenTtl
 ) {
 

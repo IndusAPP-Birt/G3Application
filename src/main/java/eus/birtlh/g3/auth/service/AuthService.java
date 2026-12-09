@@ -13,10 +13,7 @@ import org.springframework.security.oauth2.jwt.JwtEncodingException;
 import org.springframework.stereotype.Service;
 
 /**
- * Servicio que coordina la autenticación mediante email y contraseña.
- *
- * <p>Delega la comprobación de credenciales en Spring Security y genera un token de acceso solo
- * después de obtener un {@link UserPrincipal} autenticado.</p>
+ * Autentica usuarios mediante correo electrónico y contraseña.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,13 +24,13 @@ public class AuthService {
     private final JwtProperties jwtProperties;
 
     /**
-     * Autentica las credenciales recibidas y devuelve un token de acceso JWT.
+     * Comprueba las credenciales con Spring Security y emite un token de acceso si son válidas.
      *
-     * @param request email y contraseña normalizados y validados
-     * @return respuesta con el token de acceso, su tipo y su tiempo de validez en segundos
+     * @param request correo electrónico normalizado y contraseña introducida por el usuario
+     * @return token de acceso JWT, su tipo y su validez en segundos
      * @throws AuthenticationException si las credenciales no son válidas o el usuario está
      *                                 deshabilitado
-     * @throws JwtEncodingException si no es posible generar el token para una autenticación válida
+     * @throws JwtEncodingException    si no es posible generar el token para una autenticación válida
      */
     public AuthResponse login(LoginRequest request) {
         Authentication authentication = authenticationManager.authenticate(
