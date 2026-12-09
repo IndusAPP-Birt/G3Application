@@ -1,9 +1,8 @@
 package eus.birtlh.g3.machine;
 
 /**
- * Estados operativos que se pueden asignar a una {@link Machine}.
- *
- * <p>El nombre de cada constante se persiste como texto en la columna de estado de la máquina.</p>
+ * Estados operativos que se pueden asignar a una máquina.
+ * El nombre de cada constante es el código que devuelve la API en el catálogo de estados operativos.
  */
 public enum MachineStatus {
     ACTIVE,

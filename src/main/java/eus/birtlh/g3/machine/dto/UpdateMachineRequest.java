@@ -1,6 +1,5 @@
 package eus.birtlh.g3.machine.dto;
 
-import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.machine.MachineValidationConstraints;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -9,22 +8,20 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos necesarios para que un administrador actualice completamente una {@link Machine}.
+ * Datos para actualizar una máquina y su estado operativo.
  *
- * <p>No incluye el código patrimonial, que se corrige mediante un caso de uso específico, ni la
- * fecha de puesta en servicio, que es inmutable. Antes de validarse, elimina los espacios
- * extremos de todos los textos y conserva las mayúsculas y minúsculas introducidas por el
- * cliente.</p>
+ * <p>Los campos opcionales omitidos quedan sin valor. Se conservan el código patrimonial
+ * y la fecha de puesta en servicio.</p>
  *
- * @param name nombre descriptivo de la máquina
- * @param manufacturer fabricante de la máquina; puede ser {@code null}
- * @param model modelo de la máquina; puede ser {@code null}
- * @param serialNumber número de serie de la máquina; puede ser {@code null}
- * @param location ubicación de la máquina; puede ser {@code null}
- * @param status estado operativo que el administrador asigna a la máquina
+ * @param name         nombre descriptivo de la máquina
+ * @param manufacturer fabricante de la máquina, opcional
+ * @param model        modelo de la máquina, opcional
+ * @param serialNumber número de serie de la máquina, opcional y único si se indica
+ * @param location     ubicación de la máquina, opcional
+ * @param status       estado operativo que tendrá la máquina tras la actualización
  */
 @Schema(
-        description = "Datos administrativos con los que se actualiza una máquina."
+        description = "Datos para actualizar una máquina y su estado operativo. Los campos opcionales omitidos quedan sin valor."
 )
 public record UpdateMachineRequest(
         @Schema(
@@ -63,8 +60,8 @@ public record UpdateMachineRequest(
         String model,
 
         @Schema(
-                description = "Número de serie de la máquina.",
-                example = "SN-MAQ-0001"
+                description = "Número de serie de la máquina. Si se indica, debe ser único.",
+                example = "SN-MAQ-0101"
         )
         @Size(
                 min = MachineValidationConstraints.MIN_SERIAL_NUMBER_LENGTH,
@@ -85,11 +82,11 @@ public record UpdateMachineRequest(
         String location,
 
         @Schema(
-                description = "Estado operativo de la máquina.",
+                description = "Código del estado operativo que tendrá la máquina tras la actualización.",
                 example = "ACTIVE",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El estado es obligatorio.")
+        @NotNull(message = "El estado operativo es obligatorio.")
         MachineStatus status
 ) {
     public UpdateMachineRequest {

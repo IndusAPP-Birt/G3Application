@@ -1,10 +1,7 @@
 package eus.birtlh.g3.machine;
 
 /**
- * Límites de validación compartidos para los datos de una {@link Machine}.
- *
- * <p>Los DTOs los reutilizan para validar la entrada y {@code Machine} emplea los límites máximos
- * aplicables a sus campos persistentes para definir las longitudes de las columnas.</p>
+ * Límites de longitud para los datos de las máquinas.
  */
 public final class MachineValidationConstraints {
 
@@ -23,13 +20,13 @@ public final class MachineValidationConstraints {
     /** Longitud máxima permitida para el fabricante. */
     public static final int MAX_MANUFACTURER_LENGTH = 100;
 
-    /** Longitud mínima permitida para el fabricante. */
+    /** Longitud mínima permitida para el fabricante, si se indica. */
     public static final int MIN_MANUFACTURER_LENGTH = 2;
 
     /** Longitud máxima permitida para el modelo. */
     public static final int MAX_MODEL_LENGTH = 100;
 
-    /** Longitud mínima permitida para el modelo. */
+    /** Longitud mínima permitida para el modelo, si se indica. */
     public static final int MIN_MODEL_LENGTH = 2;
 
     /** Longitud máxima permitida para el número de serie. */
@@ -41,7 +38,7 @@ public final class MachineValidationConstraints {
     /** Longitud máxima permitida para la ubicación. */
     public static final int MAX_LOCATION_LENGTH = 150;
 
-    /** Longitud mínima permitida para la ubicación. */
+    /** Longitud mínima permitida para la ubicación, si se indica. */
     public static final int MIN_LOCATION_LENGTH = 2;
 
     /**

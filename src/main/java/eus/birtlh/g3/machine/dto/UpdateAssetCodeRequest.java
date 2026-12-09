@@ -8,19 +8,18 @@ import jakarta.validation.constraints.Size;
 import java.util.Locale;
 
 /**
- * Datos necesarios para que un administrador corrija el código patrimonial de una máquina.
+ * Datos para corregir el código patrimonial de una máquina.
  *
- * <p>El código se elimina de espacios externos y se normaliza a mayúsculas con
- * {@link Locale#ROOT}, manteniendo el criterio aplicado al registro de máquinas.</p>
+ * <p>El código patrimonial se normaliza a mayúsculas.</p>
  *
- * @param assetCode nuevo código patrimonial, obligatorio y de entre 2 y 50 caracteres
+ * @param assetCode nuevo código patrimonial de la máquina, de entre 2 y 50 caracteres
  */
 @Schema(
         description = "Datos necesarios para corregir el código patrimonial de una máquina."
 )
 public record UpdateAssetCodeRequest(
         @Schema(
-                description = "Nuevo código patrimonial único de la máquina.",
+                description = "Nuevo código patrimonial de la máquina. Debe estar libre o pertenecer a la propia máquina.",
                 example = "MAQ-0001-A",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )

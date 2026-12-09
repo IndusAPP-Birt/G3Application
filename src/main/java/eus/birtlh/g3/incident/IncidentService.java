@@ -550,12 +550,13 @@ public class IncidentService {
      * el estado, la fecha de inicio, las actuaciones y sus autores.</p>
      *
      * <p>Cada cambio de técnico registra la fecha de la asignación vigente y publica un
-     * {@link IncidentAssignedEvent}. Si se solicita el mismo técnico habilitado, devuelve
-     * la incidencia con sus fechas vigentes y omite la publicación del evento.</p>
+     * {@link IncidentAssignedEvent} con el ID del inspector que realizó la operación.
+     * Si se solicita el mismo técnico habilitado, devuelve la incidencia con sus fechas
+     * vigentes y omite la publicación del evento.</p>
      *
-     * @param id identificador de la incidencia que se quiere asignar
-     * @param request identificador del técnico de mantenimiento seleccionado
-     * @param authenticatedInspectorEmail correo del inspector autenticado
+     * @param id ID de la incidencia que se quiere asignar
+     * @param request solicitud con el ID del técnico de mantenimiento seleccionado
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return representación pública de la incidencia con el técnico asignado
      * @throws IncidentNotFoundException si no existe la incidencia indicada
      * @throws UserNotFoundException si no existe el inspector autenticado o el técnico indicado
@@ -624,7 +625,11 @@ public class IncidentService {
         incidentRepository.flush();
 
         applicationEventPublisher.publishEvent(
-                new IncidentAssignedEvent(incident.getId(), maintenanceTechnician.getId(), reassignment)
+                new IncidentAssignedEvent(
+                        incident.getId(),
+                        maintenanceTechnician.getId(),
+                        inspector.getId(),
+                        reassignment)
         );
 
         return IncidentMapper.toResponse(incident);
@@ -634,11 +639,12 @@ public class IncidentService {
      * Transfiere la gestión de una incidencia que todavía no está cerrada.
      *
      * <p>Conserva el comunicador original, el técnico, el estado y las actuaciones.
-     * Publica el evento de traspaso tras sincronizar un cambio efectivo.</p>
+     * Tras un cambio efectivo, publica un {@link IncidentResponsibleInspectorReassignedEvent}
+     * con el ID del administrador que realizó el traspaso.</p>
      *
-     * @param id identificador de la incidencia
-     * @param inspectorId identificador del inspector habilitado que asumirá la gestión
-     * @param authenticatedAdministratorEmail correo del administrador autenticado
+     * @param id ID de la incidencia
+     * @param inspectorId ID del inspector habilitado que asumirá la gestión
+     * @param authenticatedAdministratorEmail correo electrónico del administrador autenticado
      * @return incidencia con el responsable vigente
      * @throws UserNotFoundException si no existe el administrador autenticado o el inspector
      * @throws IncidentAccessDeniedException si el solicitante no tiene el rol de administrador
@@ -700,7 +706,11 @@ public class IncidentService {
         incidentRepository.flush();
 
         applicationEventPublisher.publishEvent(
-                new IncidentResponsibleInspectorReassignedEvent(incident.getId(), inspector.getId())
+                new IncidentResponsibleInspectorReassignedEvent(
+                        incident.getId(),
+                        inspector.getId(),
+                        administrator.getId()
+                )
         );
 
         return IncidentMapper.toResponse(incident);

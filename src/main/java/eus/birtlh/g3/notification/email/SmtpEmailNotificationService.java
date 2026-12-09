@@ -1,4 +1,4 @@
-package eus.birtlh.g3.notification;
+package eus.birtlh.g3.notification.email;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -7,10 +7,9 @@ import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.stereotype.Service;
 
 /**
- * Adaptador SMTP que envía notificaciones de correo mediante {@link JavaMailSender}.
+ * Envía notificaciones de correo electrónico en texto plano mediante SMTP.
  *
- * <p>El remitente se obtiene de la cuenta configurada en {@code spring.mail.username}, mientras
- * que la conexión con el proveedor se define externamente mediante propiedades de Spring Mail.</p>
+ * <p>El remitente se obtiene de {@code spring.mail.username}.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -22,9 +21,10 @@ public class SmtpEmailNotificationService implements EmailNotificationService {
     private String sender;
 
     /**
-     * Construye y envía un correo de texto simple mediante la conexión SMTP configurada.
+     * Envía un correo en texto plano mediante la conexión SMTP configurada.
      *
      * @param emailNotification mensaje con destinatario, asunto y contenido
+     * @throws org.springframework.mail.MailException si falla el envío del correo
      */
     @Override
     public void sendEmail(EmailNotification emailNotification) {

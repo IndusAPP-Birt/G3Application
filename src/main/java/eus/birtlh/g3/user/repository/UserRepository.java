@@ -10,9 +10,7 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Repositorio de persistencia para la entidad {@link User}.
- *
- * <p>Hereda las operaciones CRUD proporcionadas por Spring Data JPA.</p>
+ * Repositorio de usuarios.
  */
 public interface UserRepository extends JpaRepository<User, Long> {
 
@@ -44,16 +42,16 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * Busca usuarios cuyo correo electrónico contiene el texto indicado, sin distinguir
      * mayúsculas de minúsculas.
      *
-     * @param email término parcial normalizado con el que filtrar
+     * @param email    texto que debe contener el correo electrónico
      * @param pageable configuración de página, tamaño y orden solicitados
      * @return página de usuarios coincidentes; puede no contener resultados
      */
     Page<User> findByEmailContainingIgnoreCase(String email, Pageable pageable);
 
     /**
-     * Busca usuarios según su estado de acceso.
+     * Busca usuarios según el estado de habilitación de su cuenta.
      *
-     * @param enabled {@code true} para usuarios habilitados; {@code false} para deshabilitados
+     * @param enabled  {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
      * @param pageable configuración de página, tamaño y orden solicitados
      * @return página de usuarios con el estado indicado; puede no contener resultados
      */
@@ -62,7 +60,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /**
      * Busca usuarios según el rol que tienen asignado.
      *
-     * @param role rol con el que filtrar los usuarios
+     * @param role     rol con el que filtrar los usuarios
      * @param pageable configuración de página, tamaño y orden solicitados
      * @return página de usuarios con el rol indicado; puede no contener resultados
      */
@@ -71,7 +69,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
     /**
      * Busca usuarios habilitados según el rol que tienen asignado.
      *
-     * @param role rol con el que filtrar los usuarios habilitados
+     * @param role     rol con el que filtrar los usuarios habilitados
      * @param pageable configuración de página, tamaño y orden solicitados
      * @return página de usuarios habilitados con el rol indicado; puede no contener resultados
      */
@@ -81,7 +79,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * Busca todos los usuarios habilitados con el rol indicado.
      *
      * @param role rol con el que filtrar los usuarios habilitados
-     * @return usuarios habilitados que tienen el rol solicitado; puede no contener resultados
+     * @return lista de usuarios habilitados con el rol indicado. Puede estar vacía
      */
     List<User> findAllByRoleAndEnabledTrue(Role role);
 
@@ -106,7 +104,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      * Comprueba si el correo electrónico ya está asignado a un usuario distinto del indicado.
      *
      * @param email dirección de correo electrónico normalizada que se desea comprobar
-     * @param id identificador del usuario que se excluye de la comprobación
+     * @param id    ID del usuario que se excluye de la comprobación
      * @return {@code true} si el correo pertenece a otro usuario; {@code false} en caso contrario
      */
     boolean existsByEmailAndIdNot(String email, Long id);

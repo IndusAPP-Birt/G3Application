@@ -11,18 +11,17 @@ import java.util.Collection;
 import java.util.List;
 
 /**
- * Adaptador de {@link User} al contrato de seguridad de Spring Security.
- *
- * <p>Expone el email como identidad, el rol como autoridad y el estado de acceso del usuario. El
- * hash de contraseña solo se entrega internamente a Spring Security para su verificación y no debe
- * serializarse ni incluirse en registros.</p>
+ * Representación de un usuario para Spring Security. Usa el correo electrónico como nombre de
+ * usuario, el rol como autoridad y el estado de habilitación de la cuenta.
  */
 @NullMarked
 public final class UserPrincipal implements UserDetails {
 
-    @Getter private final Long id;
+    @Getter
+    private final Long id;
     private final String email;
     private final String passwordHash;
+    @Getter
     private final Role role;
     private final boolean enabled;
 
@@ -41,10 +40,10 @@ public final class UserPrincipal implements UserDetails {
     }
 
     /**
-     * Crea el principal de seguridad a partir de una entidad de usuario persistida.
+     * Construye el principal de Spring Security a partir de un usuario.
      *
-     * @param user usuario del que se obtienen los datos de autenticación y autorización
-     * @return principal preparado para Spring Security
+     * @param user usuario persistido
+     * @return principal de Spring Security
      */
     static UserPrincipal from(User user) {
         return new UserPrincipal(
@@ -54,15 +53,6 @@ public final class UserPrincipal implements UserDetails {
                 user.getRole(),
                 user.isEnabled()
         );
-    }
-
-    /**
-     * Devuelve el único rol asignado al usuario.
-     *
-     * @return rol del usuario
-     */
-    public Role getRole() {
-        return role;
     }
 
     /**
@@ -76,7 +66,7 @@ public final class UserPrincipal implements UserDetails {
     }
 
     /**
-     * Devuelve el hash de contraseña únicamente para que Spring Security realice su comprobación.
+     * Devuelve el hash de la contraseña para que Spring Security verifique las credenciales.
      *
      * @return hash BCrypt de la contraseña
      */
@@ -87,9 +77,9 @@ public final class UserPrincipal implements UserDetails {
     }
 
     /**
-     * Devuelve el email que identifica al usuario durante la autenticación.
+     * Usa el correo electrónico como nombre de usuario en Spring Security.
      *
-     * @return email normalizado del usuario
+     * @return dirección de correo electrónico del usuario
      */
     @Override
     public String getUsername() {
@@ -97,9 +87,9 @@ public final class UserPrincipal implements UserDetails {
     }
 
     /**
-     * Indica si el usuario puede autenticarse en la aplicación.
+     * Indica si la cuenta está habilitada.
      *
-     * @return {@code true} si el usuario está habilitado; en caso contrario, {@code false}
+     * @return {@code true} para una cuenta habilitada y {@code false} para una cuenta deshabilitada
      */
     @Override
     public boolean isEnabled() {

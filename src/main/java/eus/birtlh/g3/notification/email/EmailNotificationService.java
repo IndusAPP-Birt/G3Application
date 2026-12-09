@@ -1,9 +1,7 @@
-package eus.birtlh.g3.notification;
+package eus.birtlh.g3.notification.email;
 
 /**
- * Puerto de salida para enviar notificaciones por correo electrónico.
- *
- * <p>Los módulos de negocio dependen de este contrato, no de un proveedor concreto como Gmail.</p>
+ * Servicio de envío de notificaciones por correo electrónico.
  */
 public interface EmailNotificationService {
 
@@ -11,6 +9,7 @@ public interface EmailNotificationService {
      * Envía un mensaje de correo electrónico.
      *
      * @param emailNotification mensaje que se desea enviar
+     * @throws org.springframework.mail.MailException si falla el envío del correo
      */
     void sendEmail(EmailNotification emailNotification);
 }

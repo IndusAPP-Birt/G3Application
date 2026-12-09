@@ -10,10 +10,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 /**
- * Servicio que carga usuarios para el proceso de autenticación de Spring Security.
- *
- * <p>Busca el usuario por su email y lo adapta a {@link UserPrincipal}, sin revelar si una
- * dirección concreta existe cuando no se encuentra.</p>
+ * Carga el principal de usuario para la autenticación de Spring Security.
  */
 @Service
 @RequiredArgsConstructor
@@ -23,11 +20,11 @@ public class UserSecurityDetailsService implements UserDetailsService {
     private final UserRepository userRepository;
 
     /**
-     * Obtiene el principal de seguridad asociado al email recibido durante la autenticación.
+     * Busca al usuario por su correo electrónico y construye su principal de seguridad.
      *
-     * @param email email normalizado que identifica al usuario
-     * @return principal de seguridad del usuario encontrado
-     * @throws UsernameNotFoundException si no existe un usuario con el email indicado
+     * @param email dirección de correo electrónico normalizada
+     * @return principal de Spring Security del usuario encontrado
+     * @throws UsernameNotFoundException si no existe un usuario con el correo electrónico indicado
      */
     @Override
     @Transactional(readOnly = true)
@@ -35,7 +32,7 @@ public class UserSecurityDetailsService implements UserDetailsService {
         return userRepository.findByEmail(email)
                 .map(UserPrincipal::from)
                 .orElseThrow(() -> new UsernameNotFoundException(
-                        "Credenciales inválidas."
+                        "Credenciales no válidas."
                 ));
     }
 }

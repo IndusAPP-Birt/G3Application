@@ -5,8 +5,8 @@ package eus.birtlh.g3.preventive.event;
  *
  * <p>Los consumidores identifican al destinatario por su ID y adaptan el mensaje al tipo de asignación.</p>
  *
- * @param preventiveId identificador del preventivo asignado
- * @param inspectorId identificador del inspector que recibe la asignación
+ * @param preventiveId ID del preventivo
+ * @param inspectorId ID del inspector asignado
  * @param reassignment indica si se sustituyó al inspector anterior
  */
 public record PreventiveAssignedEvent(

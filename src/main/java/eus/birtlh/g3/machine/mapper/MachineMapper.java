@@ -6,21 +6,17 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte entidades {@link Machine} persistidas en sus DTOs públicos de respuesta.
+ * Convierte máquinas en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class MachineMapper {
 
     /**
-     * Transforma una máquina persistida en su representación pública.
+     * Construye la respuesta de la máquina.
      *
-     * <p>El estado se expone como una opción de catálogo con un código estable y una descripción
-     * legible.</p>
-     *
-     * @param machine máquina que se desea exponer
-     * @return DTO público correspondiente a la máquina
-     * @throws IllegalArgumentException si la máquina es {@code null}, no está persistida o no
-     *                                  tiene estado
+     * @param machine máquina con ID y estado operativo
+     * @return datos de la máquina con el código y la descripción de su estado operativo
+     * @throws IllegalArgumentException si la máquina es nula, carece de ID o carece de estado operativo
      */
     public static MachineResponse toResponse(Machine machine) {
         if (machine == null) {
@@ -28,7 +24,7 @@ public final class MachineMapper {
         }
 
         if (machine.getId() == null) {
-            throw new IllegalArgumentException("La máquina debe estar persistida.");
+            throw new IllegalArgumentException("La máquina debe tener un ID.");
         }
 
         return new MachineResponse(

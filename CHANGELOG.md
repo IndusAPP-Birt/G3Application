@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+### Added
+
+- Añadidas pruebas automatizadas del módulo de usuarios para cubrir persistencia, validación,
+  permisos y flujos de autenticación y restablecimiento de contraseña.
+
+### Changed
+
+- Los avisos de asignación de técnico y de traspaso de inspector responsable incluyen el código
+  de la incidencia, la máquina, el preventivo de origen, la gravedad y quién realizó el cambio.
+- Los avisos de asignación y reasignación de preventivos incluyen el código del preventivo, la
+  máquina, la fecha de vencimiento y el administrador que realizó la asignación.
+- El correo de bloqueo temporal de inicio de sesión muestra el inicio y el fin del bloqueo en
+  hora peninsular española.
+- Los avisos de incidencias y preventivos comparten un listener por evento. Los textos de correo
+  y Telegram se mantienen en plantillas por canal.
+- La generación automática de preventivos se ejecuta cada cinco minutos por defecto.
+
 ## [0.4.0] - 2026-12-08
 
 ### Changed

@@ -1,0 +1,10 @@
+Se han bloqueado temporalmente los intentos de inicio de sesión para el correo
+electrónico y la dirección IP indicados. Se superó el límite de intentos fallidos.
+
+Datos del intento
+- Correo electrónico: %s
+- Dirección IP: %s
+
+Duración del bloqueo (hora peninsular española)
+- Inicio: %s
+- Fin: %s

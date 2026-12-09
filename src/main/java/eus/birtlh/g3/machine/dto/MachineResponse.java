@@ -1,30 +1,29 @@
 package eus.birtlh.g3.machine.dto;
 
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
+import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Datos públicos de una máquina industrial persistida, expuestos por la API.
+ * Datos de una máquina industrial devueltos por la API.
  *
- * <p>Incluye la información identificativa, técnica y de estado necesaria para consultar una
- * máquina, sin incorporar datos de sus futuros planes preventivos ni de sus ejecuciones.</p>
- *
- * @param id identificador único de la máquina
- * @param assetCode código patrimonial único de la máquina
- * @param name nombre descriptivo de la máquina
- * @param manufacturer fabricante de la máquina; puede ser {@code null}
- * @param model modelo de la máquina; puede ser {@code null}
- * @param serialNumber número de serie de la máquina; puede ser {@code null}
- * @param location ubicación actual de la máquina; puede ser {@code null}
+ * @param id             ID de la máquina
+ * @param assetCode      código patrimonial único de la máquina
+ * @param name           nombre descriptivo de la máquina
+ * @param manufacturer   fabricante de la máquina, opcional
+ * @param model          modelo de la máquina, opcional
+ * @param serialNumber   número de serie de la máquina, opcional
+ * @param location       ubicación de la máquina, opcional
  * @param commissionedAt fecha de puesta en servicio de la máquina
- * @param status estado operativo actual de la máquina como opción de catálogo
- * @param createdAt fecha de creación del registro de la máquina
- * @param updatedAt fecha de última actualización del registro de la máquina
+ * @param status         estado operativo de la máquina, con su código y descripción
+ * @param createdAt      instante de creación del registro de la máquina
+ * @param updatedAt      instante de la última actualización del registro de la máquina
  */
 public record MachineResponse(
         long id,
+        @Schema(description = "Código patrimonial único de la máquina.", example = "MAQ-0001")
         String assetCode,
         String name,
         String manufacturer,
@@ -32,6 +31,7 @@ public record MachineResponse(
         String serialNumber,
         String location,
         LocalDate commissionedAt,
+        @Schema(description = "Estado operativo de la máquina, con su código y descripción.")
         CatalogOptionResponse status,
         Instant createdAt,
         Instant updatedAt

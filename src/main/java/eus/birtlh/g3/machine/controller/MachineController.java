@@ -11,8 +11,13 @@ import eus.birtlh.g3.machine.dto.CreateMachineRequest;
 import eus.birtlh.g3.machine.dto.UpdateAssetCodeRequest;
 import eus.birtlh.g3.machine.dto.UpdateMachineRequest;
 import eus.birtlh.g3.machine.dto.MachineResponse;
+import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
+import eus.birtlh.g3.machine.exception.MachineNotFoundException;
+import eus.birtlh.g3.machine.exception.SerialNumberAlreadyInUseException;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -26,14 +31,11 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.util.List;
 
 /**
- * Controlador REST que expone las operaciones HTTP sobre máquinas industriales.
- *
- * <p>Delega los casos de uso en {@link MachineService} y devuelve sus resultados mediante el
- * contrato estándar {@link ApiSuccessResponse}.</p>
+ * Controlador REST para la consulta y gestión de máquinas industriales.
  */
 @Tag(
         name = "Máquinas",
-        description = "Consulta y gestión de los activos industriales de la aplicación."
+        description = "Consulta, registro y actualización de máquinas industriales."
 )
 @RestController
 @RequestMapping("/api/machines")
@@ -43,30 +45,32 @@ public class MachineController {
     private final MachineService machineService;
 
     /**
-     * Obtiene los estados operativos disponibles para su selección en la API.
+     * Obtiene el catálogo de estados operativos de las máquinas.
      *
-     * @return respuesta HTTP 200 con las opciones de catálogo de estados y su marca temporal
+     * @return respuesta HTTP 200 con la lista de estados operativos, cada uno con su código y descripción
      */
     @Operation(
-            summary = "Obtiene los estados de máquinas",
-            description = "Devuelve el catálogo de estados operativos disponibles para las máquinas."
+            summary = "Obtiene los estados operativos disponibles",
+            description = "Permite consultar los estados operativos admitidos por la API."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Estados de máquinas obtenidos correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la lista de estados operativos con su código y descripción."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    )
+            }
+    )
     @GetMapping("/statuses")
     public ResponseEntity<ApiSuccessResponse<List<CatalogOptionResponse>>> listAllStatuses() {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         machineService.getAllStatuses(),
-                        "Estados de máquinas obtenidos correctamente."
+                        "Estados operativos obtenidos correctamente."
                 )
         );
     }
@@ -74,18 +78,18 @@ public class MachineController {
     /**
      * Obtiene una página de máquinas registradas.
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de máquinas por página
-     * @return respuesta HTTP 200 con la página de máquinas y su marca temporal
+     * @return respuesta HTTP 200 con una página de máquinas registradas
      */
     @Operation(
-            summary = "Obtiene máquinas paginadas",
-            description = "Devuelve una página de máquinas registradas ordenada por identificador."
+            summary = "Lista máquinas",
+            description = "Permite consultar las máquinas registradas por orden ascendente de ID."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Máquinas obtenidas correctamente."
+                    description = "Devuelve una página de máquinas registradas."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -99,7 +103,7 @@ public class MachineController {
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findAllMachines(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -136,41 +140,44 @@ public class MachineController {
     }
 
     /**
-     * Obtiene una máquina por su identificador.
+     * Obtiene una máquina por su ID.
      *
-     * @param id identificador positivo de la máquina solicitada
-     * @return respuesta HTTP 200 con la máquina y su marca temporal
+     * @param id ID positivo de la máquina solicitada
+     * @return respuesta HTTP 200 con los datos de la máquina encontrada
+     * @throws MachineNotFoundException si no existe una máquina con el ID indicado
      */
     @Operation(
-            summary = "Obtiene una máquina por identificador",
-            description = "Devuelve los datos de la máquina solicitada."
+            summary = "Obtiene una máquina por ID",
+            description = "Permite consultar los datos de una máquina registrada."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Máquina obtenida correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El identificador no es válido."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe una máquina con el identificador indicado."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve los datos de la máquina encontrada."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID debe ser un número entero mayor que cero."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe una máquina con el ID indicado."
+                    )
+            }
+    )
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<MachineResponse>> findMachineById(
             @Parameter(
-                    description = "Identificador técnico de la máquina.",
+                    description = "ID de la máquina que se consulta.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id
     ) {
         return ResponseEntity.ok(
@@ -184,52 +191,54 @@ public class MachineController {
     /**
      * Obtiene una página de máquinas cuyo código patrimonial contiene el texto indicado.
      *
-     * <p>El término se elimina de espacios exteriores antes de delegar la búsqueda, que no
-     * distingue entre mayúsculas y minúsculas.</p>
+     * <p>Se eliminan los espacios al principio y al final del texto antes de buscar.
+     * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
-     * @param assetCode texto parcial obligatorio con el que filtrar el código patrimonial
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @return respuesta HTTP 200 con la página de máquinas coincidentes y su marca temporal
+     * @param assetCode texto de búsqueda del código patrimonial
+     * @param page      número de página. La primera página es la 0.
+     * @param size      número de máquinas por página
+     * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Busca máquinas por código patrimonial",
             description = """
-                Devuelve máquinas cuyo código patrimonial contiene el texto indicado.
-                La búsqueda no distingue entre mayúsculas y minúsculas.
-                """
+                    Devuelve una página de máquinas cuyo código patrimonial contiene el texto indicado,
+                    sin distinguir entre mayúsculas y minúsculas.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Máquinas obtenidas correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El código patrimonial o la paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Los parámetros de búsqueda o paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    )
+            }
+    )
     @GetMapping("/by-asset-code")
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findMachinesByAssetCode(
             @Parameter(
-                    description = "Texto parcial del código patrimonial.",
-                    example = "MAQ-0001"
+                    description = "Texto de búsqueda del código patrimonial.",
+                    example = "MAQ-00"
             )
             @RequestParam("assetCode")
-            @NotBlank(message = "El código patrimonial es obligatorio.")
+            @NotBlank(message = "El texto de búsqueda del código patrimonial es obligatorio.")
             @Size(
                     min = MachineValidationConstraints.MIN_ASSET_CODE_LENGTH,
                     max = MachineValidationConstraints.MAX_ASSET_CODE_LENGTH,
-                    message = "El código patrimonial debe tener entre {min} y {max} caracteres."
+                    message = "El texto de búsqueda del código patrimonial debe tener entre {min} y {max} caracteres."
             )
             String assetCode,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -271,52 +280,54 @@ public class MachineController {
     /**
      * Obtiene una página de máquinas cuyo número de serie contiene el texto indicado.
      *
-     * <p>El término se elimina de espacios exteriores antes de delegar la búsqueda, que no
-     * distingue entre mayúsculas y minúsculas.</p>
+     * <p>Se eliminan los espacios al principio y al final del texto antes de buscar.
+     * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
-     * @param serialNumber texto parcial obligatorio con el que filtrar el número de serie
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @return respuesta HTTP 200 con la página de máquinas coincidentes y su marca temporal
+     * @param serialNumber texto de búsqueda del número de serie
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de máquinas por página
+     * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Busca máquinas por número de serie",
             description = """
-                Devuelve máquinas cuyo número de serie contiene el texto indicado.
-                La búsqueda no distingue entre mayúsculas y minúsculas.
-                """
+                    Devuelve una página de máquinas cuyo número de serie contiene el texto indicado,
+                    sin distinguir entre mayúsculas y minúsculas.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Máquinas obtenidas correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El número de serie o la paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Los parámetros de búsqueda o paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    )
+            }
+    )
     @GetMapping("/by-serial-number")
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findMachinesBySerialNumber(
             @Parameter(
-                    description = "Texto parcial del número de serie.",
-                    example = "SN-MAQ-0001"
+                    description = "Texto de búsqueda del número de serie.",
+                    example = "SN-MAQ-00"
             )
             @RequestParam("serialNumber")
-            @NotBlank(message = "El número de serie es obligatorio.")
+            @NotBlank(message = "El texto de búsqueda del número de serie es obligatorio.")
             @Size(
                     min = MachineValidationConstraints.MIN_SERIAL_NUMBER_LENGTH,
                     max = MachineValidationConstraints.MAX_SERIAL_NUMBER_LENGTH,
-                    message = "El número de serie debe tener entre {min} y {max} caracteres."
+                    message = "El texto de búsqueda del número de serie debe tener entre {min} y {max} caracteres."
             )
             String serialNumber,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -359,39 +370,41 @@ public class MachineController {
      * Obtiene una página de máquinas según su estado operativo.
      *
      * @param status estado obligatorio con el que filtrar las máquinas
-     * @param page índice de página basado en cero
-     * @param size número de máquinas por página
-     * @return respuesta HTTP 200 con la página de máquinas y su marca temporal
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de máquinas por página
+     * @return respuesta HTTP 200 con una página de máquinas con el estado indicado, que puede estar vacía
      */
     @Operation(
             summary = "Filtra máquinas por estado operativo",
             description = "Devuelve una página de máquinas con el estado operativo indicado."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Máquinas obtenidas correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El estado o los parámetros de paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El código del estado operativo o los parámetros de paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    )
+            }
+    )
     @GetMapping("/by-status")
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findMachinesByStatus(
             @Parameter(
-                    description = "Estado operativo por el que se filtran las máquinas.",
+                    description = "Código del estado operativo. Los códigos disponibles se pueden consultar en `/api/machines/statuses`.",
                     example = "ACTIVE"
             )
             @RequestParam("status")
             MachineStatus status,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -431,40 +444,49 @@ public class MachineController {
     }
 
     /**
-     * Registra una máquina a partir de una solicitud administrativa validada.
+     * Registra una máquina industrial en estado inicial {@link MachineStatus#ACTIVE}.
      *
-     * @param request datos de la máquina que se desea registrar
+     * @param request código patrimonial, nombre, fecha de puesta en servicio y datos opcionales de la máquina
      * @return respuesta HTTP 201 con la máquina creada y la cabecera {@code Location} del recurso
+     * @throws AssetCodeAlreadyInUseException    si el código patrimonial ya está en uso
+     * @throws SerialNumberAlreadyInUseException si el número de serie ya está en uso
      */
     @Operation(
             summary = "Registra una máquina",
             description = """
-                Crea una máquina industrial con un código patrimonial único.
-                El código se normaliza a mayúsculas antes de persistirse.
-                """
+                    Un administrador registra una máquina con un código patrimonial único.
+                    La máquina se crea en estado `ACTIVE`. El código patrimonial se normaliza a mayúsculas.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Máquina creada correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El cuerpo de la solicitud contiene datos inválidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "El código patrimonial o el número de serie ya están en uso."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "201",
+                            description = "Devuelve los datos de la máquina creada.",
+                            headers = @Header(
+                                    name = "Location",
+                                    description = "URL de la máquina creada.",
+                                    schema = @Schema(type = "string", format = "uri")
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El cuerpo de la solicitud contiene datos inválidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "El código patrimonial o el número de serie ya están en uso."
+                    )
+            }
+    )
     @PostMapping
     public ResponseEntity<ApiSuccessResponse<MachineResponse>> createMachine(
             @Valid
@@ -487,56 +509,60 @@ public class MachineController {
     }
 
     /**
-     * Actualiza los datos administrativos ordinarios de una máquina.
+     * Actualiza los datos y el estado operativo de una máquina.
      *
-     * <p>El código patrimonial se corrige mediante un caso de uso independiente y la fecha de
-     * puesta en servicio permanece inmutable.</p>
+     * <p>Se conservan el código patrimonial y la fecha de puesta en servicio.</p>
      *
-     * @param id identificador positivo de la máquina que se desea actualizar
-     * @param request datos actualizables que sustituyen los datos actuales de la máquina
-     * @return respuesta HTTP 200 con la máquina actualizada y su marca temporal
+     * @param id      ID positivo de la máquina que se actualiza
+     * @param request nombre, fabricante, modelo, número de serie, ubicación y estado operativo
+     * @return respuesta HTTP 200 con los datos de la máquina actualizada
+     * @throws MachineNotFoundException          si no existe una máquina con el ID indicado
+     * @throws SerialNumberAlreadyInUseException si el número de serie ya está en uso
      */
     @Operation(
             summary = "Actualiza una máquina",
             description = """
-                Sustituye los datos administrativos ordinarios de una máquina.
-                No modifica el código patrimonial ni la fecha de puesta en servicio.
-                """
+                    Actualiza el nombre, el fabricante, el modelo, el número de serie, la ubicación
+                    y el estado operativo de la máquina. Los campos opcionales omitidos quedan sin valor.
+                    Se conservan el código patrimonial y la fecha de puesta en servicio.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Máquina actualizada correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El identificador o el cuerpo de la solicitud no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe una máquina con el identificador indicado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "El número de serie ya pertenece a otra máquina."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve los datos de la máquina actualizada."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe una máquina con el ID indicado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "El número de serie ya pertenece a otra máquina."
+                    )
+            }
+    )
     @PutMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<MachineResponse>> updateMachine(
             @Parameter(
-                    description = "Identificador técnico de la máquina que se actualiza.",
+                    description = "ID de la máquina que se actualiza.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid
@@ -551,53 +577,57 @@ public class MachineController {
     }
 
     /**
-     * Corrige el código patrimonial de una máquina mediante un caso de uso específico.
+     * Corrige el código patrimonial de una máquina.
      *
-     * @param id identificador positivo de la máquina cuyo código se desea corregir
-     * @param request solicitud con el nuevo código patrimonial normalizado y validado
-     * @return respuesta HTTP 200 con la máquina actualizada y su marca temporal
+     * @param id      ID positivo de la máquina cuyo código patrimonial se corrige
+     * @param request nuevo código patrimonial de la máquina
+     * @return respuesta HTTP 200 con los datos de la máquina y su código patrimonial actualizado
+     * @throws MachineNotFoundException       si no existe una máquina con el ID indicado
+     * @throws AssetCodeAlreadyInUseException si el código patrimonial ya está en uso
      */
     @Operation(
             summary = "Corrige el código patrimonial de una máquina",
             description = """
-                Sustituye exclusivamente el código patrimonial de la máquina.
-                El nuevo código se normaliza a mayúsculas.
-                """
+                    Actualiza únicamente el código patrimonial de la máquina.
+                    El código recibido se normaliza a mayúsculas.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Código patrimonial actualizado correctamente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El identificador o el nuevo código patrimonial no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe una máquina con el identificador indicado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "El código patrimonial ya pertenece a otra máquina."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve los datos de la máquina con el código patrimonial actualizado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe una máquina con el ID indicado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "El código patrimonial ya pertenece a otra máquina."
+                    )
+            }
+    )
     @PutMapping("/{id}/asset-code")
     public ResponseEntity<ApiSuccessResponse<MachineResponse>> updateMachineAssetCode(
             @Parameter(
-                    description = "Identificador técnico de la máquina cuyo código se corrige.",
+                    description = "ID de la máquina cuyo código patrimonial se corrige.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid
