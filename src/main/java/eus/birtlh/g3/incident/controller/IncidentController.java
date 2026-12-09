@@ -30,10 +30,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 import java.util.List;
 
 /**
- * Controlador REST que expone las consultas y operaciones del ciclo de trabajo de incidencias.
- *
- * <p>Delega los casos de uso en {@link IncidentService} y devuelve sus resultados mediante el
- * contrato estándar {@link ApiSuccessResponse}.</p>
+ * Expone las consultas y las operaciones de gestión de incidencias.
  */
 @Tag(
         name = "Incidencias",
@@ -49,7 +46,7 @@ public class IncidentController {
     /**
      * Obtiene los niveles de gravedad disponibles para su selección en la API.
      *
-     * @return respuesta HTTP 200 con las opciones de catálogo de gravedad y su marca temporal
+     * @return respuesta HTTP 200 con las opciones de catálogo de gravedad
      */
     @Operation(
             summary = "Obtiene los niveles de gravedad de incidencias",
@@ -58,7 +55,7 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Niveles de gravedad obtenidos correctamente."
+                    description = "Devuelve la lista de niveles de gravedad con su código y descripción."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -66,7 +63,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere un rol autorizado."
+                    description = "La operación requiere el rol de administrador, inspector o técnico de mantenimiento."
             )
     })
     @GetMapping("/severities")
@@ -82,7 +79,7 @@ public class IncidentController {
     /**
      * Obtiene los estados de incidencias disponibles para su selección en la API.
      *
-     * @return respuesta HTTP 200 con las opciones de catálogo de estados y su marca temporal
+     * @return respuesta HTTP 200 con las opciones de catálogo de estados
      */
     @Operation(
             summary = "Obtiene los estados de incidencias",
@@ -91,7 +88,7 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Estados de incidencias obtenidos correctamente."
+                    description = "Devuelve la lista de estados con su código y descripción."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -99,7 +96,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere un rol autorizado."
+                    description = "La operación requiere el rol de administrador, inspector o técnico de mantenimiento."
             )
     })
     @GetMapping("/statuses")
@@ -107,7 +104,7 @@ public class IncidentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         incidentService.getAllStatuses(),
-                        "Estados obtenidos correctamente."
+                        "Estados de incidencias obtenidos correctamente."
                 )
         );
     }
@@ -115,18 +112,18 @@ public class IncidentController {
     /**
      * Obtiene una página de incidencias registradas.
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
             summary = "Obtiene incidencias paginadas",
-            description = "Devuelve una página de incidencias ordenada por identificador."
+            description = "Devuelve una página de incidencias ordenada por ID."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -144,7 +141,7 @@ public class IncidentController {
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findAllIncidents(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -181,29 +178,29 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su identificador.
+     * Obtiene el detalle de una incidencia por su ID.
      *
-     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
+     * <p>La respuesta incluye las actuaciones registradas en orden cronológico. Puede
      * consultarla administración, el inspector que la comunicó, el responsable vigente o el
      * técnico asignado.</p>
      *
-     * @param id identificador positivo de la incidencia solicitada
+     * @param id  ID de la incidencia solicitada
      * @param jwt token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con el detalle de la incidencia y su marca temporal
+     * @return respuesta HTTP 200 con el detalle de la incidencia
      */
     @Operation(
-            summary = "Obtiene el detalle de una incidencia",
-            description = "Devuelve la incidencia solicitada con sus actuaciones de trabajo en orden cronológico. "
+            summary = "Obtiene el detalle de una incidencia por ID",
+            description = "Devuelve la incidencia solicitada con sus actuaciones en orden cronológico. "
                     + "Pueden consultarla administración, el inspector que la comunicó, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia obtenida correctamente."
+                    description = "Devuelve el detalle de la incidencia y sus actuaciones en orden cronológico."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador no es válido."
+                    description = "El ID debe ser un número entero mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -215,17 +212,17 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe una incidencia con el identificador indicado."
+                    description = "No existe la incidencia indicada o el usuario autenticado."
             )
     })
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentById(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @AuthenticationPrincipal
@@ -240,30 +237,30 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su código de negocio.
+     * Obtiene el detalle de una incidencia por su código funcional.
      *
-     * <p>La respuesta incluye las actuaciones de trabajo registradas en orden cronológico. Puede
+     * <p>La respuesta incluye las actuaciones registradas en orden cronológico. Puede
      * consultarla administración, el inspector que la comunicó, el responsable vigente o el
      * técnico asignado.
      * El código admite mayúsculas o minúsculas y se normaliza en el servicio.</p>
      *
-     * @param incidentCode código de negocio con el formato {@code INC} seguido de siete dígitos
+     * @param incidentCode código funcional con el formato {@code INC} seguido de siete dígitos
      * @param jwt          token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con el detalle de la incidencia y su marca temporal
+     * @return respuesta HTTP 200 con el detalle de la incidencia
      */
     @Operation(
-            summary = "Obtiene una incidencia por código",
-            description = "Devuelve el detalle de una incidencia y sus actuaciones a partir de su código de negocio. "
+            summary = "Obtiene el detalle de una incidencia por código funcional",
+            description = "Devuelve el detalle de una incidencia y sus actuaciones a partir de su código funcional. "
                     + "Pueden consultarla administración, el inspector que la comunicó, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia obtenida correctamente."
+                    description = "Devuelve el detalle de la incidencia y sus actuaciones en orden cronológico."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código de incidencia no tiene el formato válido."
+                    description = "El código debe tener el formato INC seguido de siete dígitos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -275,13 +272,13 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe una incidencia con el código indicado."
+                    description = "No existe la incidencia indicada o el usuario autenticado."
             )
     })
     @GetMapping("/by-code/{incidentCode}")
     public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentByCode(
             @Parameter(
-                    description = "Código de negocio de la incidencia: INC seguido de siete dígitos.",
+                    description = "Código funcional de la incidencia: INC seguido de siete dígitos.",
                     example = "INC0004323"
             )
             @PathVariable
@@ -306,24 +303,24 @@ public class IncidentController {
      * Obtiene una actuación desde la URL devuelta en {@code Location} con los permisos
      * de lectura de la incidencia.
      *
-     * @param id identificador positivo de la incidencia
-     * @param actionId identificador positivo de la actuación dentro de la incidencia
-     * @param jwt token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con la actuación solicitada y su marca temporal
+     * @param id       ID de la incidencia
+     * @param actionId ID de la actuación dentro de la incidencia
+     * @param jwt      token JWT del usuario autenticado
+     * @return respuesta HTTP 200 con la actuación solicitada
      */
     @Operation(
-            summary = "Obtiene una actuación por identificador",
+            summary = "Obtiene una actuación por ID",
             description = "Consulta una actuación de la incidencia indicada. Disponible para administración, " +
                     "el inspector que comunicó la incidencia, el responsable vigente y el técnico asignado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Actuación obtenida correctamente."
+                    description = "Devuelve la actuación solicitada con su autor y fecha de registro."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los identificadores deben ser enteros positivos."
+                    description = "Los ID deben ser números enteros mayores que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -340,14 +337,14 @@ public class IncidentController {
     })
     @GetMapping("/{id}/actions/{actionId}")
     public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> findIncidentActionById(
-            @Parameter(description = "Identificador técnico de la incidencia.", example = "1")
+            @Parameter(description = "ID de la incidencia.", example = "1")
             @PathVariable
-            @Positive(message = "El identificador de la incidencia debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
-            @Parameter(description = "Identificador técnico de la actuación.", example = "1")
+            @Parameter(description = "ID de la actuación.", example = "1")
             @PathVariable
-            @Positive(message = "El identificador de la actuación debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long actionId,
 
             @AuthenticationPrincipal
@@ -365,8 +362,8 @@ public class IncidentController {
      * Obtiene una actuación por su código funcional con los permisos de lectura de su incidencia.
      *
      * @param incidentActionCode código con el prefijo {@code ACT} seguido de siete dígitos
-     * @param jwt token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con la actuación solicitada y su marca temporal
+     * @param jwt                token JWT del usuario autenticado
+     * @return respuesta HTTP 200 con la actuación solicitada
      */
     @Operation(
             summary = "Obtiene una actuación por código funcional",
@@ -376,11 +373,11 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Actuación obtenida correctamente."
+                    description = "Devuelve la actuación solicitada con su autor y fecha de registro."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código funcional tiene un formato inválido."
+                    description = "El código debe tener el formato ACT seguido de siete dígitos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -392,7 +389,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe una actuación con el código indicado o no existe el usuario autenticado."
+                    description = "No existe la actuación indicada o el usuario autenticado."
             )
     })
     @GetMapping("/actions/by-code/{incidentActionCode}")
@@ -422,22 +419,19 @@ public class IncidentController {
     /**
      * Obtiene una página de incidencias asignadas al técnico autenticado.
      *
-     * <p>El correo del técnico se obtiene del sujeto del JWT, por lo que la petición no admite un
-     * identificador de técnico modificable por el cliente.</p>
-     *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @param jwt token JWT del técnico autenticado
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @param jwt  token JWT del técnico autenticado
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
-            summary = "Obtiene mis incidencias asignadas",
+            summary = "Obtiene las incidencias asignadas al técnico autenticado",
             description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento autenticado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -455,7 +449,7 @@ public class IncidentController {
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByAssignedTechnicianEmail(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -504,10 +498,10 @@ public class IncidentController {
     /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @param technicianId identificador positivo del técnico asignado a las incidencias
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de incidencias por página
+     * @param technicianId ID del técnico asignado a las incidencias
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
             summary = "Filtra incidencias por técnico asignado",
@@ -516,11 +510,11 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador del técnico o los parámetros de paginación no son válidos."
+                    description = "El ID del técnico o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -534,7 +528,7 @@ public class IncidentController {
     @GetMapping("/by-technician/{technicianId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByAssignedTechnicianId(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -566,11 +560,11 @@ public class IncidentController {
             int size,
 
             @Parameter(
-                    description = "Identificador técnico del técnico de mantenimiento asignado.",
-                    example = "3"
+                    description = "ID del técnico de mantenimiento asignado.",
+                    example = "10"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long technicianId
     ) {
         return ResponseEntity.ok(
@@ -588,22 +582,19 @@ public class IncidentController {
     /**
      * Obtiene una página de incidencias comunicadas por el inspector autenticado.
      *
-     * <p>El correo del inspector se obtiene del sujeto del JWT, por lo que la petición no admite
-     * un identificador de inspector modificable por el cliente.</p>
-     *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @param jwt token JWT del inspector autenticado
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @param jwt  token JWT del inspector autenticado
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
-            summary = "Obtiene las incidencias comunicadas por mí",
+            summary = "Obtiene las incidencias comunicadas por el inspector autenticado",
             description = "Devuelve una página de incidencias comunicadas por el inspector autenticado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -621,7 +612,7 @@ public class IncidentController {
     @GetMapping("/reported-by-me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByReportedByInspectorEmail(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -670,23 +661,23 @@ public class IncidentController {
     /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @param inspectorId identificador positivo del inspector que comunicó las incidencias
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @param page        número de página. La primera página es la 0.
+     * @param size        número de incidencias por página
+     * @param inspectorId ID del inspector que comunicó las incidencias
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
-            summary = "Filtra incidencias por inspector comunicante",
+            summary = "Filtra incidencias por el inspector que las comunicó",
             description = "Devuelve una página de incidencias comunicadas por el inspector indicado."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador del inspector o los parámetros de paginación no son válidos."
+                    description = "El ID del inspector o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -700,7 +691,7 @@ public class IncidentController {
     @GetMapping("/by-reporter/{inspectorId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByReportedByInspectorId(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -732,11 +723,11 @@ public class IncidentController {
             int size,
 
             @Parameter(
-                    description = "Identificador técnico del inspector que comunicó las incidencias.",
-                    example = "2"
+                    description = "ID del inspector que comunicó las incidencias.",
+                    example = "6"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long inspectorId
     ) {
         return ResponseEntity.ok(
@@ -755,9 +746,9 @@ public class IncidentController {
      * Obtiene una página de incidencias filtradas por estado.
      *
      * @param status estado por el que se filtran las incidencias
-     * @param page   índice de página basado en cero
+     * @param page   número de página. La primera página es la 0.
      * @param size   número de incidencias por página
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
             summary = "Filtra incidencias por estado",
@@ -766,7 +757,7 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -791,7 +782,7 @@ public class IncidentController {
             IncidentStatus status,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -834,9 +825,9 @@ public class IncidentController {
      * Obtiene una página de incidencias filtradas por gravedad.
      *
      * @param severity nivel de gravedad por el que se filtran las incidencias
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @return respuesta HTTP 200 con la página de incidencias y su marca temporal
+     * @param page     número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
+     * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
             summary = "Filtra incidencias por gravedad",
@@ -845,7 +836,7 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencias obtenidas correctamente."
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -861,7 +852,7 @@ public class IncidentController {
             )
     })
     @GetMapping("/by-severity")
-    public  ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsBySeverity(
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsBySeverity(
             @Parameter(
                     description = "Nivel de gravedad por el que filtrar.",
                     example = "HIGH"
@@ -870,7 +861,7 @@ public class IncidentController {
             IncidentSeverity severity,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -913,28 +904,26 @@ public class IncidentController {
      * Asigna un técnico de mantenimiento a una incidencia abierta o cambia el técnico de una
      * incidencia asignada o en curso.
      *
-     * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
-     * el responsable de la incidencia y que el técnico seleccionado esté habilitado.</p>
-     *
-     * @param id identificador positivo de la incidencia que se asigna
-     * @param request identificador validado del técnico de mantenimiento
-     * @param jwt token JWT del inspector autenticado
-     * @return respuesta HTTP 200 con la incidencia actualizada y su marca temporal
+     * @param id      ID de la incidencia que se asigna
+     * @param request solicitud con el ID del técnico de mantenimiento
+     * @param jwt     token JWT del inspector autenticado
+     * @return respuesta HTTP 200 con la incidencia actualizada
      */
     @Operation(
             summary = "Asigna o reasigna el técnico de una incidencia",
             description = "El inspector responsable puede asignar un técnico habilitado en OPEN "
                     + "o cambiarlo en ASSIGNED o IN_PROGRESS. La reasignación conserva el estado, "
-                    + "la fecha de inicio, las actuaciones y sus autores."
+                    + "la fecha de inicio, las actuaciones y sus autores. "
+                    + "Repetir la petición con el mismo técnico habilitado conserva las fechas y evita avisos duplicados."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia con el técnico vigente. Repetir la petición con el mismo técnico habilitado conserva las fechas y evita avisos duplicados."
+                    description = "Devuelve la incidencia con el técnico asignado vigente."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Identificador o solicitud inválidos, usuario sin rol de técnico de mantenimiento o técnico deshabilitado."
+                    description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un técnico de mantenimiento habilitado."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -956,11 +945,11 @@ public class IncidentController {
     @PutMapping("/{id}/assignment")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> assignMaintenanceTechnicianToIncident(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid
@@ -984,9 +973,9 @@ public class IncidentController {
     /**
      * Cambia el inspector responsable de una incidencia que todavía no está cerrada.
      *
-     * @param id identificador de la incidencia
-     * @param request identificador validado del inspector entrante
-     * @param jwt token JWT del administrador autenticado
+     * @param id      ID de la incidencia
+     * @param request solicitud con el ID del nuevo inspector responsable
+     * @param jwt     token JWT del administrador autenticado
      * @return respuesta HTTP 200 con la incidencia y su inspector responsable vigente
      */
     @Operation(
@@ -996,8 +985,8 @@ public class IncidentController {
                     + "Solicitar el inspector vigente conserva la asignación y evita otro aviso."
     )
     @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Incidencia con el inspector responsable vigente."),
-            @ApiResponse(responseCode = "400", description = "Solicitud inválida o inspector sin el rol requerido o deshabilitado."),
+            @ApiResponse(responseCode = "200", description = "Devuelve la incidencia con el inspector responsable vigente."),
+            @ApiResponse(responseCode = "400", description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un inspector habilitado."),
             @ApiResponse(responseCode = "401", description = "No se ha proporcionado un JWT válido."),
             @ApiResponse(responseCode = "403", description = "La operación requiere el rol de administrador."),
             @ApiResponse(responseCode = "404", description = "No existe la incidencia, el inspector o el administrador autenticado."),
@@ -1005,8 +994,9 @@ public class IncidentController {
     })
     @PutMapping("/{id}/responsible-inspector")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> reassignResponsibleInspector(
+            @Parameter(description = "ID de la incidencia.", example = "1")
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid
@@ -1018,7 +1008,7 @@ public class IncidentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         incidentService.reassignResponsibleInspector(id, request.inspectorId(), jwt.getSubject()),
-                        "Inspector responsable registrado correctamente."
+                        "Inspector responsable actualizado correctamente."
                 )
         );
     }
@@ -1026,12 +1016,9 @@ public class IncidentController {
     /**
      * Inicia la reparación de una incidencia asignada.
      *
-     * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
-     * comprueba que sea el técnico actualmente asignado a la incidencia.</p>
-     *
-     * @param id identificador positivo de la incidencia que se inicia
+     * @param id  ID de la incidencia que se inicia
      * @param jwt token JWT del técnico de mantenimiento autenticado
-     * @return respuesta HTTP 200 con la incidencia iniciada y su marca temporal
+     * @return respuesta HTTP 200 con la incidencia iniciada
      */
     @Operation(
             summary = "Inicia una incidencia asignada",
@@ -1040,11 +1027,11 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia iniciada correctamente."
+                    description = "Devuelve la incidencia en progreso con su fecha de inicio."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador no es válido."
+                    description = "El ID debe ser un número entero mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -1052,7 +1039,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento o la incidencia no está asignada al técnico autenticado."
+                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -1066,11 +1053,11 @@ public class IncidentController {
     @PutMapping("/{id}/start")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> startIncident(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @AuthenticationPrincipal
@@ -1087,15 +1074,10 @@ public class IncidentController {
     /**
      * Registra una actuación realizada durante la reparación de una incidencia.
      *
-     * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
-     * comprueba que sea el técnico asignado y que la incidencia esté en progreso. La respuesta
-     * incluye HTTP 201, el código funcional generado y la cabecera {@code Location} para
-     * consultar la actuación por ID.</p>
-     *
-     * @param id identificador positivo de la incidencia sobre la que se registra el trabajo
+     * @param id      ID de la incidencia sobre la que se registra el trabajo
      * @param request descripción validada del trabajo realizado
-     * @param jwt token JWT del técnico de mantenimiento autenticado
-     * @return respuesta HTTP 201 con la actuación creada, su marca temporal y su ubicación
+     * @param jwt     token JWT del técnico de mantenimiento autenticado
+     * @return respuesta HTTP 201 con la actuación creada y su URL en la cabecera {@code Location}
      */
     @Operation(
             summary = "Registra una actuación en una incidencia",
@@ -1105,7 +1087,7 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "Actuación registrada correctamente.",
+                    description = "Devuelve la actuación registrada.",
                     headers = @Header(
                             name = "Location",
                             description = "URL de consulta de la actuación creada dentro de su incidencia.",
@@ -1114,7 +1096,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador o la solicitud no son válidos."
+                    description = "El ID o el cuerpo de la solicitud no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -1122,7 +1104,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento o la incidencia no está asignada al técnico autenticado."
+                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -1136,11 +1118,11 @@ public class IncidentController {
     @PostMapping("/{id}/actions")
     public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> recordWorkPerformed(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid
@@ -1163,7 +1145,7 @@ public class IncidentController {
         ).body(
                 ApiSuccessResponse.success(
                         incidentAction,
-                        "Trabajo registrado correctamente."
+                        "Actuación registrada correctamente."
                 )
         );
     }
@@ -1171,13 +1153,9 @@ public class IncidentController {
     /**
      * Marca como resuelta una incidencia cuya reparación ha finalizado.
      *
-     * <p>El técnico de mantenimiento se identifica mediante el sujeto del JWT. El servicio
-     * comprueba que sea el técnico asignado, que la incidencia esté en progreso y que exista al
-     * menos una actuación registrada.</p>
-     *
-     * @param id identificador positivo de la incidencia que se resuelve
+     * @param id  ID de la incidencia que se resuelve
      * @param jwt token JWT del técnico de mantenimiento autenticado
-     * @return respuesta HTTP 200 con la incidencia resuelta y su marca temporal
+     * @return respuesta HTTP 200 con la incidencia resuelta
      */
     @Operation(
             summary = "Resuelve una incidencia",
@@ -1186,11 +1164,11 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia resuelta correctamente."
+                    description = "Devuelve la incidencia resuelta con su fecha de resolución."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador no es válido o no se ha registrado ninguna actuación."
+                    description = "El ID no es válido o la incidencia no tiene ninguna actuación registrada."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -1198,7 +1176,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento o la incidencia no está asignada al técnico autenticado."
+                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
             ),
             @ApiResponse(
                     responseCode = "404",
@@ -1212,11 +1190,11 @@ public class IncidentController {
     @PutMapping("/{id}/resolve")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> resolveIncident(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @AuthenticationPrincipal
@@ -1233,12 +1211,9 @@ public class IncidentController {
     /**
      * Cierra una incidencia resuelta a petición de su inspector responsable.
      *
-     * <p>El inspector se identifica mediante el sujeto del JWT. El servicio comprueba que sea
-     * el responsable de la incidencia y que esta se encuentre resuelta.</p>
-     *
-     * @param id identificador positivo de la incidencia que se cierra
+     * @param id  ID de la incidencia que se cierra
      * @param jwt token JWT del inspector autenticado
-     * @return respuesta HTTP 200 con la incidencia cerrada y su marca temporal
+     * @return respuesta HTTP 200 con la incidencia cerrada
      */
     @Operation(
             summary = "Cierra una incidencia resuelta",
@@ -1247,11 +1222,11 @@ public class IncidentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Incidencia cerrada correctamente."
+                    description = "Devuelve la incidencia cerrada con su fecha de cierre."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador no es válido."
+                    description = "El ID debe ser un número entero mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -1273,11 +1248,11 @@ public class IncidentController {
     @PutMapping("/{id}/close")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> closeIncident(
             @Parameter(
-                    description = "Identificador técnico de la incidencia.",
+                    description = "ID de la incidencia.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @AuthenticationPrincipal

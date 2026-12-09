@@ -1,8 +1,8 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que el usuario seleccionado no puede recibir una asignación de incidencia como técnico
- * de mantenimiento.
+ * Indica que el usuario seleccionado para la incidencia carece del rol de técnico de mantenimiento
+ * o tiene la cuenta deshabilitada.
  */
 public class UserIsNotMaintenanceTechnicianException extends RuntimeException {
 

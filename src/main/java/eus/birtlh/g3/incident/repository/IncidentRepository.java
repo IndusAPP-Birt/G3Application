@@ -19,18 +19,18 @@ import java.util.Optional;
 public interface IncidentRepository extends JpaRepository<Incident, Long> {
 
     /**
-     * Comprueba si ya existe una incidencia con el código de negocio indicado.
+     * Comprueba si ya existe una incidencia con el código funcional indicado.
      *
-     * @param incidentCode código de negocio que se desea comprobar
-     * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
+     * @param incidentCode código funcional que se desea comprobar
+     * @return {@code true} si el código ya está asignado y {@code false} en caso contrario
      */
     boolean existsByIncidentCode(String incidentCode);
 
     /**
-     * Obtiene una incidencia a partir de su código de negocio.
+     * Obtiene una incidencia a partir de su código funcional.
      *
-     * @param incidentCode código de negocio de la incidencia solicitada
-     * @return incidencia con el código indicado, si existe
+     * @param incidentCode código funcional de la incidencia solicitada
+     * @return incidencia encontrada o un {@link Optional} vacío
      */
     Optional<Incident> findByIncidentCode(String incidentCode);
 
@@ -46,9 +46,9 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     /**
      * Obtiene una página de incidencias asociadas a un preventivo.
      *
-     * @param preventiveId identificador del preventivo de origen
-     * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias vinculadas al preventivo; puede estar vacía
+     * @param preventiveId ID del preventivo de origen
+     * @param pageable     configuración de página y ordenación solicitada
+     * @return página de incidencias vinculadas al preventivo, que puede estar vacía
      */
     Page<Incident> findAllByPreventiveId(Long preventiveId, Pageable pageable);
 
@@ -56,17 +56,17 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * Obtiene una página de incidencias asignadas a un técnico de mantenimiento.
      *
      * @param technicianEmail correo electrónico del técnico asignado
-     * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias asignadas al técnico; puede estar vacía
+     * @param pageable        configuración de página y ordenación solicitada
+     * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     Page<Incident> findByAssignedTechnicianEmail(String technicianEmail, Pageable pageable);
 
     /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
-     * @param technicianId identificador del técnico asignado a las incidencias
-     * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias asignadas al técnico; puede estar vacía
+     * @param technicianId ID del técnico asignado a las incidencias
+     * @param pageable     configuración de página y ordenación solicitada
+     * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     Page<Incident> findByAssignedTechnicianId(Long technicianId, Pageable pageable);
 
@@ -74,26 +74,26 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * Obtiene una página de incidencias comunicadas por un inspector.
      *
      * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
-     * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias comunicadas por el inspector; puede estar vacía
+     * @param pageable       configuración de página y ordenación solicitada
+     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     Page<Incident> findByReportedByInspectorEmail(String inspectorEmail, Pageable pageable);
 
     /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
-     * @param inspectorId identificador del inspector que comunicó las incidencias
-     * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias comunicadas por el inspector; puede estar vacía
+     * @param inspectorId ID del inspector que comunicó las incidencias
+     * @param pageable    configuración de página y ordenación solicitada
+     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     Page<Incident> findByReportedByInspectorId(Long inspectorId, Pageable pageable);
 
     /**
      * Obtiene una página de incidencias filtradas por estado.
      *
-     * @param status estado de las incidencias que se desean consultar
+     * @param status   estado de las incidencias que se desean consultar
      * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias con el estado indicado; puede estar vacía
+     * @return página de incidencias con el estado indicado, que puede estar vacía
      */
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
@@ -102,7 +102,7 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      *
      * @param severity nivel de gravedad de las incidencias que se desean consultar
      * @param pageable configuración de página y ordenación solicitada
-     * @return página de incidencias con la gravedad indicada; puede estar vacía
+     * @return página de incidencias con la gravedad indicada, que puede estar vacía
      */
     Page<Incident> findBySeverity(IncidentSeverity severity, Pageable pageable);
 }

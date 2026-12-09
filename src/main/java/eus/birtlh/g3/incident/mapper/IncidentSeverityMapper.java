@@ -6,13 +6,13 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte niveles de gravedad de incidencias en opciones legibles de catálogo.
+ * Convierte niveles de gravedad de incidencias en opciones de catálogo.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentSeverityMapper {
 
     /**
-     * Transforma un nivel de gravedad de incidencia en su código y descripción legible.
+     * Devuelve el código y la descripción del nivel de gravedad.
      *
      * @param severity gravedad que se desea exponer
      * @return opción de catálogo correspondiente a la gravedad

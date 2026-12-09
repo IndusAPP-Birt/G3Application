@@ -9,11 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Registro inmutable de una actuación realizada para resolver una incidencia.
- * Cada actuación recibe un código funcional único al registrarse.
- *
- * <p>Cada acción conserva el trabajo realizado, el técnico que la registró y su fecha de
- * creación. Una incidencia puede tener varias acciones durante su reparación.</p>
+ * Registro inmutable de una actuación de mantenimiento, identificado por un código funcional único.
  */
 @Entity
 @Table(
@@ -54,11 +50,11 @@ public class IncidentAction {
     private Instant createdAt;
 
     /**
-     * Crea una acción de trabajo asociada a una incidencia.
+     * Crea una actuación asociada a una incidencia.
      *
-     * @param incidentActionCode código funcional generado para la actuación
-     * @param incident incidencia sobre la que se realiza la actuación
-     * @param workPerformed trabajo realizado por el técnico
+     * @param incidentActionCode    código funcional generado para la actuación
+     * @param incident              incidencia sobre la que se realiza la actuación
+     * @param workPerformed         trabajo realizado por el técnico
      * @param performedByTechnician técnico que registra la actuación
      */
     IncidentAction(
@@ -74,7 +70,7 @@ public class IncidentAction {
     }
 
     /**
-     * Establece la fecha de creación antes de persistir la acción.
+     * Registra el instante de creación al guardar la actuación por primera vez.
      */
     @PrePersist
     private void onPersist() {

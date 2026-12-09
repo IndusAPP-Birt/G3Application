@@ -9,44 +9,41 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * Datos públicos de una incidencia persistida, expuestos por la API.
+ * Datos de una incidencia devueltos por la API.
  *
- * <p>Incluye el preventivo en el que se detectó la incidencia, el inspector que la comunicó y el
- * técnico asignado cuando exista. No incorpora el histórico de acciones de trabajo, que se
- * reservará para la respuesta de detalle de la incidencia.</p>
- *
- * @param id identificador único de la incidencia
- * @param incidentCode código de negocio único e inmutable de la incidencia
- * @param preventive preventivo en el que se detectó la incidencia
- * @param description descripción del problema detectado
- * @param severity nivel de gravedad como opción de catálogo
- * @param status estado actual de la incidencia como opción de catálogo
- * @param reportedByInspector inspector que comunicó la incidencia
- * @param responsibleInspector inspector responsable de gestionar la incidencia
- * @param assignedTechnician técnico responsable vigente; puede ser {@code null} mientras no se asigne
- * @param assignedAt instante de la asignación inicial o de la última reasignación efectiva; puede ser {@code null}
- * @param startedAt fecha de inicio de la reparación; puede ser {@code null}
- * @param resolvedAt fecha de resolución comunicada por el técnico; puede ser {@code null}
- * @param closedAt fecha de cierre definitivo; puede ser {@code null}
- * @param createdAt fecha de creación de la incidencia
- * @param updatedAt fecha de última actualización de la incidencia
+ * @param id                   ID de la incidencia
+ * @param incidentCode         código funcional único e inmutable de la incidencia
+ * @param preventive           preventivo en el que se detectó la incidencia
+ * @param description          descripción del problema detectado
+ * @param severity             nivel de gravedad, con su código y descripción
+ * @param status               estado vigente, con su código y descripción
+ * @param reportedByInspector  inspector que comunicó la incidencia
+ * @param responsibleInspector inspector que gestiona la incidencia en ese momento
+ * @param assignedTechnician   técnico asignado, nulo antes de la primera asignación
+ * @param assignedAt           instante de asignación al técnico vigente, nulo antes de la primera asignación
+ * @param startedAt            instante de inicio de la reparación, nulo antes de iniciarla
+ * @param resolvedAt           instante en que el técnico marcó la incidencia como resuelta, nulo hasta entonces
+ * @param closedAt             instante en que el inspector responsable cerró la incidencia, nulo hasta entonces
+ * @param createdAt            instante de creación de la incidencia
+ * @param updatedAt            instante de la última actualización de la incidencia
  */
 public record IncidentResponse(
-    long id,
-    String incidentCode,
-    PreventiveResponse preventive,
-    String description,
-    CatalogOptionResponse severity,
-    CatalogOptionResponse status,
-    UserResponse reportedByInspector,
-    UserResponse responsibleInspector,
-    UserResponse assignedTechnician,
-    @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
-    Instant assignedAt,
-    Instant startedAt,
-    Instant resolvedAt,
-    Instant closedAt,
-    Instant createdAt,
-    Instant updatedAt
+        long id,
+        @Schema(description = "Código funcional único e inmutable de la incidencia.", example = "INC0004323")
+        String incidentCode,
+        PreventiveResponse preventive,
+        String description,
+        CatalogOptionResponse severity,
+        CatalogOptionResponse status,
+        UserResponse reportedByInspector,
+        UserResponse responsibleInspector,
+        UserResponse assignedTechnician,
+        @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
+        Instant assignedAt,
+        Instant startedAt,
+        Instant resolvedAt,
+        Instant closedAt,
+        Instant createdAt,
+        Instant updatedAt
 ) {
 }

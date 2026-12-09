@@ -5,14 +5,18 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 /**
- * Solicitud de cambio del inspector responsable de una incidencia.
+ * Datos para cambiar el inspector responsable de una incidencia.
  *
- * @param inspectorId identificador del inspector habilitado que asumirá la gestión
+ * @param inspectorId ID del inspector habilitado que asume la gestión de la incidencia
  */
 public record ReassignResponsibleInspectorRequest(
-        @Schema(description = "Identificador del nuevo inspector responsable.", example = "6")
-        @NotNull(message = "El inspector es obligatorio.")
-        @Positive(message = "El identificador debe ser mayor que cero.")
+        @Schema(
+                description = "ID del inspector habilitado que asume la gestión de la incidencia.",
+                example = "6",
+                requiredMode = Schema.RequiredMode.REQUIRED
+        )
+        @NotNull(message = "El ID del inspector es obligatorio.")
+        @Positive(message = "El ID debe ser mayor que cero.")
         Long inspectorId
 ) {
 }

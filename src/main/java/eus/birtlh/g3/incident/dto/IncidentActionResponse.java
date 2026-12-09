@@ -6,14 +6,14 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * Datos públicos de una actuación registrada durante la reparación de una incidencia.
+ * Datos de una actuación registrada en una incidencia.
  *
- * @param id identificador único de la actuación
- * @param incidentActionCode código funcional único e inmutable de la actuación
- * @param incidentId identificador de la incidencia a la que pertenece
- * @param workPerformed trabajo realizado por el técnico
+ * @param id                    ID de la actuación
+ * @param incidentActionCode    código funcional único e inmutable de la actuación
+ * @param incidentId            ID de la incidencia a la que pertenece
+ * @param workPerformed         descripción del trabajo realizado
  * @param performedByTechnician técnico que registró la actuación
- * @param createdAt fecha de registro de la actuación
+ * @param createdAt             instante de registro de la actuación
  */
 public record IncidentActionResponse(
         long id,

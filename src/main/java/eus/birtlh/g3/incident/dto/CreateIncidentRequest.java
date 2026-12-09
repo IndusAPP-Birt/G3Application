@@ -7,14 +7,10 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos necesarios para que el inspector comunique una incidencia detectada durante la ejecución
- * de un preventivo.
- *
- * <p>Antes de aplicar las restricciones de validación, elimina los espacios iniciales y finales
- * de la descripción.</p>
+ * Datos para comunicar una incidencia detectada durante un preventivo.
  *
  * @param description descripción del problema detectado
- * @param severity nivel de gravedad asignado por el inspector
+ * @param severity    gravedad que asigna el inspector al comunicar la incidencia
  */
 @Schema(
         description = "Datos necesarios para comunicar una incidencia detectada durante un preventivo."
@@ -34,7 +30,7 @@ public record CreateIncidentRequest(
         String description,
 
         @Schema(
-                description = "Nivel de gravedad asignado a la incidencia.",
+                description = "Código del nivel de gravedad de la incidencia.",
                 example = "HIGH",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
@@ -43,7 +39,7 @@ public record CreateIncidentRequest(
 ) {
 
     /**
-     * Normaliza la descripción antes de validarla.
+     * Recorta los espacios iniciales y finales de la descripción antes de validarla.
      */
     public CreateIncidentRequest {
         if (description != null) {

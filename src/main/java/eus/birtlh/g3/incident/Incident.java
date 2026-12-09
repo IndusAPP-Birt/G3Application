@@ -10,12 +10,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Incidencia detectada durante la ejecución de un mantenimiento preventivo.
- *
- * <p>La incidencia se identifica públicamente mediante un código de negocio inmutable, además de
- * registrar el problema comunicado por el inspector, su gravedad y el técnico responsable de
- * resolverlo. Su ciclo de trabajo avanza de abierta a asignada, en progreso, resuelta y
- * cerrada.</p>
+ * Incidencia comunicada durante un preventivo, identificada por un código funcional inmutable.
  */
 @Entity
 @Table(
@@ -86,12 +81,12 @@ public class Incident {
     private Instant updatedAt;
 
     /**
-     * Crea una incidencia abierta asociada a un preventivo en ejecución.
+     * Crea una incidencia en estado {@link IncidentStatus#OPEN} y asigna la gestión al inspector que la comunica.
      *
-     * @param incidentCode código de negocio único e inmutable de la incidencia
-     * @param preventive preventivo en el que se detecta la incidencia
-     * @param description descripción del problema detectado
-     * @param severity gravedad asignada a la incidencia
+     * @param incidentCode        código funcional único e inmutable de la incidencia
+     * @param preventive          preventivo en el que se detecta la incidencia
+     * @param description         descripción del problema detectado
+     * @param severity            gravedad asignada a la incidencia
      * @param reportedByInspector inspector que comunica la incidencia
      */
     Incident(
@@ -110,7 +105,7 @@ public class Incident {
     }
 
     /**
-     * Establece las fechas de creación y de última actualización antes de persistir la incidencia.
+     * Establece el mismo instante de creación y de última actualización al guardar la incidencia por primera vez.
      */
     @PrePersist
     private void onPersist() {
@@ -119,7 +114,7 @@ public class Incident {
     }
 
     /**
-     * Actualiza la fecha de última modificación antes de actualizar la incidencia persistida.
+     * Registra el instante de la última actualización de la incidencia.
      */
     @PreUpdate
     private void onUpdate() {
@@ -127,9 +122,9 @@ public class Incident {
     }
 
     /**
-     * Pasa una incidencia abierta a asignada y registra el técnico responsable y la fecha.
+     * Asigna el técnico, registra el instante de asignación y cambia el estado a {@link IncidentStatus#ASSIGNED}.
      *
-     * @param technician técnico ya autorizado y validado
+     * @param technician técnico de mantenimiento que recibe la incidencia
      */
     void assignTechnician(User technician) {
         assignedTechnician = technician;
@@ -149,7 +144,7 @@ public class Incident {
     }
 
     /**
-     * Transfiere la gestión de la incidencia al inspector validado por el servicio.
+     * Transfiere la gestión de la incidencia a otro inspector y conserva el inspector que la comunicó.
      *
      * @param responsibleInspector inspector que asumirá la gestión
      */
@@ -158,7 +153,7 @@ public class Incident {
     }
 
     /**
-     * Registra el inicio de la reparación de la incidencia.
+     * Registra el instante de inicio de la reparación y cambia el estado a {@link IncidentStatus#IN_PROGRESS}.
      */
     void start() {
         startedAt = Instant.now();
@@ -166,7 +161,7 @@ public class Incident {
     }
 
     /**
-     * Registra la resolución comunicada por el técnico asignado.
+     * Registra el instante de resolución y cambia el estado a {@link IncidentStatus#RESOLVED}.
      */
     void resolve() {
         resolvedAt = Instant.now();
@@ -174,7 +169,7 @@ public class Incident {
     }
 
     /**
-     * Registra el cierre de la incidencia tras su validación por el inspector.
+     * Registra el instante de cierre y cambia el estado a {@link IncidentStatus#CLOSED}.
      */
     void close() {
         closedAt = Instant.now();

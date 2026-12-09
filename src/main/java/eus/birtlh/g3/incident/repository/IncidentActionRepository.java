@@ -12,10 +12,10 @@ import java.util.Optional;
 public interface IncidentActionRepository extends JpaRepository<IncidentAction, Long> {
 
     /**
-     * Comprueba si una incidencia tiene al menos una actuación de trabajo registrada.
+     * Comprueba si una incidencia tiene al menos una actuación registrada.
      *
-     * @param incidentId identificador de la incidencia consultada
-     * @return {@code true} si existe alguna actuación asociada; {@code false} en caso contrario
+     * @param incidentId ID de la incidencia consultada
+     * @return {@code true} si existe alguna actuación asociada y {@code false} en caso contrario
      */
     boolean existsByIncidentId(Long incidentId);
 
@@ -38,8 +38,8 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     /**
      * Busca una actuación dentro de la incidencia indicada.
      *
-     * @param id identificador de la actuación
-     * @param incidentId identificador de la incidencia a la que debe pertenecer
+     * @param id         ID de la actuación
+     * @param incidentId ID de la incidencia a la que debe pertenecer
      * @return actuación encontrada o un {@link Optional} vacío si no existe esa combinación
      */
     Optional<IncidentAction> findByIdAndIncidentId(Long id, Long incidentId);
@@ -47,7 +47,7 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     /**
      * Obtiene las actuaciones registradas en una incidencia en orden cronológico ascendente.
      *
-     * @param incidentId identificador de la incidencia consultada
+     * @param incidentId ID de la incidencia consultada
      * @return actuaciones asociadas a la incidencia, de la más antigua a la más reciente
      */
     List<IncidentAction> findByIncidentIdOrderByCreatedAtAsc(Long incidentId);

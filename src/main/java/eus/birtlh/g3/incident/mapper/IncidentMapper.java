@@ -12,22 +12,17 @@ import lombok.NoArgsConstructor;
 import java.util.List;
 
 /**
- * Convierte entidades {@link Incident} persistidas en sus DTOs públicos de respuesta.
- *
- * <p>Expone el código de negocio, el preventivo, los usuarios relacionados y los valores de
- * catálogo mediante sus mappers correspondientes. Cuando no existe técnico asignado, la respuesta
- * conserva ese valor como {@code null}. El detalle incorpora además el histórico de actuaciones
- * de trabajo.</p>
+ * Convierte incidencias en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentMapper {
 
     /**
-     * Transforma una incidencia persistida en su representación pública.
+     * Construye la respuesta de la incidencia con sus datos y usuarios vinculados.
      *
-     * @param incident incidencia que se desea exponer
-     * @return DTO público correspondiente a la incidencia, incluido su código de negocio
-     * @throws IllegalArgumentException si la incidencia es {@code null} o no está persistida
+     * @param incident incidencia con ID, estado y nivel de gravedad
+     * @return datos de la incidencia, con el técnico asignado si lo tiene
+     * @throws IllegalArgumentException si la incidencia es nula o carece de ID, estado o gravedad
      */
     public static IncidentResponse toResponse(Incident incident) {
         if (incident == null) {
@@ -35,7 +30,7 @@ public final class IncidentMapper {
         }
 
         if (incident.getId() == null) {
-            throw new IllegalArgumentException("La incidencia debe estar persistida.");
+            throw new IllegalArgumentException("La incidencia debe tener un ID.");
         }
 
         return new IncidentResponse(
@@ -48,7 +43,7 @@ public final class IncidentMapper {
                 UserMapper.toResponse(incident.getReportedByInspector()),
                 UserMapper.toResponse(incident.getResponsibleInspector()),
                 incident.getAssignedTechnician() == null
-                ? null : UserMapper.toResponse(incident.getAssignedTechnician()),
+                        ? null : UserMapper.toResponse(incident.getAssignedTechnician()),
                 incident.getAssignedAt(),
                 incident.getStartedAt(),
                 incident.getResolvedAt(),
@@ -60,16 +55,13 @@ public final class IncidentMapper {
     }
 
     /**
-     * Transforma una incidencia y sus actuaciones en su representación pública de detalle.
+     * Construye el detalle de la incidencia con las actuaciones en el orden recibido.
      *
-     * <p>Conserva los datos ordinarios de la incidencia y añade las actuaciones en el orden
-     * recibido, que debe ser cronológico.</p>
-     *
-     * @param incident incidencia que se desea exponer
-     * @param incidentActions actuaciones de trabajo asociadas a la incidencia
-     * @return DTO público de detalle con el historial de actuaciones
-     * @throws IllegalArgumentException si la incidencia o su lista de actuaciones es
-     *                                  {@code null}, o si la incidencia no está persistida
+     * @param incident        incidencia con ID, estado y nivel de gravedad
+     * @param incidentActions actuaciones de la incidencia en orden cronológico
+     * @return detalle de la incidencia con su historial de actuaciones
+     * @throws IllegalArgumentException si la incidencia es nula o carece de ID, estado o gravedad,
+     *                                  si la lista es nula o si contiene una actuación nula o sin ID
      */
     public static IncidentDetailResponse toDetailResponse(
             Incident incident,

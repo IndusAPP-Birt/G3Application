@@ -1,8 +1,7 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que el técnico de mantenimiento autenticado intenta operar una incidencia que no tiene
- * asignada.
+ * Indica que la incidencia no está asignada al técnico de mantenimiento que intenta gestionarla.
  */
 public class MaintenanceTechnicianNotAssignedToIncidentException extends RuntimeException {
 
