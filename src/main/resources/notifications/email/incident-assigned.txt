@@ -1,0 +1,7 @@
+Se te ha %s la incidencia %s.
+
+Máquina: %s
+Preventivo de origen: %s
+Descripción: %s
+Gravedad: %s
+%s: %s

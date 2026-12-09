@@ -1,0 +1,8 @@
+Cambio de inspector responsable de la incidencia %s
+
+Máquina: %s
+Preventivo de origen: %s
+Descripción: %s
+Gravedad: %s
+Nuevo inspector responsable: %s
+Traspasado por: %s

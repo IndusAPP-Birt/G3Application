@@ -1,0 +1,7 @@
+Preventivo %s %s
+
+Plan de referencia: %s
+Máquina: %s
+Fecha de vencimiento: %s
+Inspector asignado: %s
+%s: %s

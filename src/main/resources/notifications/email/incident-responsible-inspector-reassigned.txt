@@ -1,0 +1,7 @@
+Ahora eres el inspector responsable de la incidencia %s.
+
+Máquina: %s
+Preventivo de origen: %s
+Descripción: %s
+Gravedad: %s
+Traspasado por: %s

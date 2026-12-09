@@ -1,0 +1,8 @@
+Incidencia %s %s
+
+Máquina: %s
+Preventivo de origen: %s
+Descripción: %s
+Gravedad: %s
+Técnico asignado: %s
+%s: %s

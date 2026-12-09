@@ -5,6 +5,7 @@ import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -32,6 +33,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return incidencia con el código indicado, si existe
      */
     Optional<Incident> findByIncidentCode(String incidentCode);
+
+    /**
+     * Busca una incidencia por su ID y carga el preventivo de origen y su máquina.
+     *
+     * @param id ID de la incidencia
+     * @return incidencia encontrada o un {@link Optional} vacío
+     */
+    @EntityGraph(attributePaths = "preventive.preventivePlanAssignment.machine")
+    Optional<Incident> findForAssignmentNotificationById(Long id);
 
     /**
      * Obtiene una página de incidencias asociadas a un preventivo.

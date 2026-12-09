@@ -1,4 +1,4 @@
-package eus.birtlh.g3.notification;
+package eus.birtlh.g3.notification.telegram;
 
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.http.MediaType;
@@ -8,11 +8,7 @@ import org.springframework.util.MultiValueMap;
 import org.springframework.web.client.RestClient;
 
 /**
- * Adaptador de Telegram que envía notificaciones de texto al chat central configurado.
- *
- * <p>El token del bot y el identificador de chat se obtienen de las propiedades
- * {@code telegram.bot-token} y {@code telegram.chat-id}, resueltas desde las variables de
- * entorno de la aplicación.</p>
+ * Envía avisos en texto plano al chat central de Telegram.
  */
 @Service
 public class TelegramNotificationService {
@@ -21,6 +17,12 @@ public class TelegramNotificationService {
     private final String botToken;
     private final String chatId;
 
+    /**
+     * Configura el bot y el chat de destino de los avisos.
+     *
+     * @param botToken token del bot configurado en {@code telegram.bot-token}
+     * @param chatId ID del chat configurado en {@code telegram.chat-id}
+     */
     public TelegramNotificationService(
             @Value("${telegram.bot-token}") String botToken,
             @Value("${telegram.chat-id}") String chatId
@@ -33,7 +35,8 @@ public class TelegramNotificationService {
     /**
      * Envía un mensaje de texto al chat central mediante la API de Telegram.
      *
-     * @param text contenido de la notificación que se enviará
+     * @param text texto del aviso que se envía al chat
+     * @throws org.springframework.web.client.RestClientException si falla el envío a Telegram
      */
     public void sendMessage(String text) {
         MultiValueMap<String, String> form = new LinkedMultiValueMap<>();

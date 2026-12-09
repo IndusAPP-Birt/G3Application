@@ -1,15 +1,17 @@
 package eus.birtlh.g3.incident.event;
 
 /**
- * Evento publicado al asignar una incidencia por primera vez o al cambiar el técnico responsable.
+ * Evento publicado al asignar o reasignar una incidencia a un técnico de mantenimiento.
  *
- * @param incidentId identificador de la incidencia
- * @param maintenanceTechnicianId identificador del técnico que recibe la incidencia
- * @param reassignment indica si se sustituyó al técnico anterior
+ * @param incidentId              ID de la incidencia
+ * @param maintenanceTechnicianId ID del técnico que recibe la incidencia
+ * @param assignedByInspectorId   ID del inspector que asignó o reasignó al técnico
+ * @param reassignment            indica si se sustituyó al técnico anterior
  */
 public record IncidentAssignedEvent(
         long incidentId,
         long maintenanceTechnicianId,
+        long assignedByInspectorId,
         boolean reassignment
 ) {
 }

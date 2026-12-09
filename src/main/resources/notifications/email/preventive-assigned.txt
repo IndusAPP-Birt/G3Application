@@ -1,0 +1,6 @@
+Se te ha %s el preventivo %s.
+
+Plan de referencia: %s
+Máquina: %s
+Fecha de vencimiento: %s
+%s: %s
