@@ -14,7 +14,7 @@ import java.util.Comparator;
 import java.util.List;
 
 /**
- * Configura la documentación OpenAPI y la autenticación JWT expuesta en Swagger UI.
+ * Configura la documentación OpenAPI que muestra Swagger UI.
  */
 @Configuration
 public class OpenApiConfig {
@@ -33,17 +33,16 @@ public class OpenApiConfig {
     );
 
     /**
-     * Describe la API y declara el esquema HTTP Bearer
-     * utilizado por sus operaciones protegidas.
+     * Describe la API con la versión de la compilación y declara el esquema Bearer para usar JWT.
      *
-     * @param buildProperties metadatos de construcción del proyecto
-     * @return configuración OpenAPI que consumirá Swagger UI
+     * @param buildProperties metadatos de compilación de los que se obtiene la versión de la API
+     * @return especificación OpenAPI con los metadatos y el esquema de seguridad
      */
     @Bean
     public OpenAPI openAPI(BuildProperties buildProperties) {
         return new OpenAPI()
                 .info(new Info()
-                        .title("G3 Application API")
+                        .title("G3 — API de IndusAPP")
                         .version(buildProperties.getVersion())
                         .description(
                                 "API REST para la gestión de mantenimiento industrial."
@@ -61,11 +60,9 @@ public class OpenApiConfig {
     }
 
     /**
-     * Ordena los grupos de operaciones según el recorrido funcional de la API.
+     * Ordena los grupos de operaciones de OpenAPI según el orden definido en {@code TAG_ORDER}.
      *
-     * <p>Los grupos no contemplados se conservan después de los configurados.</p>
-     *
-     * @return personalizador que reordena los tags de la especificación generada
+     * @return personalizador que coloca los grupos adicionales después de los grupos configurados
      */
     @Bean
     public OpenApiCustomizer tagOrderCustomizer() {

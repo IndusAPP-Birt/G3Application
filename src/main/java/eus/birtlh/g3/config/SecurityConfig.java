@@ -24,20 +24,20 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * Configuración de autenticación JWT y autorización HTTP de la aplicación.
- *
- * <p>La API no mantiene sesión en servidor y obtiene las autoridades desde el claim {@code role}
- * de los JWT validados. Las rutas se autorizan por rol de acuerdo con el recurso y la operación;
- * cualquier ruta no declarada se deniega explícitamente.</p>
+ * Configura CORS, autenticación y reglas de acceso HTTP de la aplicación.
  */
 @Configuration
 public class SecurityConfig {
 
     /**
-     * Configura CORS para las rutas de la API. Spring Security procesa el preflight
-     * antes de autenticar la petición.
+     * Configura CORS para las rutas bajo {@code /api/**}.
      *
-     * @param allowedOrigins orígenes autorizados separados por comas
+     * <p>Spring Security procesa las solicitudes preliminares CORS antes de autenticar.
+     * Los orígenes permitidos pueden enviar la cabecera {@code Authorization} y leer
+     * la cabecera {@code Location} de la respuesta.</p>
+     *
+     * @param allowedOrigins orígenes permitidos separados por comas, configurados en
+     *                       {@code security.cors.allowed-origins} mediante {@code CORS_ALLOWED_ORIGINS}
      * @return configuración CORS para las rutas bajo {@code /api/**}
      */
     @Bean
@@ -62,12 +62,16 @@ public class SecurityConfig {
     }
 
     /**
-     * Construye la cadena de filtros de seguridad sin estado de la aplicación.
+     * Construye la cadena de filtros que autentica las peticiones y aplica las reglas de acceso.
      *
-     * @param http configurador de seguridad HTTP proporcionado por Spring Security
-     * @param jwtRolesConverter conversor del claim {@code role} a autoridad de Spring Security
-     * @param authenticationEntryPoint generador de respuestas JSON para peticiones no autenticadas
-     * @param accessDeniedHandler generador de respuestas JSON para accesos no autorizados
+     * <p>La autenticación de las peticiones protegidas usa JWT sin mantener una sesión en el
+     * servidor. Cada regla define el acceso según la ruta, el método HTTP o el rol de usuario.
+     * Las peticiones que no coinciden con ninguna regla se deniegan.</p>
+     *
+     * @param http                     configurador de seguridad HTTP de Spring Security
+     * @param jwtRolesConverter        conversor del rol del JWT a una autoridad de Spring Security
+     * @param authenticationEntryPoint generador de la respuesta JSON HTTP 401
+     * @param accessDeniedHandler      generador de la respuesta JSON HTTP 403
      * @return cadena de filtros con validación JWT y reglas de autorización configuradas
      * @throws Exception si Spring Security no puede construir la cadena de filtros
      */
@@ -135,13 +139,10 @@ public class SecurityConfig {
     }
 
     /**
-     * Crea el conversor que adapta un JWT validado a la autenticación de Spring Security.
+     * Configura la conversión del rol de un JWT validado en una autoridad de Spring Security.
      *
-     * <p>Delega la conversión del claim {@code role} en {@link JwtRolesConverter} para que las
-     * reglas de autorización puedan usar la autoridad {@code ROLE_*} resultante.</p>
-     *
-     * @param jwtRolesConverter conversor del rol incluido en el token
-     * @return conversor de JWT a autenticación con sus autoridades
+     * @param jwtRolesConverter conversor del atributo {@code role} del token
+     * @return conversor que incorpora la autoridad del rol a la autenticación
      */
     private JwtAuthenticationConverter jwtAuthenticationConverter(
             JwtRolesConverter jwtRolesConverter
@@ -152,9 +153,9 @@ public class SecurityConfig {
     }
 
     /**
-     * Expone el gestor de autenticación configurado por Spring Security.
+     * Obtiene el gestor que comprueba las credenciales de inicio de sesión.
      *
-     * @param configuration configuración de autenticación proporcionada por Spring Security
+     * @param configuration configuración de autenticación de Spring Security
      * @return gestor encargado de autenticar las credenciales recibidas
      * @throws Exception si Spring Security no puede obtener el gestor configurado
      */
@@ -166,7 +167,7 @@ public class SecurityConfig {
     }
 
     /**
-     * Proporciona el codificador BCrypt utilizado para proteger las contraseñas.
+     * Proporciona el codificador que genera y verifica los hashes BCrypt de las contraseñas.
      *
      * @return codificador de contraseñas BCrypt
      */
