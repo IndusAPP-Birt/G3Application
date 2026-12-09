@@ -7,20 +7,17 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte asignaciones de plantillas preventivas a máquinas en sus DTOs públicos de respuesta.
- *
- * <p>Transforma tanto la plantilla preventiva como la máquina asociada mediante sus mappers
- * públicos correspondientes.</p>
+ * Convierte asignaciones de planes preventivos en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PreventivePlanAssignmentMapper {
 
     /**
-     * Transforma una asignación preventiva persistida en su representación pública.
+     * Construye la respuesta de una asignación con su plan, su máquina y su calendario.
      *
-     * @param preventivePlanAssignment asignación preventiva que se desea exponer
-     * @return DTO público correspondiente a la asignación
-     * @throws IllegalArgumentException si la asignación es {@code null} o no está persistida
+     * @param preventivePlanAssignment asignación de plan preventivo con ID
+     * @return datos de la asignación con el plan y la máquina asociados
+     * @throws IllegalArgumentException si la asignación es nula o carece de ID
      */
     public static PreventivePlanAssignmentResponse toResponse(PreventivePlanAssignment preventivePlanAssignment) {
         if (preventivePlanAssignment == null) {
@@ -28,7 +25,7 @@ public final class PreventivePlanAssignmentMapper {
         }
 
         if (preventivePlanAssignment.getId() == null) {
-            throw new IllegalArgumentException("La asignación del plan preventivo debe estar persistida.");
+            throw new IllegalArgumentException("La asignación del plan preventivo debe tener un ID.");
         }
 
         return new PreventivePlanAssignmentResponse(

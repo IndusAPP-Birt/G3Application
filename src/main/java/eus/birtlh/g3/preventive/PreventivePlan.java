@@ -8,15 +8,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Entidad persistente que representa una plantilla de mantenimiento preventivo.
- * Cada plan dispone de un código funcional único e inmutable asignado durante el alta.
- *
- * <p>El plan es independiente de los activos y contiene el nombre y las acciones preventivas
- * descritas que deben aplicarse. La asignación a una máquina, su planificación y la generación
- * de mantenimientos concretos corresponden a entidades y casos de uso separados. La validación
- * de entrada se realiza en los DTOs; por ello, el constructor y los métodos que modifican el
- * estado tienen visibilidad de paquete y solo los casos de uso del módulo {@code preventive}
- * pueden utilizarlos.</p>
+ * Define una plantilla de mantenimiento preventivo con un código funcional único e inmutable.
  */
 @Entity
 @Table(
@@ -52,11 +44,11 @@ public class PreventivePlan {
     private Instant updatedAt;
 
     /**
-     * Crea una plantilla activa con el código generado por el servicio y los datos del DTO.
+     * Crea un plan activo con el código funcional generado para el alta.
      *
      * @param preventivePlanCode código funcional generado para la plantilla
-     * @param name nombre descriptivo de la plantilla
-     * @param description acciones preventivas o instrucciones; puede ser {@code null}
+     * @param name               nombre descriptivo de la plantilla
+     * @param description        instrucciones del plan, que pueden ser nulas
      */
     PreventivePlan(
             String preventivePlanCode,
@@ -97,7 +89,7 @@ public class PreventivePlan {
     /**
      * Cambia las instrucciones o descripción del plan.
      *
-     * @param description descripción ya validada; puede ser {@code null}
+     * @param description nueva descripción del plan, que puede ser nula
      */
     void changeDescription(String description) {
         this.description = description;

@@ -5,22 +5,18 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
 /**
- * Datos necesarios para que un administrador actualice una plantilla de plan preventivo.
+ * Datos para actualizar el nombre, la descripción y la activación del plan.
  *
- * <p>Antes de validarse, elimina los espacios extremos del nombre y de la descripción. La
- * asignación de la plantilla a activos y su planificación se administran mediante recursos
- * específicos.</p>
- *
- * @param name nombre descriptivo de la plantilla
- * @param description acciones preventivas o instrucciones; puede ser {@code null}
- * @param active disponibilidad que el administrador asigna a la plantilla
+ * @param name        nombre descriptivo de la plantilla
+ * @param description instrucciones del plan, que pueden ser nulas
+ * @param active      disponibilidad que el administrador asigna a la plantilla
  */
 @Schema(
-        description = "Datos necesarios para actualizar una plantilla de plan preventivo."
+        description = "Datos para actualizar el nombre, la descripción y la activación del plan."
 )
 public record UpdatePreventivePlanRequest(
         @Schema(
-                description = "Nombre descriptivo de la plantilla.",
+                description = "Nombre del plan preventivo.",
                 example = "Revisión trimestral de compresores",
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 minLength = PreventiveValidationConstraints.MIN_NAME_LENGTH,
@@ -35,7 +31,7 @@ public record UpdatePreventivePlanRequest(
         String name,
 
         @Schema(
-                description = "Acciones preventivas o instrucciones para ejecutar el plan.",
+                description = "Instrucciones del plan. Este campo es opcional.",
                 example = "Revisar presión, limpiar filtros y comprobar posibles fugas.",
                 maxLength = PreventiveValidationConstraints.MAX_DESCRIPTION_LENGTH
         )
@@ -46,13 +42,16 @@ public record UpdatePreventivePlanRequest(
         String description,
 
         @Schema(
-                description = "Disponibilidad del plan para nuevas asignaciones.",
+                description = "Indica si el plan está activo. Los planes inactivos quedan excluidos de nuevas asignaciones y de la generación de preventivos.",
                 example = "true",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El estado es obligatorio.")
+        @NotNull(message = "El estado de activación del plan es obligatorio.")
         Boolean active
 ) {
+    /**
+     * Recorta los espacios iniciales y finales del nombre y de la descripción antes de validarlos.
+     */
     public UpdatePreventivePlanRequest {
         if (name != null) {
             name = name.strip();

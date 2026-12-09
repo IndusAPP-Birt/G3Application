@@ -18,11 +18,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de plantillas preventivas.
- *
- * <p>Obtiene entidades {@link PreventivePlan} y las transforma en DTOs públicos antes de
- * devolverlas a la capa HTTP. La asignación de plantillas a activos y su planificación se
- * gestionan mediante casos de uso separados.</p>
+ * Gestiona las consultas, el alta y la actualización de los planes preventivos.
  */
 @Service
 @RequiredArgsConstructor
@@ -32,14 +28,14 @@ public class PreventivePlanService {
     private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
-     * Obtiene una página de plantillas preventivas como DTOs de respuesta.
+     * Obtiene una página de plantillas preventivas.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de plantillas por página
-     * @return página de plantillas preventivas públicas; su contenido puede estar vacío
+     * @return página de plantillas preventivas públicas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanResponse> getAllPreventivePlans(int page, int size) {
@@ -60,18 +56,18 @@ public class PreventivePlanService {
     }
 
     /**
-     * Obtiene una plantilla preventiva por su identificador como DTO de respuesta.
+     * Obtiene una plantilla preventiva por su ID.
      *
-     * @param id identificador de la plantilla preventiva solicitada
-     * @return DTO público de la plantilla encontrada
-     * @throws PreventivePlanNotFoundException si no existe una plantilla con el identificador
+     * @param id ID de la plantilla preventiva solicitada
+     * @return datos del plan encontrado
+     * @throws PreventivePlanNotFoundException si no existe una plantilla con el ID
      *                                         indicado
      */
     @Transactional(readOnly = true)
     public PreventivePlanResponse getPreventivePlanById(Long id) {
         PreventivePlan preventivePlan = preventivePlanRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanNotFoundException(
-                        "Plan preventivo con " + id + " no encontrado."
+                        "No existe un plan preventivo con el ID " + id + "."
                 ));
 
         return PreventivePlanMapper.toResponse(preventivePlan);
@@ -81,7 +77,7 @@ public class PreventivePlanService {
      * Obtiene una plantilla por su código funcional tras normalizarlo a mayúsculas.
      *
      * @param preventivePlanCode código funcional de la plantilla solicitada
-     * @return DTO público de la plantilla encontrada
+     * @return datos del plan encontrado
      * @throws PreventivePlanNotFoundException si no existe una plantilla con el código indicado
      */
     @Transactional(readOnly = true)
@@ -90,7 +86,7 @@ public class PreventivePlanService {
     ) {
         PreventivePlan preventivePlan = preventivePlanRepository.findByPreventivePlanCode(preventivePlanCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new PreventivePlanNotFoundException(
-                        "Plan preventivo con código de plan " + preventivePlanCode + " no encontrado."
+                        "No existe un plan preventivo con el código funcional " + preventivePlanCode + "."
                 ));
 
         return PreventivePlanMapper.toResponse(preventivePlan);
@@ -100,13 +96,13 @@ public class PreventivePlanService {
      * Obtiene una página de plantillas preventivas según su disponibilidad para nuevas
      * asignaciones.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de plantillas por página
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de plantillas por página
      * @param active {@code true} para las plantillas activas; {@code false} para las inactivas
-     * @return página de plantillas con el estado solicitado; su contenido puede estar vacío
+     * @return página de plantillas con el estado solicitado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanResponse> getPreventivePlansByActive(
@@ -134,14 +130,14 @@ public class PreventivePlanService {
     /**
      * Obtiene una página de plantillas preventivas cuyo nombre contiene el texto indicado.
      *
-     * <p>El término se elimina de espacios exteriores antes de buscar, sin distinguir entre
-     * mayúsculas y minúsculas. Los resultados se ordenan ascendentemente por identificador para
+     * <p>Se eliminan los espacios iniciales y finales del texto de búsqueda. La búsqueda no
+     * distingue entre mayúsculas y minúsculas. Los resultados se ordenan ascendentemente por ID para
      * que sean estables entre páginas.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de plantillas por página
      * @param name texto parcial con el que filtrar el nombre
-     * @return página de plantillas coincidentes; su contenido puede estar vacío
+     * @return página de plantillas coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanResponse> getPreventivePlansByName(
@@ -170,7 +166,7 @@ public class PreventivePlanService {
      * Genera el código funcional y crea una plantilla preventiva independiente de los activos.
      *
      * @param request datos validados y normalizados de la plantilla que se desea crear
-     * @return DTO público de la plantilla creada
+     * @return datos del plan creado
      */
     @Transactional
     public PreventivePlanResponse createPreventivePlan(CreatePreventivePlanRequest request) {
@@ -195,17 +191,17 @@ public class PreventivePlanService {
      *
      * <p>Actualiza su nombre, acciones descritas y disponibilidad para nuevas asignaciones.</p>
      *
-     * @param id identificador de la plantilla preventiva que se desea actualizar
+     * @param id      ID de la plantilla preventiva que se desea actualizar
      * @param request datos validados y normalizados con los que actualizar la plantilla
-     * @return DTO público de la plantilla actualizada
-     * @throws PreventivePlanNotFoundException si no existe una plantilla con el identificador
+     * @return datos del plan actualizado
+     * @throws PreventivePlanNotFoundException si no existe una plantilla con el ID
      *                                         indicado
      */
     @Transactional
     public PreventivePlanResponse updatePreventivePlan(Long id, UpdatePreventivePlanRequest request) {
         PreventivePlan preventivePlan = preventivePlanRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanNotFoundException(
-                        "Plan preventivo con " + id + " no encontrado."
+                        "No existe un plan preventivo con el ID " + id + "."
                 ));
 
         preventivePlan.changeName(request.name());

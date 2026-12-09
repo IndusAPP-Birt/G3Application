@@ -8,9 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 /**
- * Repositorio de persistencia para las asignaciones de plantillas preventivas a máquinas.
- *
- * <p>Incluye consultas por código funcional, estado de activación, plantilla y máquina.</p>
+ * Gestiona la persistencia y las consultas de asignaciones de planes preventivos.
  */
 public interface PreventivePlanAssignmentRepository extends JpaRepository<PreventivePlanAssignment, Long> {
 
@@ -33,27 +31,27 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
     /**
      * Busca las asignaciones preventivas según su estado de activación.
      *
-     * @param active {@code true} para las asignaciones activas; {@code false} para las inactivas
+     * @param active   {@code true} para las asignaciones activas; {@code false} para las inactivas
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de asignaciones con el estado solicitado; puede no contener resultados
+     * @return página de asignaciones con el estado solicitado, que puede estar vacía
      */
     Page<PreventivePlanAssignment> findByActive(Boolean active, Pageable pageable);
 
     /**
      * Busca las asignaciones preventivas configuradas para una máquina.
      *
-     * @param machineId identificador de la máquina con la que filtrar
-     * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de asignaciones de la máquina; puede no contener resultados
+     * @param machineId ID de la máquina con la que filtrar
+     * @param pageable  configuración de página, tamaño y orden solicitados
+     * @return página de asignaciones de la máquina, que puede estar vacía
      */
     Page<PreventivePlanAssignment> findByMachineId(Long machineId, Pageable pageable);
 
     /**
      * Busca las asignaciones configuradas a partir de una plantilla preventiva.
      *
-     * @param preventivePlanId identificador de la plantilla con la que filtrar
-     * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de asignaciones de la plantilla; puede no contener resultados
+     * @param preventivePlanId ID de la plantilla con la que filtrar
+     * @param pageable         configuración de página, tamaño y orden solicitados
+     * @return página de asignaciones de la plantilla, que puede estar vacía
      */
     Page<PreventivePlanAssignment> findByPreventivePlanId(Long preventivePlanId, Pageable pageable);
 
@@ -61,8 +59,8 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
      * Comprueba si ya existe una asignación para la pareja formada por una plantilla y una
      * máquina.
      *
-     * @param preventivePlanId identificador de la plantilla preventiva
-     * @param machineId identificador de la máquina
+     * @param preventivePlanId ID de la plantilla preventiva
+     * @param machineId        ID de la máquina
      * @return {@code true} si la pareja ya tiene una asignación; {@code false} en caso contrario
      */
     boolean existsByPreventivePlanIdAndMachineId(Long preventivePlanId, Long machineId);

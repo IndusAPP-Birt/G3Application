@@ -10,10 +10,7 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 
 /**
- * Ejecuta periódicamente la generación de preventivos planificados.
- *
- * <p>Usa la zona horaria configurada para el cron también al calcular la fecha de referencia de
- * la planificación.</p>
+ * Programa la generación de preventivos según el cron y la zona horaria configurados.
  */
 @Component
 @Slf4j

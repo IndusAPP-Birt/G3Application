@@ -1,7 +1,7 @@
 package eus.birtlh.g3.preventive.exceptions.assignment;
 
 /**
- * Indica que el inspector seleccionado para una asignación preventiva está deshabilitado.
+ * Indica que el inspector seleccionado para asumir la responsabilidad está deshabilitado.
  */
 public class InspectorDisabledException extends RuntimeException {
 

@@ -10,12 +10,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Entidad persistente que asigna una plantilla preventiva a una máquina y configura su
- * planificación. Cada asignación recibe durante el alta un código funcional único e inmutable.
- *
- * <p>Una misma plantilla puede asignarse a varios activos y una máquina puede recibir varias
- * plantillas. La combinación de plan y máquina es única. Las dos relaciones son inmutables;
- * solo se actualizan el calendario y la activación de la asignación.</p>
+ * Vincula un plan preventivo a una máquina y configura el calendario de sus preventivos.
  */
 @Entity
 @Table(
@@ -70,11 +65,11 @@ public class PreventivePlanAssignment {
      * máquina seleccionadas y el calendario indicado en el DTO de alta.
      *
      * @param preventivePlanAssignmentCode código funcional generado para la asignación
-     * @param preventivePlan plantilla preventiva que se asigna
-     * @param machine máquina a la que se aplica la plantilla
-     * @param intervalDays número de días entre mantenimientos preventivos consecutivos
-     * @param noticeDays días de antelación para generar el mantenimiento preventivo
-     * @param nextDueDate próxima fecha pendiente de generación
+     * @param preventivePlan               plantilla preventiva que se asigna
+     * @param machine                      máquina a la que se aplica la plantilla
+     * @param intervalDays                 número de días entre mantenimientos preventivos consecutivos
+     * @param noticeDays                   días de antelación para generar el mantenimiento preventivo
+     * @param nextDueDate                  próximo vencimiento previsto
      */
     PreventivePlanAssignment(
             String preventivePlanAssignmentCode,
@@ -129,7 +124,7 @@ public class PreventivePlanAssignment {
     }
 
     /**
-     * Reprograma de forma explícita la próxima fecha pendiente de generación.
+     * Reprograma de forma explícita la próximo vencimiento previsto.
      *
      * @param nextDueDate nueva fecha ya validada para el próximo mantenimiento preventivo
      */
@@ -138,17 +133,14 @@ public class PreventivePlanAssignment {
     }
 
     /**
-     * Avanza la próxima fecha pendiente según la frecuencia configurada.
-     *
-     * <p>El proceso de generación invoca este método después de crear el mantenimiento previsto
-     * para la fecha actual.</p>
+     * Suma el intervalo configurado al vencimiento para el que se acaba de generar un preventivo.
      */
     void advanceNextDueDate() {
         nextDueDate = nextDueDate.plusDays(intervalDays);
     }
 
     /**
-     * Activa la asignación para que vuelva a generar mantenimientos preventivos.
+     * Marca la asignación como activa para que el generador pueda evaluarla.
      */
     void activate() {
         this.active = true;

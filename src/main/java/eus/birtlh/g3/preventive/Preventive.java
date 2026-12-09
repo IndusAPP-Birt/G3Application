@@ -11,13 +11,7 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Ejecución concreta de una asignación de plantilla preventiva a una máquina.
- * Cada ejecución recibe al generarse un código funcional único e inmutable.
- *
- * <p>Conserva una instantánea del nombre y la descripción de la plantilla para preservar el
- * contexto histórico de la ejecución. Su ciclo de trabajo avanza de pendiente a asignado, en
- * progreso y completado. La asignación vigente identifica al inspector responsable, al
- * administrador que lo asignó y la fecha del último cambio de responsable.</p>
+ * Representa un mantenimiento preventivo programado y conserva los datos del plan al generarlo.
  */
 @Entity
 @Table(
@@ -97,9 +91,9 @@ public class Preventive {
      * <p>Conserva una copia del nombre y la descripción de la plantilla para preservar el
      * contexto histórico de la ejecución.</p>
      *
-     * @param preventiveCode código funcional generado para esta ejecución
+     * @param preventiveCode           código funcional generado para esta ejecución
      * @param preventivePlanAssignment asignación de plantilla y máquina que origina el preventivo
-     * @param dueDate fecha prevista inmutable para realizar el preventivo
+     * @param dueDate                  fecha prevista inmutable para realizar el preventivo
      */
     Preventive(
             String preventiveCode,
@@ -133,7 +127,7 @@ public class Preventive {
     /**
      * Pasa el preventivo pendiente a asignado y registra el inspector, el administrador y la fecha.
      *
-     * @param inspector usuario inspector ya autorizado y validado
+     * @param inspector     inspector habilitado seleccionado para la asignación
      * @param administrator administrador autenticado que realiza la asignación
      */
     void assignInspector(User inspector, User administrator) {
@@ -144,10 +138,10 @@ public class Preventive {
     }
 
     /**
-     * Cambia el inspector responsable de un preventivo asignado o en curso y registra
+     * Cambia el inspector responsable de un preventivo asignado o en progreso y registra
      * el administrador y la fecha de la nueva asignación. Conserva el estado y el trabajo previo.
      *
-     * @param inspector nuevo inspector validado por el servicio
+     * @param inspector     nuevo inspector validado por el servicio
      * @param administrator administrador autenticado que realiza la reasignación
      */
     void reassignInspector(User inspector, User administrator) {
@@ -167,14 +161,14 @@ public class Preventive {
     /**
      * Registra o corrige el trabajo realizado durante la ejecución del preventivo.
      *
-     * @param workPerformed informe de trabajo ya validado y normalizado
+     * @param workPerformed descripción del trabajo realizado
      */
     void recordWorkPerformed(String workPerformed) {
         this.workPerformed = workPerformed;
     }
 
     /**
-     * Registra la finalización satisfactoria del preventivo.
+     * Marca el preventivo como completado y registra la fecha de finalización.
      *
      * @throws PreventiveWorkReportRequiredException si no se ha registrado el trabajo realizado
      */

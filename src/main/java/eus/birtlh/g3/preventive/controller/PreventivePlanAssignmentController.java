@@ -9,6 +9,8 @@ import eus.birtlh.g3.preventive.dto.assignment.UpdatePreventivePlanAssignmentReq
 import eus.birtlh.g3.preventive.dto.assignment.PreventivePlanAssignmentResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
+import io.swagger.v3.oas.annotations.headers.Header;
+import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
@@ -23,11 +25,7 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
- * Controlador REST que expone las operaciones HTTP sobre asignaciones de plantillas preventivas
- * a máquinas.
- *
- * <p>Delega los casos de uso en {@link PreventivePlanAssignmentService} y devuelve sus
- * resultados mediante el contrato estándar {@link ApiSuccessResponse}.</p>
+ * Expone la gestión de las asignaciones de planes preventivos a máquinas.
  */
 @Tag(
         name = "Asignaciones de planes preventivos",
@@ -43,18 +41,18 @@ public class PreventivePlanAssignmentController {
     /**
      * Obtiene una página de asignaciones de planes preventivos registradas.
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de asignaciones por página
-     * @return respuesta HTTP 200 con la página de asignaciones y su marca temporal
+     * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Obtiene asignaciones preventivas paginadas",
-            description = "Devuelve una página de asignaciones de planes preventivos a máquinas, ordenada por identificador."
+            description = "Devuelve una página de asignaciones de planes preventivos a máquinas, ordenada por ID."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignaciones preventivas obtenidas correctamente."
+                    description = "Devuelve una página de asignaciones, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -72,7 +70,7 @@ public class PreventivePlanAssignmentController {
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanAssignmentResponse>>> findAllPreventivePlanAssignments(
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -109,23 +107,23 @@ public class PreventivePlanAssignmentController {
     }
 
     /**
-     * Obtiene una asignación de plan preventivo por su identificador.
+     * Obtiene una asignación de plan preventivo por su ID.
      *
-     * @param id identificador positivo de la asignación solicitada
-     * @return respuesta HTTP 200 con la asignación y su marca temporal
+     * @param id ID de la asignación solicitada
+     * @return respuesta HTTP 200 con la asignación
      */
     @Operation(
-            summary = "Obtiene una asignación preventiva por identificador",
+            summary = "Obtiene una asignación preventiva por ID",
             description = "Devuelve los datos de la asignación de un plan preventivo a una máquina."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignación preventiva obtenida correctamente."
+                    description = "Devuelve los datos de la asignación solicitada."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador no es válido."
+                    description = "El ID debe ser un número entero mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -137,17 +135,17 @@ public class PreventivePlanAssignmentController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe una asignación preventiva con el identificador indicado."
+                    description = "No existe una asignación preventiva con el ID indicado."
             )
     })
     @GetMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<PreventivePlanAssignmentResponse>> findPreventivePlanAssignmentById(
             @Parameter(
-                    description = "Identificador técnico de la asignación preventiva.",
+                    description = "ID de la asignación preventiva.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id
     ) {
         return ResponseEntity.ok(
@@ -162,7 +160,7 @@ public class PreventivePlanAssignmentController {
      * Obtiene una asignación de plan preventivo por su código funcional.
      *
      * @param preventivePlanAssignmentCode código con el prefijo {@code PPA} seguido de siete dígitos
-     * @return respuesta HTTP 200 con la asignación y su marca temporal
+     * @return respuesta HTTP 200 con la asignación
      */
     @Operation(
             summary = "Obtiene una asignación preventiva por código funcional",
@@ -171,11 +169,11 @@ public class PreventivePlanAssignmentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignación de plan preventivo obtenida correctamente."
+                    description = "Devuelve los datos de la asignación solicitada."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código funcional tiene un formato inválido."
+                    description = "El código debe tener el formato PPA seguido de siete dígitos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -187,7 +185,7 @@ public class PreventivePlanAssignmentController {
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe una asignación con el código funcional indicado."
+                    description = "No existe una asignación preventiva con el código funcional indicado."
             )
     })
     @GetMapping("/by-code/{preventivePlanAssignmentCode}")
@@ -216,9 +214,9 @@ public class PreventivePlanAssignmentController {
      * Obtiene una página de asignaciones preventivas según su estado de activación.
      *
      * @param active {@code true} para las asignaciones activas; {@code false} para las inactivas
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
-     * @return respuesta HTTP 200 con la página de asignaciones y su marca temporal
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de asignaciones por página
+     * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones preventivas por disponibilidad",
@@ -227,7 +225,7 @@ public class PreventivePlanAssignmentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignaciones preventivas obtenidas correctamente."
+                    description = "Devuelve una página de asignaciones, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
@@ -252,7 +250,7 @@ public class PreventivePlanAssignmentController {
             boolean active,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -286,17 +284,17 @@ public class PreventivePlanAssignmentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         preventivePlanAssignmentService.getPreventivePlanAssignmentsByActive(page, size, active),
-                        "Asignaciones de planes preventivos obtenidas correctamente."                )
+                        "Asignaciones de planes preventivos obtenidas correctamente.")
         );
     }
 
     /**
      * Obtiene una página de asignaciones preventivas configuradas para una máquina.
      *
-     * @param machineId identificador positivo de la máquina con la que filtrar
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
-     * @return respuesta HTTP 200 con la página de asignaciones y su marca temporal
+     * @param machineId ID de la máquina con la que filtrar
+     * @param page      número de página. La primera página es la 0.
+     * @param size      número de asignaciones por página
+     * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones preventivas por máquina",
@@ -305,11 +303,11 @@ public class PreventivePlanAssignmentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignaciones preventivas obtenidas correctamente."
+                    description = "Devuelve una página de asignaciones, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador de máquina o los parámetros de paginación no son válidos."
+                    description = "El ID de la máquina o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -323,15 +321,15 @@ public class PreventivePlanAssignmentController {
     @GetMapping("/by-machine/{machineId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanAssignmentResponse>>> findPreventivePlanAssignmentsByMachineId(
             @Parameter(
-                    description = "Identificador técnico de la máquina.",
+                    description = "ID de la máquina.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long machineId,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -373,10 +371,10 @@ public class PreventivePlanAssignmentController {
     /**
      * Obtiene una página de asignaciones configuradas a partir de una plantilla preventiva.
      *
-     * @param preventivePlanId identificador positivo de la plantilla con la que filtrar
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
-     * @return respuesta HTTP 200 con la página de asignaciones y su marca temporal
+     * @param preventivePlanId ID de la plantilla con la que filtrar
+     * @param page             número de página. La primera página es la 0.
+     * @param size             número de asignaciones por página
+     * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones por plan preventivo",
@@ -385,11 +383,11 @@ public class PreventivePlanAssignmentController {
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignaciones preventivas obtenidas correctamente."
+                    description = "Devuelve una página de asignaciones, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador del plan preventivo o los parámetros de paginación no son válidos."
+                    description = "El ID del plan preventivo o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -403,15 +401,15 @@ public class PreventivePlanAssignmentController {
     @GetMapping("/by-preventive-plan/{preventivePlanId}")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanAssignmentResponse>>> findPreventivePlanAssignmentsByPreventivePlanId(
             @Parameter(
-                    description = "Identificador técnico del plan preventivo.",
+                    description = "ID del plan preventivo.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long preventivePlanId,
 
             @Parameter(
-                    description = "Índice de página basado en cero.",
+                    description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
             @RequestParam(
@@ -454,22 +452,26 @@ public class PreventivePlanAssignmentController {
      * Asigna una plantilla preventiva a una máquina con su planificación inicial.
      *
      * @param request datos validados de la plantilla, máquina y calendario de la asignación
-     * @return respuesta HTTP 201 con la asignación creada, su marca temporal y la cabecera
-     * {@code Location} del recurso
+     * @return respuesta HTTP 201 con la asignación creada y su URL en la cabecera {@code Location}
      */
     @Operation(
             summary = "Asigna un plan preventivo a una máquina",
             description = "Crea una asignación activa entre un plan preventivo y una máquina con el calendario indicado. " +
-                    "El servidor genera su código funcional y lo devuelve en la respuesta."
+                    "Requiere un plan activo y una máquina en estado ACTIVE."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "201",
-                    description = "Asignación preventiva creada correctamente."
+                    description = "Devuelve la asignación creada.",
+                    headers = @Header(
+                            name = "Location",
+                            description = "URL de consulta de la asignación creada.",
+                            schema = @Schema(type = "string", format = "uri")
+                    )
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "La solicitud no es válida."
+                    description = "El cuerpo de la solicitud no es válido."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -485,7 +487,7 @@ public class PreventivePlanAssignmentController {
             ),
             @ApiResponse(
                     responseCode = "409",
-                    description = "El plan o la máquina no están activos, o ya existe la asignación indicada."
+                    description = "El plan está inactivo, la máquina no está activa o ya existe una asignación para ese plan y esa máquina."
             )
     })
     @PostMapping
@@ -514,22 +516,22 @@ public class PreventivePlanAssignmentController {
      * <p>La activación exige que el plan asociado esté activo y la máquina en estado
      * {@code ACTIVE}; la desactivación está permitida independientemente de ambos estados.</p>
      *
-     * @param id identificador positivo de la asignación que se desea actualizar
+     * @param id      ID de la asignación que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
-     * @return respuesta HTTP 200 con la asignación actualizada y su marca temporal
+     * @return respuesta HTTP 200 con la asignación actualizada
      */
     @Operation(
             summary = "Actualiza una asignación preventiva",
-            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente. Para activarla, el plan asociado debe estar activo y la máquina en estado ACTIVE; la desactivación está siempre permitida."
+            description = "Actualiza el calendario y la disponibilidad de una asignación preventiva existente. Si se solicita active=true, el plan asociado debe estar activo y la máquina en estado ACTIVE. La desactivación se permite en cualquier estado del plan y de la máquina."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Asignación preventiva actualizada correctamente."
+                    description = "Devuelve la asignación con su calendario y estado de activación actualizados."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El identificador o la solicitud no son válidos."
+                    description = "El ID o el cuerpo de la solicitud no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -540,22 +542,22 @@ public class PreventivePlanAssignmentController {
                     description = "La operación requiere el rol de administrador."
             ),
             @ApiResponse(
-                    responseCode = "409",
-                    description = "No se puede activar la asignación porque su plan está inactivo o su máquina no está activa."
+                    responseCode = "404",
+                    description = "No existe una asignación preventiva con el ID indicado."
             ),
             @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe una asignación preventiva con el identificador indicado."
+                    responseCode = "409",
+                    description = "No se puede activar la asignación porque su plan está inactivo o su máquina no está activa."
             )
     })
     @PutMapping("/{id}")
     public ResponseEntity<ApiSuccessResponse<PreventivePlanAssignmentResponse>> updatePreventivePlanAssignment(
             @Parameter(
-                    description = "Identificador técnico de la asignación preventiva.",
+                    description = "ID de la asignación preventiva.",
                     example = "1"
             )
             @PathVariable
-            @Positive(message = "El identificador debe ser mayor que cero.")
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long id,
 
             @Valid

@@ -1,7 +1,7 @@
 package eus.birtlh.g3.preventive.exceptions.plan;
 
 /**
- * Indica que no existe el plan preventivo solicitado.
+ * Indica que no existe un plan preventivo con el ID o el código funcional solicitado.
  */
 public class PreventivePlanNotFoundException extends RuntimeException {
 

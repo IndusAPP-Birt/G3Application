@@ -1,8 +1,7 @@
 package eus.birtlh.g3.preventive.exceptions.assignment;
 
 /**
- * Indica que no existe una asignación de plantilla preventiva a máquina con el identificador
- * solicitado.
+ * Indica que no existe una asignación con el ID o el código funcional solicitado.
  */
 public class PreventivePlanAssignmentNotFoundException extends RuntimeException {
 

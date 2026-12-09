@@ -6,20 +6,17 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte plantillas {@link PreventivePlan} persistidas en sus DTOs públicos de respuesta.
- *
- * <p>La plantilla no incluye información de activos ni de planificación, que pertenecen a sus
- * asignaciones específicas.</p>
+ * Convierte planes preventivos en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PreventivePlanMapper {
 
     /**
-     * Transforma una plantilla preventiva persistida en su representación pública.
+     * Construye la respuesta de un plan preventivo.
      *
-     * @param plan plantilla preventiva que se desea exponer
-     * @return DTO público correspondiente a la plantilla
-     * @throws IllegalArgumentException si la plantilla es {@code null} o no está persistida
+     * @param plan plan preventivo con ID
+     * @return datos del plan preventivo
+     * @throws IllegalArgumentException si el plan es nulo o carece de ID
      */
     public static PreventivePlanResponse toResponse(PreventivePlan plan) {
         if (plan == null) {
@@ -27,7 +24,7 @@ public final class PreventivePlanMapper {
         }
 
         if (plan.getId() == null) {
-            throw new IllegalArgumentException("El plan preventivo debe estar persistido.");
+            throw new IllegalArgumentException("El plan preventivo debe tener un ID.");
         }
 
         return new PreventivePlanResponse(

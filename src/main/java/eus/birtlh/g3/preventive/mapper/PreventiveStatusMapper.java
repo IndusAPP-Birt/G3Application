@@ -6,7 +6,7 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte estados de ejecución preventiva en opciones legibles de catálogo.
+ * Convierte estados de preventivos en opciones del catálogo de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PreventiveStatusMapper {

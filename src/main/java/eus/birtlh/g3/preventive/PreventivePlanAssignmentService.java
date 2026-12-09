@@ -27,11 +27,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.Locale;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de asignaciones de plantillas preventivas
- * a máquinas.
- *
- * <p>Gestiona el calendario y la activación de cada asignación, mientras que la plantilla y la
- * máquina relacionadas permanecen inmutables después de su creación.</p>
+ * Gestiona las asignaciones de planes preventivos a máquinas y sus calendarios.
  */
 @Service
 @RequiredArgsConstructor
@@ -43,14 +39,14 @@ public class PreventivePlanAssignmentService {
     private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
-     * Obtiene una página de asignaciones preventivas como DTOs de respuesta.
+     * Obtiene una página de asignaciones preventivas.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de asignaciones por página
-     * @return página de asignaciones preventivas públicas; su contenido puede estar vacío
+     * @return página de asignaciones preventivas públicas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanAssignmentResponse> getAllPreventivePlanAssignments(int page, int size) {
@@ -71,18 +67,18 @@ public class PreventivePlanAssignmentService {
     }
 
     /**
-     * Obtiene una asignación preventiva por su identificador como DTO de respuesta.
+     * Obtiene una asignación preventiva por su ID.
      *
-     * @param id identificador de la asignación preventiva solicitada
-     * @return DTO público de la asignación encontrada
+     * @param id ID de la asignación preventiva solicitada
+     * @return datos de la asignación encontrada
      * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el
-     *                                                    identificador indicado
+     *                                                   ID indicado
      */
     @Transactional(readOnly = true)
     public PreventivePlanAssignmentResponse getPreventivePlanAssignmentById(Long id) {
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
-                        "Asignación de plan preventivo con id " + id + " no encontrada."
+                        "No existe una asignación de plan preventivo con el ID " + id + "."
                 ));
 
         return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
@@ -92,14 +88,14 @@ public class PreventivePlanAssignmentService {
      * Obtiene una asignación activa o inactiva por su código funcional tras normalizarlo a mayúsculas.
      *
      * @param preventivePlanAssignmentCode código funcional de la asignación solicitada
-     * @return DTO público de la asignación encontrada
+     * @return datos de la asignación encontrada
      * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el código indicado
      */
     @Transactional(readOnly = true)
     public PreventivePlanAssignmentResponse getPreventivePlanAssignmentByCode(String preventivePlanAssignmentCode) {
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findByPreventivePlanAssignmentCode(preventivePlanAssignmentCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
-                        "Asignación de plan preventivo con código " + preventivePlanAssignmentCode + " no encontrada."
+                        "No existe una asignación de plan preventivo con el código funcional " + preventivePlanAssignmentCode + "."
                 ));
 
         return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
@@ -108,13 +104,13 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones preventivas según su estado de activación.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de asignaciones por página
      * @param active {@code true} para las asignaciones activas; {@code false} para las inactivas
-     * @return página de asignaciones con el estado solicitado; su contenido puede estar vacío
+     * @return página de asignaciones con el estado solicitado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanAssignmentResponse> getPreventivePlanAssignmentsByActive(
@@ -142,13 +138,13 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones de planes preventivos configuradas para una máquina.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
-     * @param machineId identificador de la máquina con la que filtrar
-     * @return página de asignaciones de la máquina; su contenido puede estar vacío
+     * @param page      número de página. La primera página es la 0.
+     * @param size      número de asignaciones por página
+     * @param machineId ID de la máquina con la que filtrar
+     * @return página de asignaciones de la máquina, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanAssignmentResponse> getPreventivePlanAssignmentsByMachineId(
@@ -176,13 +172,13 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones configuradas a partir de una plantilla preventiva.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de asignaciones por página
-     * @param preventivePlanId identificador de la plantilla con la que filtrar
-     * @return página de asignaciones de la plantilla; su contenido puede estar vacío
+     * @param page             número de página. La primera página es la 0.
+     * @param size             número de asignaciones por página
+     * @param preventivePlanId ID de la plantilla con la que filtrar
+     * @return página de asignaciones de la plantilla, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanAssignmentResponse> getPreventivePlanAssignmentsByPreventivePlanId(
@@ -215,19 +211,19 @@ public class PreventivePlanAssignmentService {
      * y las dos relaciones son inmutables.</p>
      *
      * @param request datos validados de la asignación y de su calendario inicial
-     * @return DTO público de la asignación creada
-     * @throws PreventivePlanNotFoundException si no existe la plantilla indicada en la solicitud
-     * @throws PreventivePlanInactiveException si la plantilla indicada está inactiva
-     * @throws MachineNotFoundException si no existe la máquina indicada en la solicitud
-     * @throws MachineNotActiveException si la máquina indicada no está activa
+     * @return datos de la asignación creada
+     * @throws PreventivePlanNotFoundException                si no existe la plantilla indicada en la solicitud
+     * @throws PreventivePlanInactiveException                si la plantilla indicada está inactiva
+     * @throws MachineNotFoundException                       si no existe la máquina indicada en la solicitud
+     * @throws MachineNotActiveException                      si la máquina indicada no está activa
      * @throws PreventivePlanAssignmentAlreadyExistsException si ya existe una asignación para la
-     *                                                         plantilla y la máquina indicadas
+     *                                                        plantilla y la máquina indicadas
      */
     @Transactional
     public PreventivePlanAssignmentResponse createPreventivePlanAssignment(CreatePreventivePlanAssignmentRequest request) {
         PreventivePlan preventivePlan = preventivePlanRepository.findById(request.preventivePlanId())
                 .orElseThrow(() -> new PreventivePlanNotFoundException(
-                        "Plan preventivo con id " + request.preventivePlanId() + " no encontrado."
+                        "No existe un plan preventivo con el ID " + request.preventivePlanId() + "."
                 ));
 
         if (!preventivePlan.isActive()) {
@@ -238,7 +234,7 @@ public class PreventivePlanAssignmentService {
 
         Machine machine = machineRepository.findById(request.machineId())
                 .orElseThrow(() -> new MachineNotFoundException(
-                        "Máquina con id " + request.machineId() + " no encontrada."
+                        "No existe una máquina con el ID " + request.machineId() + "."
                 ));
 
         if (machine.getStatus() != MachineStatus.ACTIVE) {
@@ -278,19 +274,19 @@ public class PreventivePlanAssignmentService {
      * Actualiza el calendario y la activación de una asignación preventiva existente.
      *
      * <p>No modifica la plantilla ni la máquina asociadas, que son relaciones inmutables. La
-     * próxima fecha se reprograma de forma explícita con el valor indicado en la solicitud. La
+     * fecha del próximo vencimiento se reprograma de forma explícita con el valor indicado en la solicitud. La
      * desactivación está permitida independientemente del estado de ambas; para activar la
      * asignación, el plan debe estar activo y la máquina en estado {@link MachineStatus#ACTIVE}.</p>
      *
-     * @param id identificador de la asignación preventiva que se desea actualizar
+     * @param id      ID de la asignación preventiva que se desea actualizar
      * @param request datos validados con los que actualizar el calendario y la activación
-     * @return DTO público de la asignación actualizada
+     * @return datos de la asignación actualizada
      * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el
-     *                                                    identificador indicado
-     * @throws PreventivePlanInactiveException si se intenta activar la asignación y su plan está
-     *                                          inactivo
-     * @throws MachineNotActiveException si se intenta activar la asignación y su máquina no está
-     *                                    activa
+     *                                                   ID indicado
+     * @throws PreventivePlanInactiveException           si se intenta activar la asignación y su plan está
+     *                                                   inactivo
+     * @throws MachineNotActiveException                 si se intenta activar la asignación y su máquina no está
+     *                                                   activa
      */
     @Transactional
     public PreventivePlanAssignmentResponse updatePreventivePlanAssignment(
@@ -299,7 +295,7 @@ public class PreventivePlanAssignmentService {
     ) {
         PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findById(id)
                 .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
-                        "Asignación de plan preventivo con id " + id + " no encontrada."
+                        "No existe una asignación de plan preventivo con el ID " + id + "."
                 ));
 
         if (request.active()) {
