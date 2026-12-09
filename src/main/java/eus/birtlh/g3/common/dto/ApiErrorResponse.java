@@ -7,14 +7,13 @@ import java.util.Objects;
 import java.util.stream.Collectors;
 
 /**
- * Contenedor estándar para respuestas de error de la API.
+ * Cuerpo de una respuesta de error de la API.
  *
- * <p>Incluye un mensaje general, detalles opcionales por campo y una marca temporal asignada por
- * el servidor. Para errores no asociados a campos, {@code errors} es un mapa vacío.</p>
+ * <p>El mapa {@code errors} está vacío cuando el error se comunica solo con el mensaje general.</p>
  *
- * @param message descripción general del error; no puede ser {@code null}
- * @param errors mensajes de error agrupados por campo; no puede ser {@code null}
- * @param timestamp momento de creación de la respuesta; no puede ser {@code null}
+ * @param message   mensaje general del error, obligatorio
+ * @param errors    mensajes de validación agrupados por campo o parámetro de la solicitud
+ * @param timestamp instante de creación de la respuesta, obligatorio
  */
 public record ApiErrorResponse(
         String message,
@@ -22,16 +21,15 @@ public record ApiErrorResponse(
         Instant timestamp
 ) {
     /**
-     * Valida los campos obligatorios y realiza una copia defensiva profunda de los errores.
+     * Comprueba los campos obligatorios y copia el mapa de errores y sus listas como colecciones inmutables.
      *
-     * @throws NullPointerException si {@code message}, {@code errors} o {@code timestamp} son
-     * {@code null}, si el mapa contiene claves o valores nulos, o si alguna lista contiene
-     * elementos nulos
+     * @throws NullPointerException si algún campo es nulo, el mapa contiene claves o listas nulas,
+     *                              o una lista contiene un mensaje nulo
      */
     public ApiErrorResponse {
-        Objects.requireNonNull(message, "'message' no puede ser null");
-        Objects.requireNonNull(errors, "'errors' no puede ser null");
-        Objects.requireNonNull(timestamp, "'timestamp' no puede ser null");
+        Objects.requireNonNull(message, "El campo 'message' es obligatorio.");
+        Objects.requireNonNull(errors, "El campo 'errors' es obligatorio.");
+        Objects.requireNonNull(timestamp, "El campo 'timestamp' es obligatorio.");
 
         errors = errors.entrySet()
                 .stream()
@@ -42,10 +40,10 @@ public record ApiErrorResponse(
     }
 
     /**
-     * Crea una respuesta de error general sin detalles asociados a campos.
+     * Crea una respuesta de error con un mensaje general y un mapa de detalles vacío.
      *
-     * @param message descripción general del error; no puede ser {@code null}
-     * @return respuesta de error con una marca temporal asignada por el servidor
+     * @param message mensaje general del error, obligatorio
+     * @return respuesta de error con el instante actual del servidor
      * @throws NullPointerException si {@code message} es {@code null}
      */
     public static ApiErrorResponse error(String message) {
@@ -53,13 +51,13 @@ public record ApiErrorResponse(
     }
 
     /**
-     * Crea una respuesta de error de validación con detalles agrupados por campo.
+     * Crea una respuesta de error de validación con detalles agrupados por campo o parámetro.
      *
-     * @param message descripción general del error; no puede ser {@code null}
-     * @param errors mensajes de error agrupados por campo; no puede ser {@code null}
-     * @return respuesta de error con detalles de validación y una marca temporal del servidor
-     * @throws NullPointerException si alguno de los parámetros es {@code null}, o si el mapa
-     * contiene claves o valores nulos, o si alguna lista contiene elementos nulos
+     * @param message mensaje general del error, obligatorio
+     * @param errors  mapa de mensajes de validación, obligatorio
+     * @return respuesta con los errores de validación y el instante actual del servidor
+     * @throws NullPointerException si algún parámetro es nulo, el mapa contiene claves o listas nulas,
+     *                              o una lista contiene un mensaje nulo
      */
     public static ApiErrorResponse validation(
             String message,

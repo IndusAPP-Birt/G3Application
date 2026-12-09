@@ -41,10 +41,7 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * Traduce las excepciones de la aplicación en respuestas de error HTTP homogéneas.
- *
- * <p>Las excepciones no previstas se registran en el servidor y se exponen con un mensaje
- * genérico, sin revelar detalles internos.</p>
+ * Convierte en respuestas de error HTTP las excepciones que surgen al procesar solicitudes REST en Spring MVC.
  */
 @RestControllerAdvice
 @Slf4j
@@ -284,8 +281,7 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 cuando se intenta resolver una incidencia sin registrar
-     * ninguna actuación de trabajo.
+     * Devuelve una respuesta HTTP 400 cuando se intenta resolver una incidencia sin actuaciones registradas.
      *
      * @param ex excepción que identifica la ausencia de actuaciones registradas
      * @return respuesta de error con estado HTTP 400
@@ -344,10 +340,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 409 cuando se intenta crear una asignación con una plantilla
-     * preventiva inactiva.
+     * Devuelve una respuesta HTTP 409 cuando se intenta crear o activar una asignación
+     * con un plan preventivo inactivo.
      *
-     * @param ex excepción que identifica la plantilla no disponible para la asignación
+     * @param ex excepción que identifica el plan preventivo inactivo
      * @return respuesta de error con estado HTTP 409
      */
     @ExceptionHandler(PreventivePlanInactiveException.class)
@@ -359,10 +355,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 409 cuando se intenta crear una asignación con una máquina que
-     * no está activa.
+     * Devuelve una respuesta HTTP 409 cuando se intenta crear o activar una asignación
+     * con una máquina que no está activa.
      *
-     * @param ex excepción que identifica la máquina no disponible para la asignación
+     * @param ex excepción que identifica la máquina cuyo estado impide la operación
      * @return respuesta de error con estado HTTP 409
      */
     @ExceptionHandler(MachineNotActiveException.class)
@@ -374,8 +370,8 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 409 cuando ya existe una asignación para la misma pareja de
-     * plantilla preventiva y máquina.
+     * Devuelve una respuesta HTTP 409 cuando ya existe una asignación para el mismo plan preventivo
+     * y la misma máquina.
      *
      * @param ex excepción que identifica la asignación duplicada
      * @return respuesta de error con estado HTTP 409
@@ -459,9 +455,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 con los errores de validación de parámetros del método.
+     * Devuelve una respuesta HTTP 400 con los errores de validación agrupados por parámetro
+     * del método del controlador.
      *
-     * @param ex excepción que contiene los errores de parámetros como ruta o consulta
+     * @param ex excepción con los errores de los parámetros de ruta, de consulta o del cuerpo
+     *           de la solicitud, según la firma del método
      * @return respuesta de error con estado HTTP 400 y mensajes agrupados por parámetro
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
@@ -523,9 +521,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 cuando el cuerpo de la solicitud no puede deserializarse.
+     * Devuelve una respuesta HTTP 400 cuando falta el cuerpo obligatorio de la solicitud
+     * o no se puede leer con el formato esperado.
      *
-     * @param ex excepción causada por JSON inválido o por valores incompatibles
+     * @param ex excepción que identifica un cuerpo ausente, un formato inválido o valores incompatibles
      * @return respuesta de error con estado HTTP 400
      */
     @ExceptionHandler(HttpMessageNotReadableException.class)
@@ -560,10 +559,10 @@ public class GlobalExceptionHandler {
     /**
      * Devuelve una respuesta HTTP 415 cuando el tipo de contenido de la solicitud no es admitido.
      *
-     * <p>Conserva las cabeceras con los tipos de contenido admitidos proporcionadas por Spring.</p>
+     * <p>Conserva las cabeceras que Spring proporciona sobre los tipos de contenido admitidos.</p>
      *
      * @param ex excepción que identifica el tipo de contenido no admitido
-     * @return respuesta de error con estado HTTP 415 y los tipos admitidos
+     * @return respuesta de error con estado HTTP 415 y las cabeceras disponibles
      */
     @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpMediaTypeNotSupportedException(
@@ -572,7 +571,7 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
                 .headers(ex.getHeaders())
                 .body(ApiErrorResponse.error(
-                        "El tipo de contenido debe ser application/json."
+                        "El tipo de contenido de la solicitud no está admitido."
                 ));
     }
 
@@ -596,11 +595,11 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 429 cuando se supera el límite temporal de intentos de inicio
-     * de sesión.
+     * Devuelve una respuesta HTTP 429 cuando sigue activo el bloqueo de inicio de sesión
+     * para la combinación de correo electrónico y dirección IP.
      *
-     * <p>Incluye la cabecera {@code Retry-After} con los segundos restantes hasta el
-     * desbloqueo.</p>
+     * <p>Incluye la cabecera {@code Retry-After} con el tiempo restante hasta el desbloqueo,
+     * redondeado hacia arriba a segundos y con un mínimo de un segundo.</p>
      *
      * @param ex excepción que identifica el bloqueo temporal y su instante de finalización
      * @return respuesta de error con estado HTTP 429 y cabecera {@code Retry-After}
@@ -620,10 +619,10 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 401 cuando las credenciales de inicio de sesión no son válidas.
+     * Devuelve una respuesta HTTP 401 cuando se rechaza la autenticación durante el inicio de sesión.
      *
-     * <p>El mensaje es deliberadamente genérico para no revelar si el correo existe, si la
-     * contraseña es incorrecta o si la cuenta está deshabilitada.</p>
+     * <p>Usa el mismo mensaje para una cuenta inexistente, una contraseña incorrecta
+     * o una cuenta deshabilitada.</p>
      *
      * @param ex excepción de autenticación producida por Spring Security
      * @return respuesta de error con estado HTTP 401
@@ -639,15 +638,9 @@ public class GlobalExceptionHandler {
     /**
      * Registra una excepción no prevista y devuelve una respuesta HTTP 500 sin detalles internos.
      *
-     * <p>También trata {@link IllegalArgumentException} originadas por invariantes internas. No
-     * se traducen a HTTP 400, porque no representan errores de entrada del cliente.</p>
-     *
-     * <p>La {@link org.springframework.dao.DataIntegrityViolationException} no tiene un
-     * tratamiento específico por decisión de alcance. La base de datos preserva la integridad y,
-     * si ocurre una carrera concurrente, se devuelve esta respuesta HTTP 500 genérica.</p>
-     *
-     * <p>Los {@link NullPointerException} derivados de contratos internos, como construir una
-     * respuesta sin campos obligatorios, también se registran y devuelven como HTTP 500.</p>
+     * <p>Incluye los errores de contratos internos, como una respuesta sin campos obligatorios,
+     * y los conflictos de integridad detectados por la base de datos que carecen de un
+     * manejador específico.</p>
      *
      * @param ex excepción no controlada durante la petición
      * @return respuesta de error genérica con estado HTTP 500

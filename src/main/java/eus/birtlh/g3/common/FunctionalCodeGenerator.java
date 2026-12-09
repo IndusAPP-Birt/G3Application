@@ -19,7 +19,7 @@ public class FunctionalCodeGenerator {
      * Elige un número aleatorio, lo completa con ceros iniciales y le antepone el prefijo.
      * Si el código resultante ya existe, genera otro y repite la comprobación.
      *
-     * @param prefix prefijo del tipo de entidad, por ejemplo {@code ACT}
+     * @param prefix     prefijo del tipo de entidad, por ejemplo {@code ACT}
      * @param codeExists consulta que devuelve {@code true} si el código completo ya está en uso
      * @return código disponible en el momento de la comprobación, por ejemplo {@code ACT0000042}
      */
