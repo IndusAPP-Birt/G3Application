@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+## [0.4.2] - 2026-12-09
+
+### Fixed
+
+- Corregida la versión del JAR para que coincida con la etiqueta de publicación.
+
+## [0.4.1] - 2026-12-09
+
 ### Added
 
 - Añadidas pruebas automatizadas del módulo de usuarios para cubrir persistencia, validación,
