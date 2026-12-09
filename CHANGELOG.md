@@ -17,6 +17,7 @@
   hora peninsular española.
 - Los avisos de incidencias y preventivos comparten un listener por evento. Los textos de correo
   y Telegram se mantienen en plantillas por canal.
+- La generación automática de preventivos se ejecuta cada cinco minutos por defecto.
 
 ## [0.4.0] - 2026-12-08
 

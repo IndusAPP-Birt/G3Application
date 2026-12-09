@@ -66,7 +66,7 @@ Utilizar [`.env.example`](.env.example) como plantilla para configurar las varia
 | `SPRING_PROFILES_ACTIVE` | `dev` recomendado |
 | `PORT` | `8080` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes autorizados para la API, separados por comas. Vacío por defecto. |
-| `PREVENTIVE_GENERATION_CRON` | `0 0 6 * * *` (`-` para desactivar) |
+| `PREVENTIVE_GENERATION_CRON` | `0 */5 * * * *` (cada cinco minutos, `-` para desactivar) |
 | `PREVENTIVE_GENERATION_ZONE` | `Europe/Madrid` |
 | `LOGIN_PROTECTION_MAX_FAILED_ATTEMPTS` | `5` |
 | `LOGIN_PROTECTION_FAILURE_WINDOW` | `15m` |
