@@ -754,24 +754,26 @@ public class IncidentController {
             summary = "Filtra incidencias por estado",
             description = "Devuelve una página de incidencias que se encuentran en el estado indicado."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve una página de incidencias, que puede estar vacía."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El estado o los parámetros de paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve una página de incidencias, que puede estar vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El estado o los parámetros de paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    )
+            }
+    )
     @GetMapping("/by-status")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByStatus(
             @Parameter(
@@ -833,24 +835,26 @@ public class IncidentController {
             summary = "Filtra incidencias por gravedad",
             description = "Devuelve una página de incidencias con el nivel de gravedad indicado."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve una página de incidencias, que puede estar vacía."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "La gravedad o los parámetros de paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve una página de incidencias, que puede estar vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "La gravedad o los parámetros de paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    )
+            }
+    )
     @GetMapping("/by-severity")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsBySeverity(
             @Parameter(
@@ -916,32 +920,34 @@ public class IncidentController {
                     + "la fecha de inicio, las actuaciones y sus autores. "
                     + "Repetir la petición con el mismo técnico habilitado conserva las fechas y evita avisos duplicados."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve la incidencia con el técnico asignado vigente."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un técnico de mantenimiento habilitado."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia, el técnico o el inspector autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "La incidencia está resuelta o cerrada."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia con el técnico asignado vigente."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un técnico de mantenimiento habilitado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia, el técnico o el inspector autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia está resuelta o cerrada."
+                    )
+            }
+    )
     @PutMapping("/{id}/assignment")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> assignMaintenanceTechnicianToIncident(
             @Parameter(
@@ -984,14 +990,34 @@ public class IncidentController {
                     + "La incidencia conserva al inspector que la comunicó. "
                     + "Solicitar el inspector vigente conserva la asignación y evita otro aviso."
     )
-    @ApiResponses(value = {
-            @ApiResponse(responseCode = "200", description = "Devuelve la incidencia con el inspector responsable vigente."),
-            @ApiResponse(responseCode = "400", description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un inspector habilitado."),
-            @ApiResponse(responseCode = "401", description = "No se ha proporcionado un JWT válido."),
-            @ApiResponse(responseCode = "403", description = "La operación requiere el rol de administrador."),
-            @ApiResponse(responseCode = "404", description = "No existe la incidencia, el inspector o el administrador autenticado."),
-            @ApiResponse(responseCode = "409", description = "La incidencia está cerrada.")
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia con el inspector responsable vigente."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos, o el usuario indicado no es un inspector habilitado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia, el inspector o el administrador autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia está cerrada."
+                    )
+            }
+    )
     @PutMapping("/{id}/responsible-inspector")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> reassignResponsibleInspector(
             @Parameter(description = "ID de la incidencia.", example = "1")
@@ -1024,32 +1050,34 @@ public class IncidentController {
             summary = "Inicia una incidencia asignada",
             description = "Inicia la reparación de una incidencia asignada al técnico de mantenimiento autenticado."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve la incidencia en progreso con su fecha de inicio."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID debe ser un número entero mayor que cero."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia o el técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "La incidencia no está en estado asignado."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia en progreso con su fecha de inicio."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID debe ser un número entero mayor que cero."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia o el técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia no está en estado asignado."
+                    )
+            }
+    )
     @PutMapping("/{id}/start")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> startIncident(
             @Parameter(
@@ -1084,37 +1112,39 @@ public class IncidentController {
             description = "Registra el trabajo del técnico asignado en una incidencia en progreso. Devuelve la " +
                     "actuación con su código funcional y la URL de consulta por ID en la cabecera Location."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Devuelve la actuación registrada.",
-                    headers = @Header(
-                            name = "Location",
-                            description = "URL de consulta de la actuación creada dentro de su incidencia.",
-                            schema = @Schema(type = "string", format = "uri")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "201",
+                            description = "Devuelve la actuación registrada.",
+                            headers = @Header(
+                                    name = "Location",
+                                    description = "URL de consulta de la actuación creada dentro de su incidencia.",
+                                    schema = @Schema(type = "string", format = "uri")
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia o el técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia no está en progreso."
                     )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID o el cuerpo de la solicitud no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia o el técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "La incidencia no está en progreso."
-            )
-    })
+            }
+    )
     @PostMapping("/{id}/actions")
     public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> recordWorkPerformed(
             @Parameter(
@@ -1151,7 +1181,7 @@ public class IncidentController {
     }
 
     /**
-     * Marca como resuelta una incidencia cuya reparación ha finalizado.
+     * Marca como resuelta una incidencia en progreso con la actuación requerida.
      *
      * @param id  ID de la incidencia que se resuelve
      * @param jwt token JWT del técnico de mantenimiento autenticado
@@ -1159,34 +1189,38 @@ public class IncidentController {
      */
     @Operation(
             summary = "Resuelve una incidencia",
-            description = "Marca como resuelta una incidencia en progreso asignada al técnico autenticado, siempre que tenga al menos una actuación registrada."
+            description = "El técnico asignado puede resolver una incidencia en progreso si tiene al menos una actuación registrada. "
+                    + "Si hay un rechazo vigente, debe existir al menos una actuación posterior al rechazo."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve la incidencia resuelta con su fecha de resolución."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID no es válido o la incidencia no tiene ninguna actuación registrada."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia o el técnico autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "La incidencia no está en progreso."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia resuelta con su fecha de resolución."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID no es válido, falta una actuación para resolver la incidencia por primera vez "
+                                    + "o falta una actuación posterior al rechazo para volver a resolverla."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de técnico de mantenimiento y que la incidencia esté asignada al técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia o el técnico autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia no está en progreso."
+                    )
+            }
+    )
     @PutMapping("/{id}/resolve")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> resolveIncident(
             @Parameter(
@@ -1209,6 +1243,68 @@ public class IncidentController {
     }
 
     /**
+     * Rechaza la resolución y devuelve la incidencia a {@link IncidentStatus#IN_PROGRESS}.
+     *
+     * @param id      ID de la incidencia
+     * @param request motivo del rechazo
+     * @param jwt     JWT del inspector autenticado
+     * @return respuesta HTTP 200 con la incidencia en progreso y los datos del rechazo vigente
+     */
+    @Operation(
+            summary = "Rechaza la resolución de una incidencia",
+            description = "El inspector responsable indica el motivo y devuelve una incidencia resuelta a IN_PROGRESS. "
+                    + "La incidencia conserva al técnico asignado."
+    )
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia en progreso con el motivo y la fecha del rechazo."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia o el inspector autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia no está resuelta."
+                    )
+            }
+    )
+    @PutMapping("/{id}/reject-resolution")
+    public ResponseEntity<ApiSuccessResponse<IncidentResponse>> rejectIncidentResolution(
+            @Parameter(description = "ID de la incidencia.", example = "1")
+            @PathVariable
+            @Positive(message = "El ID debe ser mayor que cero.")
+            Long id,
+
+            @Valid
+            @RequestBody RejectIncidentResolutionRequest request,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.rejectIncidentResolution(id, request.reason(), jwt.getSubject()),
+                        "Resolución rechazada correctamente."
+                )
+        );
+    }
+
+    /**
      * Cierra una incidencia resuelta a petición de su inspector responsable.
      *
      * @param id  ID de la incidencia que se cierra
@@ -1219,32 +1315,34 @@ public class IncidentController {
             summary = "Cierra una incidencia resuelta",
             description = "Cierra una incidencia resuelta cuando lo solicita el inspector responsable."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve la incidencia cerrada con su fecha de cierre."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID debe ser un número entero mayor que cero."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia o el inspector autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "La incidencia no está resuelta."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve la incidencia cerrada con su fecha de cierre."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID debe ser un número entero mayor que cero."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere que el inspector autenticado sea el responsable de la incidencia."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe la incidencia o el inspector autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "La incidencia no está resuelta."
+                    )
+            }
+    )
     @PutMapping("/{id}/close")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> closeIncident(
             @Parameter(

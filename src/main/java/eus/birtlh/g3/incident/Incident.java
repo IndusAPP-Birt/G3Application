@@ -71,6 +71,12 @@ public class Incident {
     @Column(name = "resolved_at")
     private Instant resolvedAt;
 
+    @Column(name = "resolution_rejected_reason", length = 500)
+    private String resolutionRejectedReason;
+
+    @Column(name = "resolution_rejected_at")
+    private Instant resolutionRejectedAt;
+
     @Column(name = "closed_at")
     private Instant closedAt;
 
@@ -161,11 +167,27 @@ public class Incident {
     }
 
     /**
-     * Registra el instante de resolución y cambia el estado a {@link IncidentStatus#RESOLVED}.
+     * Registra el instante de resolución, cambia el estado a {@link IncidentStatus#RESOLVED}
+     * y limpia el motivo y la fecha de cualquier rechazo vigente.
      */
     void resolve() {
         resolvedAt = Instant.now();
+        resolutionRejectedReason = null;
+        resolutionRejectedAt = null;
         status = IncidentStatus.RESOLVED;
+    }
+
+    /**
+     * Devuelve la incidencia a {@link IncidentStatus#IN_PROGRESS} y limpia la fecha de resolución.
+     * Registra el rechazo vigente y conserva el técnico asignado, la fecha de inicio y las actuaciones.
+     *
+     * @param reason motivo del rechazo
+     */
+    void rejectResolution(String reason) {
+        resolutionRejectedReason = reason;
+        resolutionRejectedAt = Instant.now();
+        resolvedAt = null;
+        status = IncidentStatus.IN_PROGRESS;
     }
 
     /**

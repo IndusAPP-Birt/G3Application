@@ -281,9 +281,9 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 cuando se intenta resolver una incidencia sin actuaciones registradas.
+     * Devuelve HTTP 400 si falta una actuación para la primera resolución o una posterior al rechazo.
      *
-     * @param ex excepción que identifica la ausencia de actuaciones registradas
+     * @param ex excepción que identifica la actuación requerida para resolver la incidencia
      * @return respuesta de error con estado HTTP 400
      */
     @ExceptionHandler(IncidentActionRequiredException.class)

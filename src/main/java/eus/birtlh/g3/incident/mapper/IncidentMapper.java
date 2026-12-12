@@ -47,6 +47,8 @@ public final class IncidentMapper {
                 incident.getAssignedAt(),
                 incident.getStartedAt(),
                 incident.getResolvedAt(),
+                incident.getResolutionRejectedReason(),
+                incident.getResolutionRejectedAt(),
                 incident.getClosedAt(),
                 incident.getCreatedAt(),
                 incident.getUpdatedAt()
@@ -87,6 +89,8 @@ public final class IncidentMapper {
                 incidentResponse.startedAt(),
                 incidentResponse.resolvedAt(),
                 incidentResponse.closedAt(),
+                incidentResponse.resolutionRejectedReason(),
+                incidentResponse.resolutionRejectedAt(),
                 incidentActions.stream()
                         .map(IncidentActionMapper::toResponse)
                         .toList(),

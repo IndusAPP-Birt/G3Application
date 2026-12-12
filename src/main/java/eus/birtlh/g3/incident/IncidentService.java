@@ -5,6 +5,7 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.dto.*;
 import eus.birtlh.g3.incident.event.IncidentAssignedEvent;
+import eus.birtlh.g3.incident.event.IncidentResolutionRejectedEvent;
 import eus.birtlh.g3.incident.event.IncidentResponsibleInspectorReassignedEvent;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.incident.mapper.IncidentActionMapper;
@@ -33,6 +34,7 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
@@ -814,10 +816,10 @@ public class IncidentService {
     /**
      * Marca como resuelta una incidencia cuya reparación ha terminado.
      *
-     * <p>Solo el técnico de mantenimiento actualmente asignado puede resolver la incidencia. La
-     * operación exige que esté en progreso y que tenga al menos una actuación registrada antes de
-     * cambiar su estado de {@link IncidentStatus#IN_PROGRESS} a
-     * {@link IncidentStatus#RESOLVED}.</p>
+     * <p>El técnico asignado puede resolver una incidencia en {@link IncidentStatus#IN_PROGRESS}
+     * si tiene al menos una actuación registrada. Si hay un rechazo vigente, debe existir una
+     * actuación posterior al rechazo. Al resolverla, se registra la nueva fecha de resolución y se
+     * limpian el motivo y la fecha del rechazo.</p>
      *
      * @param id                                      ID de la incidencia que se quiere resolver
      * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
@@ -827,7 +829,8 @@ public class IncidentService {
      * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
      *                                                             a la incidencia
      * @throws InvalidIncidentStatusTransitionException            si la incidencia no está en progreso
-     * @throws IncidentActionRequiredException                     si no existe ninguna actuación registrada
+     * @throws IncidentActionRequiredException                     si falta una actuación para la primera
+     *                                                             resolución o una posterior al rechazo
      */
     @Transactional
     public IncidentResponse resolveIncident(
@@ -850,14 +853,72 @@ public class IncidentService {
             );
         }
 
-        if (!incidentActionRepository.existsByIncidentId(id)) {
+        Instant rejectedAt = incident.getResolutionRejectedAt();
+
+        if (rejectedAt == null && !incidentActionRepository.existsByIncidentId(id)) {
             throw new IncidentActionRequiredException(
                     "Debe registrarse al menos una actuación antes de resolver la incidencia."
             );
         }
 
+        if (rejectedAt != null
+                && !incidentActionRepository.existsByIncidentIdAndCreatedAtAfter(id, rejectedAt)) {
+            throw new IncidentActionRequiredException(
+                    "Debe registrarse una actuación posterior al rechazo antes de volver a resolver la incidencia."
+            );
+        }
+
         incident.resolve();
         incidentRepository.flush();
+
+        return IncidentMapper.toResponse(incident);
+    }
+
+    /**
+     * Rechaza la resolución de una incidencia a petición del inspector responsable.
+     *
+     * <p>La incidencia pasa de {@link IncidentStatus#RESOLVED} a {@link IncidentStatus#IN_PROGRESS}
+     * y conserva el técnico asignado. Publica el evento de rechazo para avisar tras confirmar la
+     * transacción.</p>
+     *
+     * @param id                          ID de la incidencia
+     * @param rejectIncidentReason        motivo del rechazo
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
+     * @return incidencia en progreso con el motivo y la fecha del rechazo vigente
+     * @throws IncidentNotFoundException                si no existe la incidencia indicada
+     * @throws UserNotFoundException                    si no existe el inspector autenticado
+     * @throws IncidentAccessDeniedException            si el inspector no es el responsable de la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia no está resuelta
+     */
+    @Transactional
+    public IncidentResponse rejectIncidentResolution(
+            long id,
+            String rejectIncidentReason,
+            String authenticatedInspectorEmail
+    ) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "No existe una incidencia con el ID " + id + "."
+                ));
+
+        validateResponsibleInspector(incident, authenticatedInspectorEmail);
+
+        if (incident.getStatus() != IncidentStatus.RESOLVED) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "Solo se puede rechazar la resolución de una incidencia resuelta."
+            );
+        }
+
+        incident.rejectResolution(rejectIncidentReason);
+        incidentRepository.flush();
+
+        applicationEventPublisher.publishEvent(
+                new IncidentResolutionRejectedEvent(
+                        incident.getIncidentCode(),
+                        incident.getAssignedTechnician().getId(),
+                        incident.getResolutionRejectedReason()
+                )
+        );
 
         return IncidentMapper.toResponse(incident);
     }
@@ -887,7 +948,7 @@ public class IncidentService {
                         "No existe una incidencia con el ID " + id + "."
                 ));
 
-        validateInspectorCanCloseIncident(incident, authenticatedInspectorEmail);
+        validateResponsibleInspector(incident, authenticatedInspectorEmail);
 
         if (incident.getStatus() != IncidentStatus.RESOLVED) {
             throw new InvalidIncidentStatusTransitionException(
@@ -935,12 +996,12 @@ public class IncidentService {
     /**
      * Comprueba que el inspector autenticado sea el responsable de la incidencia.
      *
-     * @param incident                    incidencia que se desea cerrar
+     * @param incident                    incidencia cuya gestión se solicita
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @throws UserNotFoundException         si no existe el inspector identificado por el token
      * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
      */
-    private void validateInspectorCanCloseIncident(
+    private void validateResponsibleInspector(
             Incident incident,
             String authenticatedInspectorEmail
     ) {
@@ -953,7 +1014,7 @@ public class IncidentService {
                 .equals(authenticatedInspector.getId())
         ) {
             throw new IncidentAccessDeniedException(
-                    "Solo el inspector responsable de la incidencia puede cerrarla."
+                    "Solo el inspector responsable de la incidencia puede realizar esta operación."
             );
         }
     }

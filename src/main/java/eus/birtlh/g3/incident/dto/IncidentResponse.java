@@ -22,7 +22,9 @@ import java.time.Instant;
  * @param assignedTechnician   técnico asignado, nulo antes de la primera asignación
  * @param assignedAt           instante de asignación al técnico vigente, nulo antes de la primera asignación
  * @param startedAt            instante de inicio de la reparación, nulo antes de iniciarla
- * @param resolvedAt           instante en que el técnico marcó la incidencia como resuelta, nulo hasta entonces
+ * @param resolvedAt           instante de la resolución vigente, nulo antes de resolver y tras un rechazo
+ * @param resolutionRejectedReason motivo del rechazo vigente, nulo cuando no hay un rechazo pendiente
+ * @param resolutionRejectedAt instante del rechazo vigente, nulo cuando no hay un rechazo pendiente
  * @param closedAt             instante en que el inspector responsable cerró la incidencia, nulo hasta entonces
  * @param createdAt            instante de creación de la incidencia
  * @param updatedAt            instante de la última actualización de la incidencia
@@ -41,7 +43,12 @@ public record IncidentResponse(
         @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
         Instant assignedAt,
         Instant startedAt,
+        @Schema(description = "Instante de la resolución vigente. Es nulo antes de resolver y tras un rechazo.")
         Instant resolvedAt,
+        @Schema(description = "Motivo del rechazo vigente. Es nulo cuando no hay un rechazo pendiente.")
+        String resolutionRejectedReason,
+        @Schema(description = "Instante del rechazo vigente. Es nulo cuando no hay un rechazo pendiente.")
+        Instant resolutionRejectedAt,
         Instant closedAt,
         Instant createdAt,
         Instant updatedAt

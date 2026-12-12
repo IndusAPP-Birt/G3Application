@@ -3,6 +3,7 @@ package eus.birtlh.g3.incident.repository;
 import eus.birtlh.g3.incident.IncidentAction;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.time.Instant;
 import java.util.List;
 import java.util.Optional;
 
@@ -18,6 +19,15 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
      * @return {@code true} si existe alguna actuación asociada y {@code false} en caso contrario
      */
     boolean existsByIncidentId(Long incidentId);
+
+    /**
+     * Comprueba si la incidencia tiene una actuación registrada estrictamente después del instante indicado.
+     *
+     * @param incidentId ID de la incidencia
+     * @param after      instante excluido a partir del cual se buscan actuaciones
+     * @return {@code true} si existe una actuación posterior
+     */
+    boolean existsByIncidentIdAndCreatedAtAfter(Long incidentId, Instant after);
 
     /**
      * Comprueba si una actuación ya utiliza el código funcional indicado.

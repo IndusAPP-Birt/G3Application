@@ -1,0 +1,9 @@
+Resolución rechazada · Incidencia %s
+
+Estado: En progreso
+Sigue asignada al técnico: %s
+
+Motivo del rechazo:
+%s
+
+Para volver a resolverla, el técnico debe registrar una nueva actuación.
