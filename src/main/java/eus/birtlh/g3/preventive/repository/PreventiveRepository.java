@@ -11,9 +11,7 @@ import java.time.LocalDate;
 import java.util.Optional;
 
 /**
- * Repositorio de persistencia para la entidad {@link Preventive}.
- *
- * <p>Hereda las operaciones CRUD proporcionadas por Spring Data JPA.</p>
+ * Gestiona la persistencia y las consultas de preventivos.
  */
 public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
 
@@ -51,18 +49,18 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     /**
      * Busca los preventivos generados desde asignaciones de una plantilla preventiva.
      *
-     * @param preventivePlanId identificador de la plantilla con la que filtrar
+     * @param preventivePlanId ID de la plantilla con la que filtrar
      * @param pageable         configuración de página, tamaño y orden solicitados
-     * @return página de preventivos de la plantilla; puede no contener resultados
+     * @return página de preventivos de la plantilla, que puede estar vacía
      */
     Page<Preventive> findByPreventivePlanAssignmentPreventivePlanId(Long preventivePlanId, Pageable pageable);
 
     /**
      * Busca los preventivos generados desde asignaciones configuradas para una máquina.
      *
-     * @param planId   identificador de la máquina con la que filtrar
+     * @param planId   ID de la máquina con la que filtrar
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de preventivos de la máquina; puede no contener resultados
+     * @return página de preventivos de la máquina, que puede estar vacía
      */
     Page<Preventive> findByPreventivePlanAssignmentMachineId(Long planId, Pageable pageable);
 
@@ -71,16 +69,16 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      *
      * @param status   estado con el que filtrar
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de preventivos con el estado indicado; puede no contener resultados
+     * @return página de preventivos con el estado indicado, que puede estar vacía
      */
     Page<Preventive> findByStatus(PreventiveStatus status, Pageable pageable);
 
     /**
      * Busca los preventivos asignados a un inspector.
      *
-     * @param inspectorId identificador del inspector con el que filtrar
+     * @param inspectorId ID del inspector con el que filtrar
      * @param pageable    configuración de página, tamaño y orden solicitados
-     * @return página de preventivos asignados al inspector; puede no contener resultados
+     * @return página de preventivos asignados al inspector, que puede estar vacía
      */
     Page<Preventive> findByAssignedInspectorId(Long inspectorId, Pageable pageable);
 
@@ -89,7 +87,7 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      *
      * @param email    correo electrónico del inspector con el que filtrar
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de preventivos asignados al inspector; puede no contener resultados
+     * @return página de preventivos asignados al inspector, que puede estar vacía
      */
     Page<Preventive> findByAssignedInspectorEmail(String email, Pageable pageable);
 
@@ -99,7 +97,7 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      *
      * @param email    correo electrónico del administrador con el que filtrar
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de preventivos asignados por el administrador; puede no contener resultados
+     * @return página de preventivos asignados por el administrador, que puede estar vacía
      */
     Page<Preventive> findByAssignedByAdministratorEmail(String email, Pageable pageable);
 
@@ -109,7 +107,7 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      * @param from     fecha inicial del rango, incluida
      * @param to       fecha final del rango, incluida
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de preventivos previstos en el rango; puede no contener resultados
+     * @return página de preventivos previstos en el rango, que puede estar vacía
      */
     Page<Preventive> findByDueDateBetween(LocalDate from, LocalDate to, Pageable pageable);
 }

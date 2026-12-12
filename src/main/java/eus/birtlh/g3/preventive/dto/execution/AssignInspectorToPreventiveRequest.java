@@ -5,21 +5,21 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 /**
- * Datos necesarios para asignar o reasignar un preventivo a un inspector habilitado.
+ * Datos para asignar o reasignar un preventivo a un inspector habilitado.
  *
- * @param inspectorId identificador del usuario inspector que recibirá la asignación
+ * @param inspectorId ID del usuario inspector que recibirá la asignación
  */
 @Schema(
         description = "Datos necesarios para asignar o reasignar un preventivo a un inspector habilitado."
 )
 public record AssignInspectorToPreventiveRequest(
         @Schema(
-                description = "Identificador técnico del inspector que recibirá la asignación.",
+                description = "ID del inspector que recibirá la asignación.",
                 example = "4",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El inspector es obligatorio.")
-        @Positive(message = "El identificador debe ser mayor que cero.")
+        @NotNull(message = "El ID del inspector es obligatorio.")
+        @Positive(message = "El ID debe ser mayor que cero.")
         Long inspectorId
 ) {
 }

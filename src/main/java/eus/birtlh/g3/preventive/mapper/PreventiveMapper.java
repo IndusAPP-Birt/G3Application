@@ -7,22 +7,17 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte entidades {@link Preventive} persistidas en sus DTOs públicos de respuesta.
- *
- * <p>La asignación de origen se transforma mediante {@link PreventivePlanAssignmentMapper}.
- * Cuando todavía no se ha realizado una asignación, la respuesta conserva como {@code null} al
- * administrador que la realiza y al inspector responsable.</p>
+ * Convierte preventivos en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class PreventiveMapper {
 
     /**
-     * Transforma un preventivo persistido en su representación pública.
+     * Construye la respuesta de un preventivo con su asignación de origen y su inspector vigente.
      *
-     * @param preventive preventivo que se desea exponer
-     * @return DTO público correspondiente al preventivo
-     * @throws IllegalArgumentException si el preventivo es {@code null}, no está persistido o no
-     *                                  tiene una asignación de origen válida
+     * @param preventive preventivo con ID y asignación de origen
+     * @return datos del preventivo y de su asignación vigente, si ya se realizó
+     * @throws IllegalArgumentException si el preventivo o su asignación de origen son nulos o carecen de ID
      */
     public static PreventiveResponse toResponse(Preventive preventive) {
         if (preventive == null) {
@@ -30,7 +25,7 @@ public final class PreventiveMapper {
         }
 
         if (preventive.getId() == null) {
-            throw new IllegalArgumentException("El preventivo debe estar persistido.");
+            throw new IllegalArgumentException("El preventivo debe tener un ID.");
         }
 
         return new PreventiveResponse(
@@ -40,9 +35,9 @@ public final class PreventiveMapper {
                 preventive.getPlanName(),
                 preventive.getPlanDescription(),
                 preventive.getAssignedByAdministrator() == null
-                ? null : UserMapper.toResponse(preventive.getAssignedByAdministrator()),
+                        ? null : UserMapper.toResponse(preventive.getAssignedByAdministrator()),
                 preventive.getAssignedInspector() == null
-                ? null : UserMapper.toResponse(preventive.getAssignedInspector()),
+                        ? null : UserMapper.toResponse(preventive.getAssignedInspector()),
                 preventive.getDueDate(),
                 preventive.getStatus(),
                 preventive.getWorkPerformed(),

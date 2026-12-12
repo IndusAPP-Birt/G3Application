@@ -28,8 +28,8 @@ public class RestAccessDeniedHandler implements AccessDeniedHandler {
     /**
      * Devuelve una respuesta HTTP 403 sin revelar detalles internos de autorización.
      *
-     * @param request petición HTTP cuyo acceso fue denegado
-     * @param response respuesta HTTP que se enviará al cliente
+     * @param request               petición HTTP cuyo acceso fue denegado
+     * @param response              respuesta HTTP que se enviará al cliente
      * @param accessDeniedException excepción de autorización producida por Spring Security
      * @throws IOException si no se puede escribir la respuesta JSON
      */

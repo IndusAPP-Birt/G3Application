@@ -5,20 +5,17 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import jakarta.validation.constraints.*;
 
 /**
- * Datos necesarios para que un administrador cree una plantilla de plan preventivo.
+ * Datos para crear un plan preventivo activo.
  *
- * <p>La plantilla no se asocia a ningún activo durante su creación. Antes de validarse, elimina
- * los espacios extremos del nombre y de la descripción.</p>
- *
- * @param name nombre descriptivo de la plantilla
- * @param description acciones preventivas o instrucciones; puede ser {@code null}
+ * @param name        nombre descriptivo de la plantilla
+ * @param description instrucciones del plan, que pueden ser nulas
  */
 @Schema(
-        description = "Datos necesarios para crear una plantilla de plan preventivo."
+        description = "Datos para crear un plan preventivo activo."
 )
 public record CreatePreventivePlanRequest(
         @Schema(
-                description = "Nombre descriptivo de la plantilla.",
+                description = "Nombre del plan preventivo.",
                 example = "Revisión trimestral de compresores",
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 minLength = PreventiveValidationConstraints.MIN_NAME_LENGTH,
@@ -33,7 +30,7 @@ public record CreatePreventivePlanRequest(
         String name,
 
         @Schema(
-                description = "Acciones preventivas o instrucciones para ejecutar el plan.",
+                description = "Instrucciones del plan. Este campo es opcional.",
                 example = "Revisar presión, limpiar filtros y comprobar posibles fugas.",
                 maxLength = PreventiveValidationConstraints.MAX_DESCRIPTION_LENGTH
         )
@@ -43,6 +40,9 @@ public record CreatePreventivePlanRequest(
         )
         String description
 ) {
+    /**
+     * Recorta los espacios iniciales y finales del nombre y de la descripción antes de validarlos.
+     */
     public CreatePreventivePlanRequest {
         if (name != null) {
             name = name.strip();

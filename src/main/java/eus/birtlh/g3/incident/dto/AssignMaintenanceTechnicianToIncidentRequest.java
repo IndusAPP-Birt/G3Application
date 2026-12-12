@@ -5,21 +5,21 @@ import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Positive;
 
 /**
- * Solicitud de asignación inicial o de reasignación del técnico de una incidencia.
+ * Datos para asignar o reasignar una incidencia a un técnico de mantenimiento.
  *
- * @param maintenanceTechnicianId identificador del técnico habilitado que recibirá la incidencia
+ * @param maintenanceTechnicianId ID del técnico de mantenimiento habilitado que recibe la incidencia
  */
 @Schema(
         description = "Datos para asignar o reasignar una incidencia a un técnico de mantenimiento habilitado."
 )
 public record AssignMaintenanceTechnicianToIncidentRequest(
         @Schema(
-                description = "Identificador del técnico de mantenimiento destinatario.",
+                description = "ID del técnico de mantenimiento habilitado que recibe la incidencia.",
                 example = "10",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El técnico de mantenimiento es obligatorio.")
-        @Positive(message = "El identificador debe ser mayor que cero.")
+        @NotNull(message = "El ID del técnico de mantenimiento es obligatorio.")
+        @Positive(message = "El ID debe ser mayor que cero.")
         Long maintenanceTechnicianId
 ) {
 }

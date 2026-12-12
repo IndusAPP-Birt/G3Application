@@ -18,11 +18,12 @@ import java.time.Duration;
 public class LoginProtectionConfiguration {
 
     /**
-     * Crea la caché de intentos fallidos, limitada en tamaño y con una expiración que cubre tanto
-     * la ventana de fallos como el periodo de bloqueo.
+     * Crea la caché local de intentos fallidos. Desde la última escritura, cada entrada caduca
+     * al transcurrir el mayor de los dos plazos configurados, la ventana de recuento y la
+     * duración del bloqueo.
      *
-     * @param properties valores configurados para la protección de inicio de sesión
-     * @return caché local de intentos de inicio de sesión por correo e IP
+     * @param properties configuración de los plazos y del tamaño máximo de la caché
+     * @return caché local de intentos fallidos por combinación de correo electrónico y dirección IP
      */
     @Bean
     public Cache<LoginAttemptKey, LoginAttempt> loginAttemptsCache(

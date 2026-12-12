@@ -5,18 +5,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.time.Instant;
 
 /**
- * Datos públicos de una plantilla de plan preventivo, expuestos por la API.
+ * Datos de un plan preventivo.
  *
- * <p>La plantilla es independiente de los activos. Sus asignaciones a máquinas y la
- * planificación asociada se exponen mediante recursos específicos.</p>
- *
- * @param id identificador único del plan preventivo
+ * @param id                 ID del plan preventivo
  * @param preventivePlanCode código funcional único e inmutable del plan preventivo
- * @param name nombre descriptivo de la plantilla
- * @param description acciones preventivas o instrucciones; puede ser {@code null}
- * @param active indica si la plantilla está disponible para nuevas asignaciones
- * @param createdAt fecha de creación del plan
- * @param updatedAt fecha de última actualización del plan
+ * @param name               nombre descriptivo de la plantilla
+ * @param description        instrucciones del plan, que pueden ser nulas
+ * @param active             indica si la plantilla está disponible para nuevas asignaciones
+ * @param createdAt          fecha de creación del plan
+ * @param updatedAt          fecha de última actualización del plan
  */
 public record PreventivePlanResponse(
         long id,

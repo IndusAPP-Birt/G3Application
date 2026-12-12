@@ -5,6 +5,7 @@ import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -12,13 +13,10 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
- * Servicio que genera ejecuciones preventivas a partir de asignaciones elegibles de plantillas
- * a máquinas.
- *
- * <p>Una asignación es elegible cuando tanto ella como su plan están activos y su máquina se
- * encuentra en estado {@link MachineStatus#ACTIVE}.</p>
+ * Genera preventivos cuando su asignación, su plan, su máquina y su calendario lo permiten.
  */
 @Service
 @RequiredArgsConstructor
@@ -30,14 +28,24 @@ public class PreventiveGenerationService {
     private final PreventiveRepository preventiveRepository;
     private final FunctionalCodeGenerator functionalCodeGenerator;
 
+    @Value("${preventive.generation.zone}")
+    private String generationZone;
+
     /**
-     * Genera preventivos pendientes para las asignaciones elegibles que han entrado en su ventana
-     * de aviso.
+     * Genera los preventivos elegibles tomando como referencia la fecha actual en la zona horaria configurada.
      *
-     * <p>Si la asignación, su plan o su máquina no cumplen las condiciones de generación, no se
-     * crea un preventivo ni se modifica su próxima fecha prevista. Cuando procede la generación,
-     * asigna un código funcional a la nueva ejecución y, tras guardarla, avanza la fecha según
-     * el intervalo configurado.</p>
+     * @return número de preventivos generados
+     */
+    @Transactional
+    public int generatePendingPreventives() {
+        return generatePendingPreventives(LocalDate.now(ZoneId.of(generationZone)));
+    }
+
+    /**
+     * Genera un preventivo pendiente por cada asignación elegible cuyo vencimiento ya puede atenderse.
+     *
+     * <p>El vencimiento debe ser igual o anterior a la fecha de referencia más los días de aviso.
+     * La fecha de vencimiento se copia al preventivo y solo se avanza al guardar la nueva ejecución.</p>
      *
      * @param today fecha de referencia para evaluar la planificación
      * @return número de preventivos generados
@@ -87,7 +95,7 @@ public class PreventiveGenerationService {
     }
 
     /**
-     * Comprueba las condiciones no temporales necesarias para generar un preventivo.
+     * Comprueba que la asignación y su plan estén activos y que la máquina esté en estado ACTIVE.
      *
      * @param preventivePlanAssignment asignación que se desea evaluar
      * @return {@code true} si la asignación, su plan y su máquina permiten la generación

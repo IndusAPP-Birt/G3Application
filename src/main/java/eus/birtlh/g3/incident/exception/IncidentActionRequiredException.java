@@ -1,13 +1,12 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que se intenta resolver una incidencia sin haber registrado ninguna actuación de
- * trabajo.
+ * Indica que falta una actuación para resolver la incidencia por primera vez o tras un rechazo.
  */
 public class IncidentActionRequiredException extends RuntimeException {
 
     /**
-     * Crea la excepción con el detalle de la actuación requerida.
+     * Crea la excepción con el mensaje que indica qué actuación se requiere.
      *
      * @param message mensaje descriptivo del error
      */

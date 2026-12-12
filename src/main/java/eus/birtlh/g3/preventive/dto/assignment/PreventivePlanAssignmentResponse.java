@@ -8,21 +8,18 @@ import java.time.Instant;
 import java.time.LocalDate;
 
 /**
- * Datos públicos de una asignación de plantilla preventiva a una máquina, expuestos por la API.
+ * Datos de la asignación de un plan preventivo a una máquina y de su calendario.
  *
- * <p>Incluye el contexto de la plantilla y del activo, junto con la planificación específica que
- * determina la generación de mantenimientos preventivos.</p>
- *
- * @param id identificador único de la asignación
+ * @param id                           ID de la asignación
  * @param preventivePlanAssignmentCode código funcional único e inmutable de la asignación
- * @param preventivePlan plantilla preventiva asignada
- * @param machine máquina a la que se aplica la plantilla
- * @param intervalDays número de días entre mantenimientos preventivos consecutivos
- * @param noticeDays días de antelación para generar el mantenimiento preventivo
- * @param nextDueDate próxima fecha pendiente de generación
- * @param active indica si la asignación genera nuevos mantenimientos preventivos
- * @param createdAt fecha de creación de la asignación
- * @param updatedAt fecha de última actualización de la asignación
+ * @param preventivePlan               plantilla preventiva asignada
+ * @param machine                      máquina a la que se aplica la plantilla
+ * @param intervalDays                 número de días entre vencimientos consecutivos
+ * @param noticeDays                   días de antelación con respecto al vencimiento a partir de los que puede generarse el preventivo
+ * @param nextDueDate                  próximo vencimiento previsto
+ * @param active                       indica si la asignación está activa y puede evaluarse para generar preventivos
+ * @param createdAt                    fecha de creación de la asignación
+ * @param updatedAt                    fecha de última actualización de la asignación
  */
 public record PreventivePlanAssignmentResponse(
         long id,
@@ -35,6 +32,7 @@ public record PreventivePlanAssignmentResponse(
         MachineResponse machine,
         int intervalDays,
         int noticeDays,
+        @Schema(description = "Fecha del próximo vencimiento. Los días de aviso pueden adelantar la generación del preventivo.")
         LocalDate nextDueDate,
         boolean active,
         Instant createdAt,

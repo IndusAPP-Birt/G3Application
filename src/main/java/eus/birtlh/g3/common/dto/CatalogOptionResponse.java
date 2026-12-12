@@ -1,13 +1,10 @@
 package eus.birtlh.g3.common.dto;
 
 /**
- * Representa una opción de catálogo expuesta por la API.
+ * Opción de catálogo devuelta por la API.
  *
- * <p>Permite devolver un código estable para el cliente junto con su descripción legible, sin
- * exponer directamente el modelo interno que lo origina.</p>
- *
- * @param code código identificador de la opción
- * @param description descripción legible de la opción
+ * @param code        código que identifica la opción
+ * @param description texto descriptivo que se muestra al usuario
  */
 public record CatalogOptionResponse(
         String code,

@@ -1,41 +1,41 @@
 # Backlog
 
-## Funcionalidad (FUN)
+## Prioridad alta
 
-| ID | Prioridad | Pendiente |
-|---|---|---|
-| FUN-03 | Alta | Rechazar una resolución y devolver la incidencia a `IN_PROGRESS`, con aviso al técnico. Definir motivo, tratamiento de `resolvedAt` y requisitos para volver a resolver. Sin historial de rechazos. |
-| FUN-04 | Media | Dashboard con tres vistas: resumen de administración, mi trabajo y cumplimiento preventivo. |
-| FUN-05 | Media | Permitir que un administrador ejecute la generación de preventivos elegibles sin esperar al cron. |
-| FUN-06 | Por definir | Bandeja del inspector con incidencias comunicadas, bajo su responsabilidad o vinculadas a sus preventivos. Definir acceso al detalle. |
-| FUN-07 | Por definir | Consulta de actuaciones propias del técnico, incluso si la incidencia fue reasignada o cerrada. |
-
-## Seguridad (SEG)
-
-| ID | Prioridad | Pendiente |
-|---|---|---|
-| SEG-06 | Media | Invalidar JWT al deshabilitar una cuenta o cambiar su rol o contraseña. |
-| SEG-12 | Media | Enviar el correo de alerta de bloqueo fuera de la petición de login. Valorar Telegram. |
-
-## Contrato REST (API)
-
-| ID | Prioridad | Pendiente |
-|---|---|---|
-| API-02 | Baja | Añadir `WWW-Authenticate: Bearer` a las respuestas `401`, conservando el cuerpo JSON. |
-| API-03 | Baja propuesta | Distinguir técnico deshabilitado de usuario con rol incorrecto al asignar o reasignar una incidencia. |
-
-## Evoluciones (EVO)
-
-| ID | Pendiente |
+| Tarea | Alcance |
 |---|---|
-| EVO-01 | Registrar el historial de asignaciones y cambios de responsable. |
-| EVO-03 | Permitir la transferencia coordinada de una selección de incidencias vinculadas a un preventivo. |
-| EVO-05 | Avisar al inspector saliente cuando otro inspector asuma su preventivo. |
+| Dashboard | Preparar tres vistas: resumen de administración, mi trabajo y cumplimiento preventivo. |
+| Restringir el inventario y los catálogos | Reservar a administración el listado, la búsqueda y la ficha de máquinas, así como los catálogos de estados de máquinas e incidencias. Limitar el catálogo de gravedad a administradores e inspectores. Inspectores y técnicos verán los datos de la máquina vinculada desde los preventivos o las incidencias a los que tengan acceso. |
+
+## Prioridad media
+
+| Tarea | Alcance |
+|---|---|
+| Invalidar sesiones | Invalidar los JWT vigentes al deshabilitar una cuenta o cambiar su rol o contraseña. |
+| Envío de alertas de bloqueo | Enviar el correo fuera de la petición de inicio de sesión. Valorar un aviso por Telegram. |
+| Actuaciones propias del técnico | Permitir que el técnico consulte las actuaciones que registró, incluso si la incidencia se reasignó o se cerró. |
+| Bandeja unificada de incidencias del inspector | Reunir las incidencias que comunicó, las que tiene a su cargo y las de sus preventivos. Las dos primeras consultas ya existen y las de un preventivo se obtienen por su ID. Queda por decidir si estar asignado al preventivo basta para abrir el detalle. |
+
+## Prioridad baja
+
+| Tarea | Alcance |
+|---|---|
+| Cabecera de autenticación | Incluir `WWW-Authenticate: Bearer` en las respuestas `401` y conservar el cuerpo JSON. |
+| Excepción para técnico deshabilitado | Usar una excepción específica al asignar o reasignar una incidencia. El rol incorrecto y la cuenta deshabilitada ya devuelven mensajes distintos con HTTP `400`. |
+| Aviso al inspector saliente | Avisar al inspector anterior cuando otro inspector asuma su preventivo. |
+| Migración de incidencias | Inicializar el inspector responsable de las incidencias existentes al migrar a una base de datos persistente. |
+| Contadores de bloqueo compartidos | Compartir los intentos fallidos de inicio de sesión si se despliegan varias réplicas. |
 
 ## Trabajo transversal
 
 | Área | Pendiente |
 |---|---|
-| Concurrencia | Revisar las colisiones de códigos y los duplicados de preventivos al solaparse ejecuciones. |
-| Persistencia | Inicializar el inspector responsable de las incidencias existentes al migrar a una base persistente. |
-| Escalado | Compartir los contadores de intentos de login si se despliegan varias réplicas. |
+| Concurrencia | Revisar las colisiones de códigos y la generación duplicada de preventivos cuando coincidan dos ejecuciones, incluida la manual con la programada. |
+
+## Implementadas
+
+| Tarea | Alcance |
+|---|---|
+| Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación posterior al rechazo. Solo se conserva el rechazo vigente. |
+| Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. |
+| Generación manual de preventivos | `POST /api/preventives/generate` permite al administrador generar los preventivos elegibles sin esperar al cron. Aplica las mismas reglas de generación y devuelve el recuento en `data.generatedCount`. |

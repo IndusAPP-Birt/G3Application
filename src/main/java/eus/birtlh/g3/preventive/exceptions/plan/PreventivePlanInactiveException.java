@@ -1,7 +1,7 @@
 package eus.birtlh.g3.preventive.exceptions.plan;
 
 /**
- * Indica que se intenta usar una plantilla preventiva inactiva para crear una asignación.
+ * Indica que el plan está inactivo al crear o activar una asignación.
  */
 public class PreventivePlanInactiveException extends RuntimeException {
 

@@ -14,10 +14,7 @@ import org.springframework.stereotype.Service;
 import java.time.Instant;
 
 /**
- * Servicio que genera los tokens de acceso JWT emitidos tras una autenticación correcta.
- *
- * <p>Incluye el email como sujeto, el rol como claim, el emisor y las marcas temporales de
- * emisión y caducidad. La firma se delega en el {@link JwtEncoder} configurado con HS256.</p>
+ * Genera tokens de acceso JWT para usuarios autenticados.
  */
 @Service
 @RequiredArgsConstructor
@@ -27,9 +24,12 @@ public class JwtService {
     private final JwtProperties jwtProperties;
 
     /**
-     * Genera un token de acceso firmado para el usuario autenticado.
+     * Genera un token de acceso firmado con HS256.
      *
-     * @param principal identidad autenticada de la que se obtienen el email y el rol
+     * <p>Usa el correo electrónico como sujeto e incluye el rol, el emisor y los instantes
+     * de emisión y caducidad.</p>
+     *
+     * @param principal usuario autenticado del que se obtienen el correo electrónico y el rol
      * @return representación compacta del JWT firmado
      * @throws JwtEncodingException si no es posible codificar o firmar el token
      */

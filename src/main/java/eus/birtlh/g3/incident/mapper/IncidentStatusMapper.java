@@ -6,13 +6,13 @@ import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte estados de incidencias en opciones legibles de catálogo.
+ * Convierte estados de incidencias en opciones de catálogo.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentStatusMapper {
 
     /**
-     * Transforma un estado de incidencia en su código y descripción legible.
+     * Devuelve el código y la descripción del estado de la incidencia.
      *
      * @param status estado que se desea exponer
      * @return opción de catálogo correspondiente al estado

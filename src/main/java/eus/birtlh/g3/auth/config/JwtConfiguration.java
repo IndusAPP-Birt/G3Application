@@ -17,26 +17,24 @@ import javax.crypto.spec.SecretKeySpec;
 import java.util.Base64;
 
 /**
- * Configura los componentes criptográficos necesarios para crear y validar tokens JWT con HS256.
- *
- * <p>La clave recibida mediante {@code JWT_SIGNING_KEY} se decodifica desde Base64 y debe contener
- * al menos 256 bits, requisito mínimo del algoritmo HS256.</p>
+ * Configura la firma y la validación de tokens JWT con HS256.
  */
 @Configuration
 @EnableConfigurationProperties(JwtProperties.class)
 public class JwtConfiguration {
 
-    /** Longitud mínima, en bytes, de una clave simétrica para HS256. */
+    /**
+     * Longitud mínima, en bytes, de una clave simétrica para HS256.
+     */
     private static final int HS256_MINIMUM_KEY_LENGTH_BYTES = 32;
 
     /**
-     * Convierte la clave de firma configurada en una clave HMAC utilizable por JWT.
+     * Decodifica la clave Base64 y comprueba que tenga al menos 32 bytes (256 bits).
      *
-     * @param properties propiedades externas de JWT
-     * @return clave simétrica de firma y validación
-     * @throws IllegalArgumentException si la clave configurada no contiene Base64 válido
-     * @throws IllegalStateException si la clave decodificada no alcanza los 256 bits requeridos
-     *                               por HS256
+     * @param properties configuración que contiene la clave de firma codificada en Base64
+     * @return clave simétrica para firmar y validar tokens JWT con HS256
+     * @throws IllegalArgumentException si la clave configurada no está codificada en Base64 válido
+     * @throws IllegalStateException    si la clave decodificada tiene menos de 32 bytes
      */
     @Bean
     public SecretKey jwtSigningKey(JwtProperties properties) {
@@ -44,7 +42,7 @@ public class JwtConfiguration {
 
         if (keyBytes.length < HS256_MINIMUM_KEY_LENGTH_BYTES) {
             throw new IllegalStateException(
-                    "JWT_SIGNING_KEY debe contener al menos 256 bits para usar HS256."
+                    "La clave JWT_SIGNING_KEY debe tener al menos 32 bytes (256 bits) una vez decodificada."
             );
         }
 
@@ -68,7 +66,7 @@ public class JwtConfiguration {
      * Crea el decodificador que valida la firma, la caducidad y el emisor de los JWT recibidos.
      *
      * @param jwtSigningKey clave simétrica de validación
-     * @param properties propiedades externas de JWT
+     * @param properties    configuración que contiene el emisor esperado
      * @return decodificador JWT configurado para HS256
      */
     @Bean

@@ -2,6 +2,23 @@
 
 ## [Unreleased]
 
+## [0.5.0] - 2026-12-12
+
+### Added
+
+- Los inspectores responsables pueden rechazar la resolución de una incidencia con
+  `PUT /api/incidents/{id}/reject-resolution`. La incidencia vuelve a `IN_PROGRESS`
+  con el mismo técnico y requiere una actuación posterior para volver a resolverse.
+- Los inspectores pueden consultar las incidencias a su cargo con
+  `GET /api/incidents/managed-by-me`, incluidas las que se les han transferido.
+- Los administradores pueden generar los preventivos elegibles con
+  `POST /api/preventives/generate`. La operación aplica las mismas reglas que el cron y devuelve
+  el número generado en `data.generatedCount`.
+
+### Changed
+
+- Simplificados los datos de inicialización de la aplicación.
+
 ## [0.4.2] - 2026-12-09
 
 ### Fixed

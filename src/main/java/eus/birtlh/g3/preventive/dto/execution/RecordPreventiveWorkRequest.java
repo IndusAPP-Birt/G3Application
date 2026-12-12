@@ -6,13 +6,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos con los que un inspector registra o corrige el trabajo realizado en un preventivo en
- * curso.
+ * Datos para registrar o corregir el trabajo de un preventivo en progreso.
  *
  * @param workPerformed descripción del trabajo realizado, obligatoria y de hasta 2.000 caracteres
  */
 @Schema(
-        description = "Datos con los que un inspector registra o corrige el trabajo realizado en un preventivo en curso."
+        description = "Datos para registrar o corregir el trabajo de un preventivo en progreso."
 )
 public record RecordPreventiveWorkRequest(
         @Schema(
@@ -30,7 +29,7 @@ public record RecordPreventiveWorkRequest(
 ) {
 
     /**
-     * Elimina los espacios iniciales y finales antes de aplicar las validaciones del contrato.
+     * Recorta los espacios iniciales y finales del trabajo realizado antes de validarlo.
      */
     public RecordPreventiveWorkRequest {
         if (workPerformed != null) {

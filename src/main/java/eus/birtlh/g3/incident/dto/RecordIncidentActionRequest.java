@@ -5,13 +5,12 @@ import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;
 
 /**
- * Datos con los que un técnico registra una actuación realizada durante la reparación de una
- * incidencia.
+ * Datos para registrar una actuación en una incidencia.
  *
- * @param workPerformed descripción del trabajo realizado, obligatoria y de hasta 2.000 caracteres
+ * @param workPerformed descripción obligatoria del trabajo realizado, de hasta 2.000 caracteres
  */
 @Schema(
-        description = "Datos con los que un técnico registra una actuación realizada durante la reparación de una incidencia."
+        description = "Datos para registrar el trabajo del técnico asignado en una incidencia en progreso."
 )
 public record RecordIncidentActionRequest(
         @Schema(
@@ -29,7 +28,7 @@ public record RecordIncidentActionRequest(
 ) {
 
     /**
-     * Elimina los espacios iniciales y finales antes de aplicar las validaciones del contrato.
+     * Recorta los espacios iniciales y finales del trabajo realizado antes de validarlo.
      */
     public RecordIncidentActionRequest {
         if (workPerformed != null) {

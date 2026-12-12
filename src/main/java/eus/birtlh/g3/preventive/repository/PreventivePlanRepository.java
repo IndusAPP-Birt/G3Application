@@ -8,9 +8,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import java.util.Optional;
 
 /**
- * Repositorio de persistencia para las plantillas {@link PreventivePlan}.
- *
- * <p>Hereda las operaciones CRUD proporcionadas por Spring Data JPA.</p>
+ * Gestiona la persistencia y las consultas de planes preventivos.
  */
 public interface PreventivePlanRepository extends JpaRepository<PreventivePlan, Long> {
 
@@ -33,9 +31,9 @@ public interface PreventivePlanRepository extends JpaRepository<PreventivePlan, 
     /**
      * Busca plantillas preventivas según su disponibilidad para nuevas asignaciones.
      *
-     * @param active {@code true} para las plantillas activas; {@code false} para las inactivas
+     * @param active   {@code true} para las plantillas activas; {@code false} para las inactivas
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de plantillas con el estado solicitado; puede no contener resultados
+     * @return página de plantillas con el estado solicitado, que puede estar vacía
      */
     Page<PreventivePlan> findByActive(Boolean active, Pageable pageable);
 
@@ -43,9 +41,9 @@ public interface PreventivePlanRepository extends JpaRepository<PreventivePlan, 
      * Busca plantillas preventivas cuyo nombre contiene el texto indicado, sin distinguir entre
      * mayúsculas y minúsculas.
      *
-     * @param name texto parcial del nombre con el que filtrar
+     * @param name     texto parcial del nombre con el que filtrar
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de plantillas coincidentes; puede no contener resultados
+     * @return página de plantillas coincidentes, que puede estar vacía
      */
     Page<PreventivePlan> findByNameContainingIgnoreCase(String name, Pageable pageable);
 }

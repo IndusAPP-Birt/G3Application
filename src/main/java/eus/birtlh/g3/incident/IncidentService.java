@@ -5,6 +5,7 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.incident.dto.*;
 import eus.birtlh.g3.incident.event.IncidentAssignedEvent;
+import eus.birtlh.g3.incident.event.IncidentResolutionRejectedEvent;
 import eus.birtlh.g3.incident.event.IncidentResponsibleInspectorReassignedEvent;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.incident.mapper.IncidentActionMapper;
@@ -33,14 +34,13 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
 import java.util.Locale;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de incidencias.
- *
- * <p>Expone catálogos, consultas paginadas y operaciones del ciclo de trabajo de incidencias.</p>
+ * Gestiona las consultas y el ciclo de trabajo de las incidencias de mantenimiento.
  */
 @Service
 @RequiredArgsConstructor
@@ -78,13 +78,13 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias como DTOs de respuesta.
      *
-     * <p>Conserva el orden ascendente por identificador para ofrecer resultados estables entre
+     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
      * páginas. La transacción mantiene disponibles el preventivo y los usuarios relacionados
      * durante la conversión mediante {@link IncidentMapper}.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @return página de incidencias públicas; su contenido puede estar vacío
+     * @return página de incidencias públicas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getAllIncidents(int page, int size) {
@@ -105,24 +105,24 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su identificador.
+     * Obtiene el detalle de una incidencia por su ID.
      *
      * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
      * está disponible para administración, para el inspector que comunicó la incidencia,
      * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
-     * @param id identificador de la incidencia solicitada
-     * @param authenticatedUserEmail correo del usuario autenticado
+     * @param id                     ID de la incidencia solicitada
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return DTO público de detalle de la incidencia encontrada
-     * @throws IncidentNotFoundException si no existe una incidencia con el identificador indicado
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentNotFoundException     si no existe una incidencia con el ID indicado
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
      * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
      */
     @Transactional(readOnly = true)
     public IncidentDetailResponse getIncidentById(Long id, String authenticatedUserEmail) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
         validateUserCanViewIncident(incident, authenticatedUserEmail);
@@ -134,17 +134,17 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su código de negocio.
+     * Obtiene el detalle de una incidencia por su código funcional.
      *
      * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
      * está disponible para administración, para el inspector que comunicó la incidencia,
      * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
-     * @param incidentCode código de negocio de la incidencia solicitada
-     * @param authenticatedUserEmail correo del usuario autenticado
+     * @param incidentCode           código funcional de la incidencia solicitada
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return DTO público de detalle de la incidencia encontrada
-     * @throws IncidentNotFoundException si no existe una incidencia con el código indicado
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @throws IncidentNotFoundException     si no existe una incidencia con el código indicado
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
      * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
      */
     @Transactional(readOnly = true)
@@ -154,7 +154,7 @@ public class IncidentService {
     ) {
         Incident incident = incidentRepository.findByIncidentCode(incidentCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con código " + incidentCode + " no encontrada."
+                        "No existe una incidencia con el código funcional " + incidentCode + "."
                 ));
 
         validateUserCanViewIncident(incident, authenticatedUserEmail);
@@ -168,13 +168,13 @@ public class IncidentService {
     /**
      * Consulta una actuación dentro de una incidencia que el usuario puede ver.
      *
-     * @param incidentId identificador de la incidencia
-     * @param incidentActionId identificador de la actuación
-     * @param authenticatedUserEmail correo del usuario autenticado
+     * @param incidentId             ID de la incidencia
+     * @param incidentActionId       ID de la actuación
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return DTO público de la actuación encontrada
-     * @throws IncidentNotFoundException si no existe la incidencia
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @throws IncidentNotFoundException       si no existe la incidencia
+     * @throws UserNotFoundException           si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
      * @throws IncidentActionNotFoundException si la incidencia no contiene la actuación indicada
      */
     @Transactional(readOnly = true)
@@ -185,15 +185,15 @@ public class IncidentService {
     ) {
         Incident incident = incidentRepository.findById(incidentId)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + incidentId + " no encontrada."
+                        "No existe una incidencia con el ID " + incidentId + "."
                 ));
 
         validateUserCanViewIncident(incident, authenticatedUserEmail);
 
         IncidentAction incidentAction = incidentActionRepository.findByIdAndIncidentId(incidentActionId, incidentId)
                 .orElseThrow(() -> new IncidentActionNotFoundException(
-                        "Actuación con id " + incidentActionId
-                                + " no encontrada en la incidencia con id "  + incidentId
+                        "No existe una actuación con el ID " + incidentActionId
+                                + " en la incidencia con el ID " + incidentId + "."
                 ));
 
         return IncidentActionMapper.toResponse(incidentAction);
@@ -203,12 +203,12 @@ public class IncidentService {
      * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
      * del usuario sobre la incidencia a la que pertenece.
      *
-     * @param incidentActionCode código funcional de la actuación
-     * @param authenticatedUserEmail correo del usuario autenticado
+     * @param incidentActionCode     código funcional de la actuación
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return DTO público de la actuación encontrada
      * @throws IncidentActionNotFoundException si no existe una actuación con ese código
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @throws UserNotFoundException           si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
      */
     @Transactional(readOnly = true)
     public IncidentActionResponse getIncidentActionByCode(
@@ -217,7 +217,7 @@ public class IncidentService {
     ) {
         IncidentAction incidentAction = incidentActionRepository.findByIncidentActionCode(incidentActionCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new IncidentActionNotFoundException(
-                        "Actuación con código " + incidentActionCode + " no encontrada."
+                        "No existe una actuación con el código funcional " + incidentActionCode + "."
                 ));
 
         validateUserCanViewIncident(incidentAction.getIncident(), authenticatedUserEmail);
@@ -232,10 +232,10 @@ public class IncidentService {
      * administración como los inspectores autorizados pueden consultar las incidencias de
      * cualquier preventivo. Antes de realizar la consulta, se valida que el preventivo exista.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @param preventiveId identificador del preventivo solicitado
-     * @return página de incidencias asociadas al preventivo; su contenido puede estar vacío
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de incidencias por página
+     * @param preventiveId ID del preventivo solicitado
+     * @return página de incidencias asociadas al preventivo, que puede estar vacía
      * @throws PreventiveNotFoundException si no existe el preventivo indicado
      */
     @Transactional(readOnly = true)
@@ -246,7 +246,7 @@ public class IncidentService {
     ) {
         if (!preventiveRepository.existsById(preventiveId)) {
             throw new PreventiveNotFoundException(
-                    "Preventivo con id " + preventiveId + " no encontrado."
+                    "No existe un preventivo con el ID " + preventiveId + "."
             );
         }
 
@@ -273,10 +273,10 @@ public class IncidentService {
      * <p>El correo recibido identifica al técnico autenticado y se utiliza para limitar el
      * resultado a su propia bandeja de trabajo.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
+     * @param page            número de página. La primera página es la 0.
+     * @param size            número de incidencias por página
      * @param technicianEmail correo electrónico del técnico asignado
-     * @return página de incidencias asignadas al técnico; su contenido puede estar vacío
+     * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianEmail(
@@ -304,13 +304,13 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
-     * <p>Conserva el orden ascendente por identificador para ofrecer resultados estables entre
+     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
      * páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @param technicianId identificador del técnico asignado a las incidencias
-     * @return página de incidencias asignadas al técnico; su contenido puede estar vacío
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de incidencias por página
+     * @param technicianId ID del técnico asignado a las incidencias
+     * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianId(
@@ -341,10 +341,10 @@ public class IncidentService {
      * <p>El correo recibido identifica al inspector autenticado y limita el resultado a las
      * incidencias que ha comunicado, incluidas las resueltas pendientes de validación y cierre.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
+     * @param page           número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
-     * @return página de incidencias comunicadas por el inspector; su contenido puede estar vacío
+     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByReportedByInspectorEmail(
@@ -370,15 +370,46 @@ public class IncidentService {
     }
 
     /**
+     * Obtiene una página de incidencias a cargo del inspector indicado, ordenada por ID ascendente.
+     *
+     * @param page           número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @return página de incidencias de cualquier estado, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
+            int page,
+            int size,
+            String inspectorEmail
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmail(
+                inspectorEmail,
+                PageRequest.of(page, size, Sort.by("id").ascending())
+        );
+
+        return new PageResponse<>(
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
-     * <p>Conserva el orden ascendente por identificador para ofrecer resultados estables entre
+     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
      * páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
-     * @param inspectorId identificador del inspector que comunicó las incidencias
-     * @return página de incidencias comunicadas por el inspector; su contenido puede estar vacío
+     * @param page        número de página. La primera página es la 0.
+     * @param size        número de incidencias por página
+     * @param inspectorId ID del inspector que comunicó las incidencias
+     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByReportedByInspectorId(
@@ -406,13 +437,13 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias filtradas por estado.
      *
-     * <p>Conserva el orden ascendente por identificador para ofrecer resultados estables entre
+     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
      * páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de incidencias por página
      * @param status estado por el que se filtran las incidencias
-     * @return página de incidencias con el estado indicado; su contenido puede estar vacío
+     * @return página de incidencias con el estado indicado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByStatus(
@@ -440,13 +471,13 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias filtradas por gravedad.
      *
-     * <p>Conserva el orden ascendente por identificador para ofrecer resultados estables entre
+     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
      * páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de incidencias por página
+     * @param page     número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
      * @param severity nivel de gravedad por el que se filtran las incidencias
-     * @return página de incidencias con la gravedad indicada; su contenido puede estar vacío
+     * @return página de incidencias con la gravedad indicada, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsBySeverity(
@@ -476,28 +507,28 @@ public class IncidentService {
      *
      * <p>El correo autenticado identifica al inspector que comunica la incidencia. Solo se
      * permite la creación si dicho inspector es el asignado al preventivo y este se encuentra en
-     * {@link PreventiveStatus#IN_PROGRESS}. Antes de persistirla, se genera su código de negocio
+     * {@link PreventiveStatus#IN_PROGRESS}. Antes de persistirla, se genera su código funcional
      * único. La incidencia se crea inicialmente con estado {@link IncidentStatus#OPEN}.</p>
      *
-     * @param preventiveId identificador del preventivo en el que se ha detectado el problema
-     * @param request descripción y gravedad ya validadas de la incidencia
-     * @param authenticatedInspectorEmail correo del inspector autenticado
+     * @param preventiveId                ID del preventivo en el que se ha detectado el problema
+     * @param request                     descripción y gravedad ya validadas de la incidencia
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return representación pública de la incidencia creada
-     * @throws PreventiveNotFoundException si no existe el preventivo indicado
-     * @throws UserNotFoundException si no existe el inspector autenticado
-     * @throws InspectorNotAssignedToPreventiveException si el inspector no está asignado al
+     * @throws PreventiveNotFoundException                si no existe el preventivo indicado
+     * @throws UserNotFoundException                      si no existe el inspector autenticado
+     * @throws InspectorNotAssignedToPreventiveException  si el inspector no está asignado al
      *                                                    preventivo
      * @throws InvalidPreventiveStatusTransitionException si el preventivo no está en progreso
      */
     @Transactional
     public IncidentResponse createIncident(
-        long preventiveId,
-        CreateIncidentRequest request,
-        String authenticatedInspectorEmail
+            long preventiveId,
+            CreateIncidentRequest request,
+            String authenticatedInspectorEmail
     ) {
         Preventive preventive = preventiveRepository.findById(preventiveId)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con id " + preventiveId + " no encontrado."
+                        "No existe un preventivo con el ID " + preventiveId + "."
                 ));
 
         User authenticatedInspector = userRepository.findByEmail(authenticatedInspectorEmail)
@@ -507,7 +538,7 @@ public class IncidentService {
 
         if (
                 preventive.getAssignedInspector() == null
-                || !preventive.getAssignedInspector().getId().equals(authenticatedInspector.getId())
+                        || !preventive.getAssignedInspector().getId().equals(authenticatedInspector.getId())
         ) {
             throw new InspectorNotAssignedToPreventiveException(
                     "El preventivo no está asignado al inspector autenticado."
@@ -554,25 +585,25 @@ public class IncidentService {
      * Si se solicita el mismo técnico habilitado, devuelve la incidencia con sus fechas
      * vigentes y omite la publicación del evento.</p>
      *
-     * @param id ID de la incidencia que se quiere asignar
-     * @param request solicitud con el ID del técnico de mantenimiento seleccionado
+     * @param id                          ID de la incidencia que se quiere asignar
+     * @param request                     solicitud con el ID del técnico de mantenimiento seleccionado
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return representación pública de la incidencia con el técnico asignado
-     * @throws IncidentNotFoundException si no existe la incidencia indicada
-     * @throws UserNotFoundException si no existe el inspector autenticado o el técnico indicado
-     * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
+     * @throws IncidentNotFoundException                si no existe la incidencia indicada
+     * @throws UserNotFoundException                    si no existe el inspector autenticado o el técnico indicado
+     * @throws IncidentAccessDeniedException            si el inspector no es el responsable de la incidencia
      * @throws InvalidIncidentStatusTransitionException si la incidencia está resuelta o cerrada
-     * @throws UserIsNotMaintenanceTechnicianException si el usuario no es un técnico habilitado
+     * @throws UserIsNotMaintenanceTechnicianException  si el usuario no es un técnico habilitado
      */
     @Transactional
     public IncidentResponse assignMaintenanceTechnicianToIncident(
-        long id,
-        AssignMaintenanceTechnicianToIncidentRequest request,
-        String authenticatedInspectorEmail
+            long id,
+            AssignMaintenanceTechnicianToIncidentRequest request,
+            String authenticatedInspectorEmail
     ) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
         User inspector = userRepository.findByEmail(authenticatedInspectorEmail)
@@ -595,12 +626,12 @@ public class IncidentService {
 
         User maintenanceTechnician = userRepository.findById(request.maintenanceTechnicianId())
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + request.maintenanceTechnicianId() + " no encontrado."
+                        "No existe un usuario con el ID " + request.maintenanceTechnicianId() + "."
                 ));
 
         if (maintenanceTechnician.getRole() != Role.ROLE_MAINTENANCE_TECHNICIAN) {
             throw new UserIsNotMaintenanceTechnicianException(
-                    "El usuario indicado no tiene rol de técnico de mantenimiento."
+                    "El usuario indicado no tiene el rol de técnico de mantenimiento."
             );
         }
 
@@ -642,16 +673,16 @@ public class IncidentService {
      * Tras un cambio efectivo, publica un {@link IncidentResponsibleInspectorReassignedEvent}
      * con el ID del administrador que realizó el traspaso.</p>
      *
-     * @param id ID de la incidencia
-     * @param inspectorId ID del inspector habilitado que asumirá la gestión
+     * @param id                              ID de la incidencia
+     * @param inspectorId                     ID del inspector habilitado que asumirá la gestión
      * @param authenticatedAdministratorEmail correo electrónico del administrador autenticado
      * @return incidencia con el responsable vigente
-     * @throws UserNotFoundException si no existe el administrador autenticado o el inspector
-     * @throws IncidentAccessDeniedException si el solicitante no tiene el rol de administrador
-     * @throws IncidentNotFoundException si no existe la incidencia
+     * @throws UserNotFoundException                    si no existe el administrador autenticado o el inspector
+     * @throws IncidentAccessDeniedException            si el solicitante no tiene el rol de administrador
+     * @throws IncidentNotFoundException                si no existe la incidencia
      * @throws InvalidIncidentStatusTransitionException si la incidencia está cerrada
-     * @throws UserIsNotInspectorException si el destinatario no tiene el rol de inspector
-     * @throws InspectorDisabledException si el inspector destinatario está deshabilitado
+     * @throws UserIsNotInspectorException              si el destinatario no tiene el rol de inspector
+     * @throws InspectorDisabledException               si el inspector destinatario está deshabilitado
      */
     @Transactional
     public IncidentResponse reassignResponsibleInspector(
@@ -672,7 +703,7 @@ public class IncidentService {
 
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
         if (incident.getStatus() == IncidentStatus.CLOSED) {
@@ -683,7 +714,7 @@ public class IncidentService {
 
         User inspector = userRepository.findById(inspectorId)
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con id " + inspectorId + " no encontrado."
+                        "No existe un usuario con el ID " + inspectorId + "."
                 ));
 
         if (inspector.getRole() != Role.ROLE_INSPECTOR) {
@@ -723,23 +754,23 @@ public class IncidentService {
      * operación cambia el estado de {@link IncidentStatus#ASSIGNED} a
      * {@link IncidentStatus#IN_PROGRESS} y registra su momento de inicio.</p>
      *
-     * @param id identificador de la incidencia que se quiere iniciar
-     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @param id                                      ID de la incidencia que se quiere iniciar
+     * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
      * @return representación pública de la incidencia iniciada
-     * @throws IncidentNotFoundException si no existe la incidencia indicada
-     * @throws UserNotFoundException si no existe el técnico autenticado
+     * @throws IncidentNotFoundException                           si no existe la incidencia indicada
+     * @throws UserNotFoundException                               si no existe el técnico autenticado
      * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
-     *                                                              a la incidencia
-     * @throws InvalidIncidentStatusTransitionException si la incidencia no está asignada
+     *                                                             a la incidencia
+     * @throws InvalidIncidentStatusTransitionException            si la incidencia no está asignada
      */
     @Transactional
     public IncidentResponse startIncident(
-        long id,
-        String authenticatedMaintenanceTechnicianEmail
+            long id,
+            String authenticatedMaintenanceTechnicianEmail
     ) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
         validateMaintenanceTechnicianAssignment(incident, authenticatedMaintenanceTechnicianEmail);
@@ -763,15 +794,15 @@ public class IncidentService {
      * Tras validar el técnico y el estado, genera el código funcional y guarda la actuación.
      * La incidencia conserva su estado.</p>
      *
-     * @param id identificador de la incidencia sobre la que se registra el trabajo
-     * @param request descripción ya validada del trabajo realizado
-     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @param id                                      ID de la incidencia sobre la que se registra el trabajo
+     * @param request                                 descripción ya validada del trabajo realizado
+     * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
      * @return representación pública de la actuación creada
-     * @throws IncidentNotFoundException si no existe la incidencia indicada
-     * @throws UserNotFoundException si no existe el técnico autenticado
+     * @throws IncidentNotFoundException                           si no existe la incidencia indicada
+     * @throws UserNotFoundException                               si no existe el técnico autenticado
      * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
-     *                                                              a la incidencia
-     * @throws InvalidIncidentStatusTransitionException si la incidencia no está en progreso
+     *                                                             a la incidencia
+     * @throws InvalidIncidentStatusTransitionException            si la incidencia no está en progreso
      */
     @Transactional
     public IncidentActionResponse recordWorkPerformed(
@@ -781,17 +812,17 @@ public class IncidentService {
     ) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
-        User maintenanceTechnician =  validateMaintenanceTechnicianAssignment(
+        User maintenanceTechnician = validateMaintenanceTechnicianAssignment(
                 incident,
                 authenticatedMaintenanceTechnicianEmail
         );
 
         if (incident.getStatus() != IncidentStatus.IN_PROGRESS) {
             throw new InvalidIncidentStatusTransitionException(
-                    "Solo se puede guardar un trabajo en una incidencia en progreso."
+                    "Solo se puede registrar una actuación en una incidencia en progreso."
             );
         }
 
@@ -816,20 +847,21 @@ public class IncidentService {
     /**
      * Marca como resuelta una incidencia cuya reparación ha terminado.
      *
-     * <p>Solo el técnico de mantenimiento actualmente asignado puede resolver la incidencia. La
-     * operación exige que esté en progreso y que tenga al menos una actuación registrada antes de
-     * cambiar su estado de {@link IncidentStatus#IN_PROGRESS} a
-     * {@link IncidentStatus#RESOLVED}.</p>
+     * <p>El técnico asignado puede resolver una incidencia en {@link IncidentStatus#IN_PROGRESS}
+     * si tiene al menos una actuación registrada. Si hay un rechazo vigente, debe existir una
+     * actuación posterior al rechazo. Al resolverla, se registra la nueva fecha de resolución y se
+     * limpian el motivo y la fecha del rechazo.</p>
      *
-     * @param id identificador de la incidencia que se quiere resolver
-     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @param id                                      ID de la incidencia que se quiere resolver
+     * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
      * @return representación pública de la incidencia resuelta
-     * @throws IncidentNotFoundException si no existe la incidencia indicada
-     * @throws UserNotFoundException si no existe el técnico autenticado
+     * @throws IncidentNotFoundException                           si no existe la incidencia indicada
+     * @throws UserNotFoundException                               si no existe el técnico autenticado
      * @throws MaintenanceTechnicianNotAssignedToIncidentException si el técnico no está asignado
-     *                                                              a la incidencia
-     * @throws InvalidIncidentStatusTransitionException si la incidencia no está en progreso
-     * @throws IncidentActionRequiredException si no existe ninguna actuación registrada
+     *                                                             a la incidencia
+     * @throws InvalidIncidentStatusTransitionException            si la incidencia no está en progreso
+     * @throws IncidentActionRequiredException                     si falta una actuación para la primera
+     *                                                             resolución o una posterior al rechazo
      */
     @Transactional
     public IncidentResponse resolveIncident(
@@ -838,7 +870,7 @@ public class IncidentService {
     ) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
         validateMaintenanceTechnicianAssignment(
@@ -852,14 +884,72 @@ public class IncidentService {
             );
         }
 
-        if (!incidentActionRepository.existsByIncidentId(id)) {
+        Instant rejectedAt = incident.getResolutionRejectedAt();
+
+        if (rejectedAt == null && !incidentActionRepository.existsByIncidentId(id)) {
             throw new IncidentActionRequiredException(
-                    "Debe registrarse al menos un trabajo antes de resolver la incidencia."
+                    "Debe registrarse al menos una actuación antes de resolver la incidencia."
+            );
+        }
+
+        if (rejectedAt != null
+                && !incidentActionRepository.existsByIncidentIdAndCreatedAtAfter(id, rejectedAt)) {
+            throw new IncidentActionRequiredException(
+                    "Debe registrarse una actuación posterior al rechazo antes de volver a resolver la incidencia."
             );
         }
 
         incident.resolve();
         incidentRepository.flush();
+
+        return IncidentMapper.toResponse(incident);
+    }
+
+    /**
+     * Rechaza la resolución de una incidencia a petición del inspector responsable.
+     *
+     * <p>La incidencia pasa de {@link IncidentStatus#RESOLVED} a {@link IncidentStatus#IN_PROGRESS}
+     * y conserva el técnico asignado. Publica el evento de rechazo para avisar tras confirmar la
+     * transacción.</p>
+     *
+     * @param id                          ID de la incidencia
+     * @param rejectIncidentReason        motivo del rechazo
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
+     * @return incidencia en progreso con el motivo y la fecha del rechazo vigente
+     * @throws IncidentNotFoundException                si no existe la incidencia indicada
+     * @throws UserNotFoundException                    si no existe el inspector autenticado
+     * @throws IncidentAccessDeniedException            si el inspector no es el responsable de la incidencia
+     * @throws InvalidIncidentStatusTransitionException si la incidencia no está resuelta
+     */
+    @Transactional
+    public IncidentResponse rejectIncidentResolution(
+            long id,
+            String rejectIncidentReason,
+            String authenticatedInspectorEmail
+    ) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "No existe una incidencia con el ID " + id + "."
+                ));
+
+        validateResponsibleInspector(incident, authenticatedInspectorEmail);
+
+        if (incident.getStatus() != IncidentStatus.RESOLVED) {
+            throw new InvalidIncidentStatusTransitionException(
+                    "Solo se puede rechazar la resolución de una incidencia resuelta."
+            );
+        }
+
+        incident.rejectResolution(rejectIncidentReason);
+        incidentRepository.flush();
+
+        applicationEventPublisher.publishEvent(
+                new IncidentResolutionRejectedEvent(
+                        incident.getIncidentCode(),
+                        incident.getAssignedTechnician().getId(),
+                        incident.getResolutionRejectedReason()
+                )
+        );
 
         return IncidentMapper.toResponse(incident);
     }
@@ -871,12 +961,12 @@ public class IncidentService {
      * resuelta y cambia su estado de {@link IncidentStatus#RESOLVED} a
      * {@link IncidentStatus#CLOSED}.</p>
      *
-     * @param id identificador de la incidencia que se quiere cerrar
-     * @param authenticatedInspectorEmail correo del inspector autenticado
+     * @param id                          ID de la incidencia que se quiere cerrar
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return representación pública de la incidencia cerrada
-     * @throws IncidentNotFoundException si no existe la incidencia indicada
-     * @throws UserNotFoundException si no existe el inspector autenticado
-     * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
+     * @throws IncidentNotFoundException                si no existe la incidencia indicada
+     * @throws UserNotFoundException                    si no existe el inspector autenticado
+     * @throws IncidentAccessDeniedException            si el inspector no es el responsable de la incidencia
      * @throws InvalidIncidentStatusTransitionException si la incidencia no está resuelta
      */
     @Transactional
@@ -886,10 +976,10 @@ public class IncidentService {
     ) {
         Incident incident = incidentRepository.findById(id)
                 .orElseThrow(() -> new IncidentNotFoundException(
-                        "Incidencia con id " + id + " no encontrada."
+                        "No existe una incidencia con el ID " + id + "."
                 ));
 
-        validateInspectorCanCloseIncident(incident, authenticatedInspectorEmail);
+        validateResponsibleInspector(incident, authenticatedInspectorEmail);
 
         if (incident.getStatus() != IncidentStatus.RESOLVED) {
             throw new InvalidIncidentStatusTransitionException(
@@ -906,12 +996,12 @@ public class IncidentService {
     /**
      * Comprueba que el técnico autenticado sea el actualmente asignado a la incidencia.
      *
-     * @param incident incidencia sobre la que se solicita una operación de reparación
-     * @param authenticatedMaintenanceTechnicianEmail correo del técnico autenticado
+     * @param incident                                incidencia sobre la que se solicita una operación de reparación
+     * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
      * @return técnico de mantenimiento autenticado y validado
-     * @throws UserNotFoundException si no existe el técnico identificado por el token
+     * @throws UserNotFoundException                               si no existe el técnico identificado por el token
      * @throws MaintenanceTechnicianNotAssignedToIncidentException si la incidencia no está
-     *                                                              asignada al técnico
+     *                                                             asignada al técnico
      */
     private User validateMaintenanceTechnicianAssignment(
             Incident incident,
@@ -924,7 +1014,7 @@ public class IncidentService {
 
         if (
                 incident.getAssignedTechnician() == null
-                || !incident.getAssignedTechnician().getId().equals(authenticatedMaintenanceTechnician.getId())
+                        || !incident.getAssignedTechnician().getId().equals(authenticatedMaintenanceTechnician.getId())
         ) {
             throw new MaintenanceTechnicianNotAssignedToIncidentException(
                     "La incidencia no está asignada al técnico de mantenimiento autenticado."
@@ -937,12 +1027,12 @@ public class IncidentService {
     /**
      * Comprueba que el inspector autenticado sea el responsable de la incidencia.
      *
-     * @param incident incidencia que se desea cerrar
-     * @param authenticatedInspectorEmail correo del inspector autenticado
-     * @throws UserNotFoundException si no existe el inspector identificado por el token
+     * @param incident                    incidencia cuya gestión se solicita
+     * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
+     * @throws UserNotFoundException         si no existe el inspector identificado por el token
      * @throws IncidentAccessDeniedException si el inspector no es el responsable de la incidencia
      */
-    private void validateInspectorCanCloseIncident(
+    private void validateResponsibleInspector(
             Incident incident,
             String authenticatedInspectorEmail
     ) {
@@ -955,7 +1045,7 @@ public class IncidentService {
                 .equals(authenticatedInspector.getId())
         ) {
             throw new IncidentAccessDeniedException(
-                    "Solo el inspector responsable de la incidencia puede cerrarla."
+                    "Solo el inspector responsable de la incidencia puede realizar esta operación."
             );
         }
     }
@@ -966,9 +1056,9 @@ public class IncidentService {
      * <p>La consulta está permitida para administración, para el inspector que comunicó la
      * incidencia, para el inspector responsable y para el técnico actualmente asignado.</p>
      *
-     * @param incident incidencia cuyo detalle se quiere consultar
-     * @param authenticatedUserEmail correo del usuario autenticado
-     * @throws UserNotFoundException si no existe el usuario identificado por el token
+     * @param incident               incidencia cuyo detalle se quiere consultar
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
      * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
      */
     private void validateUserCanViewIncident(

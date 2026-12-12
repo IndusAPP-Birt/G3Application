@@ -1,11 +1,8 @@
 package eus.birtlh.g3.incident;
 
 /**
- * Estados del ciclo de trabajo de una incidencia.
- *
- * <p>Una incidencia se crea en estado {@link #OPEN}, se asigna a un técnico, se inicia, se
- * resuelve y se cierra. El nombre de cada constante se persiste como texto en la columna de
- * estado de la incidencia.</p>
+ * Estados por los que pasa una incidencia desde que se comunica hasta que se cierra.
+ * El nombre de cada constante es el código que devuelve la API en el catálogo de estados.
  */
 public enum IncidentStatus {
     OPEN,

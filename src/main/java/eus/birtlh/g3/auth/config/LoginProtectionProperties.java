@@ -8,30 +8,27 @@ import org.springframework.validation.annotation.Validated;
 import java.time.Duration;
 
 /**
- * Propiedades externalizadas para limitar temporalmente los intentos fallidos de inicio de
- * sesión.
+ * Configuración de la protección de inicio de sesión bajo el prefijo {@code security.login-protection}.
  *
- * <p>Se enlaza con el prefijo {@code security.login-protection}. La protección conserva su estado
- * en una caché local, por lo que sus valores se aplican a la instancia actual de la API.</p>
- *
- * @param maxFailedAttempts número de fallos que activa el bloqueo temporal
- * @param failureWindow ventana temporal en la que se acumulan los fallos
- * @param blockDuration duración del bloqueo tras alcanzar el umbral
- * @param cacheMaximumSize número máximo de claves que puede conservar la caché
+ * @param maxFailedAttempts número de intentos fallidos que activa el bloqueo temporal
+ * @param failureWindow     intervalo en el que se cuentan los intentos fallidos
+ * @param blockDuration     duración del bloqueo tras alcanzar el límite
+ * @param cacheMaximumSize  número máximo de combinaciones de correo electrónico y dirección IP
+ *                          que puede conservar la caché de cada instancia
  */
 @Validated
 @ConfigurationProperties(prefix = "security.login-protection")
 public record LoginProtectionProperties(
-        @Positive
+        @Positive(message = "El límite de intentos fallidos debe ser mayor que cero.")
         int maxFailedAttempts,
 
-        @NotNull
+        @NotNull(message = "La ventana de recuento de intentos fallidos es obligatoria.")
         Duration failureWindow,
 
-        @NotNull
+        @NotNull(message = "La duración del bloqueo temporal es obligatoria.")
         Duration blockDuration,
 
-        @Positive
+        @Positive(message = "El tamaño máximo de la caché debe ser mayor que cero.")
         long cacheMaximumSize
 ) {
 }

@@ -34,10 +34,7 @@ import java.util.List;
 import java.util.Locale;
 
 /**
- * Servicio de aplicación que coordina los casos de uso de ejecuciones preventivas.
- *
- * <p>Obtiene entidades {@link Preventive} y las transforma en DTOs públicos antes de devolverlas
- * a la capa HTTP.</p>
+ * Gestiona las consultas y el ciclo de ejecución de los preventivos.
  */
 @Service
 @RequiredArgsConstructor
@@ -59,15 +56,15 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene una página de preventivos como DTOs de respuesta.
+     * Obtiene una página de preventivos.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas. La transacción mantiene disponibles la asignación de origen y el inspector
      * asociado durante la conversión mediante {@link PreventiveMapper}.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de preventivos por página
-     * @return página de preventivos públicos; su contenido puede estar vacío
+     * @return página de preventivos públicos, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getAllPreventives(int page, int size) {
@@ -88,17 +85,17 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene un preventivo por su identificador como DTO de respuesta.
+     * Obtiene un preventivo por su ID.
      *
-     * @param id identificador del preventivo solicitado
-     * @return DTO público del preventivo encontrado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el identificador indicado
+     * @param id ID del preventivo solicitado
+     * @return datos del preventivo encontrado
+     * @throws PreventiveNotFoundException si no existe un preventivo con el ID indicado
      */
     @Transactional(readOnly = true)
     public PreventiveResponse getPreventiveById(Long id) {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con id " + id + " no encontrado."
+                        "No existe un preventivo con el ID " + id + "."
                 ));
 
         return PreventiveMapper.toResponse(preventive);
@@ -108,14 +105,14 @@ public class PreventiveService {
      * Obtiene un preventivo por su código funcional tras normalizarlo a mayúsculas.
      *
      * @param preventiveCode código funcional de la ejecución solicitada
-     * @return DTO público del preventivo encontrado
+     * @return datos del preventivo encontrado
      * @throws PreventiveNotFoundException si no existe un preventivo con el código indicado
      */
     @Transactional(readOnly = true)
     public PreventiveResponse getPreventiveByCode(String preventiveCode) {
         Preventive preventive = preventiveRepository.findByPreventiveCode(preventiveCode.toUpperCase(Locale.ROOT))
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con código " + preventiveCode + " no encontrado."
+                        "No existe un preventivo con el código funcional " + preventiveCode + "."
                 ));
 
         return PreventiveMapper.toResponse(preventive);
@@ -124,13 +121,13 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asociados a una plantilla preventiva.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de preventivos por página
-     * @param preventivePlanId identificador de la plantilla preventiva con la que filtrar
-     * @return página de preventivos de la plantilla; su contenido puede estar vacío
+     * @param page             número de página. La primera página es la 0.
+     * @param size             número de preventivos por página
+     * @param preventivePlanId ID de la plantilla preventiva con la que filtrar
+     * @return página de preventivos de la plantilla, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByPreventivePlanId(
@@ -158,13 +155,13 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos según su estado.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de preventivos por página
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de preventivos por página
      * @param status estado con el que filtrar los preventivos
-     * @return página de preventivos con el estado indicado; su contenido puede estar vacío
+     * @return página de preventivos con el estado indicado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByStatus(
@@ -192,13 +189,13 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asignados a un inspector.
      *
-     * <p>Conserva el orden ascendente por identificador para que los resultados sean estables
+     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
      * entre páginas.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de preventivos por página
-     * @param inspectorId identificador del inspector con el que filtrar
-     * @return página de preventivos asignados al inspector; su contenido puede estar vacío
+     * @param page        número de página. La primera página es la 0.
+     * @param size        número de preventivos por página
+     * @param inspectorId ID del inspector con el que filtrar
+     * @return página de preventivos asignados al inspector, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByAssignedInspectorId(
@@ -228,14 +225,14 @@ public class PreventiveService {
      * inclusivo.
      *
      * <p>El rango debe situar la fecha inicial antes o en la misma fecha que la final. Los
-     * resultados se ordenan ascendentemente por identificador para que sean estables entre
+     * resultados se ordenan ascendentemente por ID para que sean estables entre
      * páginas.</p>
      *
-     * @param page índice de página basado en cero
+     * @param page número de página. La primera página es la 0.
      * @param size número de preventivos por página
      * @param from fecha inicial del rango, incluida
-     * @param to fecha final del rango, incluida
-     * @return página de preventivos previstos en el rango; su contenido puede estar vacío
+     * @param to   fecha final del rango, incluida
+     * @return página de preventivos previstos en el rango, que puede estar vacía
      * @throws InvalidPreventiveDateRangeException si {@code from} es posterior a {@code to}
      */
     @Transactional(readOnly = true)
@@ -274,12 +271,12 @@ public class PreventiveService {
      *
      * <p>El correo electrónico procede del sujeto del token JWT, por lo que el cliente no puede
      * consultar los preventivos asignados a otro inspector. Los resultados se ordenan de forma
-     * ascendente por identificador para mantener páginas estables.</p>
+     * ascendente por ID para mantener páginas estables.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de preventivos por página
+     * @param page           número de página. La primera página es la 0.
+     * @param size           número de preventivos por página
      * @param inspectorEmail correo electrónico del inspector autenticado
-     * @return página de preventivos asignados al inspector autenticado; puede estar vacía
+     * @return página de preventivos asignados al inspector autenticado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByAuthenticatedAssignedInspector(
@@ -309,12 +306,12 @@ public class PreventiveService {
      *
      * <p>El correo electrónico procede del sujeto del token JWT, por lo que el cliente no puede
      * consultar los preventivos asignados por otro administrador. Los resultados se ordenan de
-     * forma ascendente por identificador para mantener páginas estables.</p>
+     * forma ascendente por ID para mantener páginas estables.</p>
      *
-     * @param page índice de página basado en cero
-     * @param size número de preventivos por página
+     * @param page               número de página. La primera página es la 0.
+     * @param size               número de preventivos por página
      * @param administratorEmail correo electrónico del administrador autenticado
-     * @return página de preventivos asignados por el administrador autenticado; puede estar vacía
+     * @return página de preventivos asignados por el administrador autenticado, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesAssignedByAuthenticatedAdministrator(
@@ -350,15 +347,15 @@ public class PreventiveService {
      * <p>Si el inspector solicitado ya es el responsable y sigue habilitado, devuelve el
      * preventivo con sus fechas originales y omite la publicación del evento.</p>
      *
-     * @param id identificador del preventivo al que se asignará el inspector
-     * @param request identificador validado del inspector que recibirá la asignación
+     * @param id                 ID del preventivo al que se asignará el inspector
+     * @param request            solicitud con el ID del inspector que recibirá la asignación
      * @param administratorEmail correo electrónico del administrador autenticado
-     * @return DTO público del preventivo con el inspector y el administrador de la asignación
-     * @throws PreventiveNotFoundException si no existe un preventivo con el identificador indicado
-     * @throws UserNotFoundException si no existe el inspector indicado o el administrador
-     *                               autenticado
-     * @throws UserIsNotInspectorException si el usuario indicado no tiene el rol de inspector
-     * @throws InspectorDisabledException si el inspector indicado está deshabilitado
+     * @return datos del preventivo con el inspector y el administrador de la asignación
+     * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado
+     * @throws UserNotFoundException                      si no existe el inspector indicado o el administrador
+     *                                                    autenticado
+     * @throws UserIsNotInspectorException                si el usuario indicado no tiene el rol de inspector
+     * @throws InspectorDisabledException                 si el inspector indicado está deshabilitado
      * @throws InvalidPreventiveStatusTransitionException si el preventivo está completado
      */
     @Transactional
@@ -369,7 +366,7 @@ public class PreventiveService {
     ) {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con " + id + " no encontrado."
+                        "No existe un preventivo con el ID " + id + "."
                 ));
 
         if (preventive.getStatus() == PreventiveStatus.COMPLETED) {
@@ -380,7 +377,7 @@ public class PreventiveService {
 
         User inspector = userRepository.findById(request.inspectorId())
                 .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario con " + request.inspectorId() + " no encontrado."
+                        "No existe un usuario con el ID " + request.inspectorId() + "."
                 ));
 
         if (inspector.getRole() != Role.ROLE_INSPECTOR) {
@@ -391,7 +388,7 @@ public class PreventiveService {
 
         if (!inspector.isEnabled()) {
             throw new InspectorDisabledException(
-                    "El inspector asignado no está habilitado."
+                    "El inspector indicado no está habilitado."
             );
         }
 
@@ -427,23 +424,23 @@ public class PreventiveService {
      * <p>Solo permite la transición desde {@link PreventiveStatus#ASSIGNED}. La entidad registra
      * el momento de inicio y cambia el estado a {@link PreventiveStatus#IN_PROGRESS}.</p>
      *
-     * @param id identificador del preventivo que se desea iniciar
+     * @param id                          ID del preventivo que se desea iniciar
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
-     * @return DTO público del preventivo iniciado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el identificador indicado
-     * @throws UserNotFoundException si no existe el inspector identificado por el token
-     * @throws InspectorNotAssignedToPreventiveException si el preventivo no está asignado al
+     * @return datos del preventivo iniciado
+     * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado
+     * @throws UserNotFoundException                      si no existe el inspector identificado por el token
+     * @throws InspectorNotAssignedToPreventiveException  si el preventivo no está asignado al
      *                                                    inspector autenticado
-     * @throws InvalidPreventiveStatusTransitionException si el preventivo no está asignado
+     * @throws InvalidPreventiveStatusTransitionException si el preventivo no está en estado {@link PreventiveStatus#ASSIGNED}
      */
     @Transactional
     public PreventiveResponse startPreventive(
             long id,
             String authenticatedInspectorEmail
-            ) {
+    ) {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con " + id + " no encontrado."
+                        "No existe un preventivo con el ID " + id + "."
                 ));
 
         validateInspectorAssignment(preventive, authenticatedInspectorEmail);
@@ -461,18 +458,18 @@ public class PreventiveService {
     }
 
     /**
-     * Registra o corrige el trabajo realizado en un preventivo en curso.
+     * Registra o corrige el trabajo realizado en un preventivo en progreso.
      *
      * <p>Solo permite registrar el informe mientras el preventivo está en
      * {@link PreventiveStatus#IN_PROGRESS}; esta operación no modifica su estado.</p>
      *
-     * @param id identificador del preventivo en el que se registra el trabajo
-     * @param request informe de trabajo validado y normalizado
+     * @param id                          ID del preventivo en el que se registra el trabajo
+     * @param request                     informe de trabajo validado y normalizado
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
-     * @return DTO público del preventivo con el trabajo realizado actualizado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el identificador indicado
-     * @throws UserNotFoundException si no existe el inspector identificado por el token
-     * @throws InspectorNotAssignedToPreventiveException si el preventivo no está asignado al
+     * @return datos del preventivo con el trabajo realizado actualizado
+     * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado
+     * @throws UserNotFoundException                      si no existe el inspector identificado por el token
+     * @throws InspectorNotAssignedToPreventiveException  si el preventivo no está asignado al
      *                                                    inspector autenticado
      * @throws InvalidPreventiveStatusTransitionException si el preventivo no está en progreso
      */
@@ -484,14 +481,14 @@ public class PreventiveService {
     ) {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con " + id + " no encontrado."
+                        "No existe un preventivo con el ID " + id + "."
                 ));
 
         validateInspectorAssignment(preventive, authenticatedInspectorEmail);
 
         if (preventive.getStatus() != PreventiveStatus.IN_PROGRESS) {
             throw new InvalidPreventiveStatusTransitionException(
-                    "Solo se puede guardar un trabajo en un preventivo en progreso."
+                    "Solo se puede registrar el trabajo realizado en un preventivo en progreso."
             );
         }
 
@@ -502,21 +499,21 @@ public class PreventiveService {
     }
 
     /**
-     * Completa un preventivo en curso que tiene trabajo registrado.
+     * Completa un preventivo en progreso que tiene trabajo registrado.
      *
      * <p>Solo permite la transición desde {@link PreventiveStatus#IN_PROGRESS}. La entidad
      * comprueba que exista un informe de trabajo antes de registrar la finalización y cambiar el
      * estado a {@link PreventiveStatus#COMPLETED}.</p>
      *
-     * @param id identificador del preventivo que se desea completar
+     * @param id                          ID del preventivo que se desea completar
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
-     * @return DTO público del preventivo completado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el identificador indicado
-     * @throws UserNotFoundException si no existe el inspector identificado por el token
-     * @throws InspectorNotAssignedToPreventiveException si el preventivo no está asignado al
+     * @return datos del preventivo completado
+     * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado
+     * @throws UserNotFoundException                      si no existe el inspector identificado por el token
+     * @throws InspectorNotAssignedToPreventiveException  si el preventivo no está asignado al
      *                                                    inspector autenticado
      * @throws InvalidPreventiveStatusTransitionException si el preventivo no está en progreso
-     * @throws PreventiveWorkReportRequiredException si no se ha registrado trabajo realizado
+     * @throws PreventiveWorkReportRequiredException      si no se ha registrado trabajo realizado
      */
     @Transactional
     public PreventiveResponse completePreventive(
@@ -525,7 +522,7 @@ public class PreventiveService {
     ) {
         Preventive preventive = preventiveRepository.findById(id)
                 .orElseThrow(() -> new PreventiveNotFoundException(
-                        "Preventivo con " + id + " no encontrado."
+                        "No existe un preventivo con el ID " + id + "."
                 ));
 
         validateInspectorAssignment(preventive, authenticatedInspectorEmail);
@@ -545,11 +542,11 @@ public class PreventiveService {
     /**
      * Comprueba que el inspector autenticado sea el responsable asignado al preventivo.
      *
-     * @param preventive preventivo sobre el que se solicita una operación de ejecución
+     * @param preventive                  preventivo sobre el que se solicita una operación de ejecución
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
-     * @throws UserNotFoundException si no existe el inspector identificado por el token
+     * @throws UserNotFoundException                     si no existe el inspector identificado por el token
      * @throws InspectorNotAssignedToPreventiveException si el preventivo no está asignado al
-     *                                                    inspector autenticado
+     *                                                   inspector autenticado
      */
     private void validateInspectorAssignment(
             Preventive preventive,
@@ -562,7 +559,7 @@ public class PreventiveService {
 
         if (
                 preventive.getAssignedInspector() == null
-                || !preventive.getAssignedInspector().getId().equals(authenticatedInspector.getId())
+                        || !preventive.getAssignedInspector().getId().equals(authenticatedInspector.getId())
         ) {
             throw new InspectorNotAssignedToPreventiveException(
                     "El preventivo no está asignado al inspector autenticado."

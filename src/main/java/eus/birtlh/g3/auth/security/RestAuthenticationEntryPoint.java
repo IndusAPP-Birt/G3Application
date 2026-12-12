@@ -14,10 +14,8 @@ import java.io.IOException;
 import java.nio.charset.StandardCharsets;
 
 /**
- * Genera la respuesta JSON para peticiones que no incluyen un JWT válido.
- *
- * <p>Se ejecuta dentro de la cadena de filtros de Spring Security, antes de llegar al controlador
- * o al {@code GlobalExceptionHandler}.</p>
+ * Genera la respuesta HTTP 401 cuando Spring Security rechaza una petición por falta
+ * de un token de acceso válido.
  */
 @Component
 @RequiredArgsConstructor
@@ -26,10 +24,10 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
     private final ObjectMapper objectMapper;
 
     /**
-     * Devuelve una respuesta HTTP 401 sin revelar la causa concreta del rechazo del token.
+     * Escribe la respuesta HTTP 401 en JSON con un mensaje genérico de autenticación.
      *
-     * @param request petición HTTP que no pudo autenticarse
-     * @param response respuesta HTTP que se enviará al cliente
+     * @param request                 petición HTTP rechazada por Spring Security
+     * @param response                respuesta HTTP en la que se escribe el error
      * @param authenticationException excepción de autenticación producida por Spring Security
      * @throws IOException si no se puede escribir la respuesta JSON
      */

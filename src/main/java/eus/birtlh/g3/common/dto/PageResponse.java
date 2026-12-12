@@ -3,14 +3,14 @@ package eus.birtlh.g3.common.dto;
 import java.util.List;
 
 /**
- * Representa una página de resultados expuesta por la API.
+ * Página de resultados devuelta por la API.
  *
- * @param <T> tipo de los elementos de la página
- * @param content elementos de la página actual; puede estar vacía
- * @param page índice de la página actual, basado en cero
- * @param size tamaño solicitado para cada página
- * @param totalElements número total de elementos disponibles
- * @param totalPages número total de páginas disponibles
+ * @param <T>           tipo de los elementos de la página
+ * @param content       lista de elementos de la página actual, que puede estar vacía
+ * @param page          número de página. La primera página es la 0.
+ * @param size          número máximo de elementos por página
+ * @param totalElements número total de elementos que cumplen los filtros de la consulta
+ * @param totalPages    número total de páginas para el tamaño solicitado
  */
 public record PageResponse<T>(
         List<T> content,
