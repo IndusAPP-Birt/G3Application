@@ -5,6 +5,7 @@ import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -12,6 +13,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.time.LocalDate;
+import java.time.ZoneId;
 
 /**
  * Genera preventivos cuando su asignación, su plan, su máquina y su calendario lo permiten.
@@ -25,6 +27,19 @@ public class PreventiveGenerationService {
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
     private final PreventiveRepository preventiveRepository;
     private final FunctionalCodeGenerator functionalCodeGenerator;
+
+    @Value("${preventive.generation.zone}")
+    private String generationZone;
+
+    /**
+     * Genera los preventivos elegibles tomando como referencia la fecha actual en la zona horaria configurada.
+     *
+     * @return número de preventivos generados
+     */
+    @Transactional
+    public int generatePendingPreventives() {
+        return generatePendingPreventives(LocalDate.now(ZoneId.of(generationZone)));
+    }
 
     /**
      * Genera un preventivo pendiente por cada asignación elegible cuyo vencimiento ya puede atenderse.

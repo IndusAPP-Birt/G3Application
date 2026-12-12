@@ -6,6 +6,9 @@
 
 - Los inspectores pueden consultar las incidencias a su cargo con
   `GET /api/incidents/managed-by-me`, incluidas las que se les han transferido.
+- Los administradores pueden generar los preventivos elegibles con
+  `POST /api/preventives/generate`. La operación aplica las mismas reglas que el cron y devuelve
+  el número generado en `data.generatedCount`.
 
 ## [0.4.2] - 2026-12-09
 

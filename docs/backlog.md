@@ -5,7 +5,6 @@
 | Tarea | Alcance |
 |---|---|
 | Dashboard | Preparar tres vistas: resumen de administración, mi trabajo y cumplimiento preventivo. |
-| Generación manual de preventivos | Permitir que un administrador genere todos los preventivos elegibles sin esperar al cron, con las mismas reglas que la generación automática. |
 | Restringir el inventario y los catálogos | Reservar a administración el listado, la búsqueda y la ficha de máquinas, así como los catálogos de estados de máquinas e incidencias. Limitar el catálogo de gravedad a administradores e inspectores. Inspectores y técnicos verán los datos de la máquina vinculada desde los preventivos o las incidencias a los que tengan acceso. |
 
 ## Prioridad media
@@ -39,3 +38,4 @@
 |---|---|
 | Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación posterior al rechazo. Solo se conserva el rechazo vigente. |
 | Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. |
+| Generación manual de preventivos | `POST /api/preventives/generate` permite al administrador generar los preventivos elegibles sin esperar al cron. Aplica las mismas reglas de generación y devuelve el recuento en `data.generatedCount`. |

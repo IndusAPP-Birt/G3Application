@@ -4,9 +4,11 @@ import eus.birtlh.g3.common.PaginationConstants;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
+import eus.birtlh.g3.preventive.PreventiveGenerationService;
 import eus.birtlh.g3.preventive.PreventiveService;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.dto.execution.AssignInspectorToPreventiveRequest;
+import eus.birtlh.g3.preventive.dto.execution.GeneratePreventivesResponse;
 import eus.birtlh.g3.preventive.dto.execution.PreventiveResponse;
 import eus.birtlh.g3.preventive.dto.execution.RecordPreventiveWorkRequest;
 import io.swagger.v3.oas.annotations.Operation;
@@ -42,6 +44,44 @@ import java.util.List;
 public class PreventiveController {
 
     private final PreventiveService preventiveService;
+    private final PreventiveGenerationService preventiveGenerationService;
+
+    /**
+     * Ejecuta la generación manual de los preventivos elegibles.
+     *
+     * @return respuesta HTTP 200 con el número de preventivos generados en esta ejecución
+     */
+    @Operation(
+            summary = "Genera preventivos manualmente",
+            description = "Permite al administrador generar los preventivos elegibles en ese momento "
+                    + "con las mismas reglas que la generación programada."
+    )
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve el número de preventivos generados en esta ejecución. Puede ser 0."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    )
+            })
+    @PostMapping("/generate")
+    public ResponseEntity<ApiSuccessResponse<GeneratePreventivesResponse>> generatePreventives() {
+        int generatedCount = preventiveGenerationService.generatePendingPreventives();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        new GeneratePreventivesResponse(generatedCount),
+                        "Generación de preventivos finalizada."
+                )
+        );
+    }
 
     /**
      * Obtiene los estados de ejecución disponibles para su selección en la API.

@@ -184,6 +184,15 @@
     {
       "name": "Preventivos",
       "item": [
+        {
+          "name": "Generar preventivos manualmente",
+          "request": {
+            "description": "Usa el JWT de administrador. Ejecuta una pasada con las mismas reglas que el cron. Devuelve HTTP 200 con data.generatedCount, que puede ser 0.",
+            "method": "POST",
+            "header": [],
+            "url": "{{baseUrl}}/api/preventives/generate"
+          }
+        },
         {"name": "Listar preventivos", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives?page={{page}}&size={{size}}"}},
         {"name": "Listar estados de preventivos", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/statuses"}},
         {"name": "Obtener preventivo por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}"}},
