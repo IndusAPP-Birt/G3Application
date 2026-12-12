@@ -659,6 +659,86 @@ public class IncidentController {
     }
 
     /**
+     * Obtiene una página de incidencias a cargo del inspector autenticado.
+     *
+     * @param page número de página. La primera página es la 0.
+     * @param size número de incidencias por página
+     * @param jwt  token JWT del inspector autenticado
+     * @return respuesta HTTP 200 con la página de incidencias
+     */
+    @Operation(
+            summary = "Obtiene las incidencias a cargo del inspector autenticado",
+            description = "Filtra por el inspector responsable vigente, identificado mediante el JWT. "
+                    + "Incluye incidencias de cualquier estado y las ordena por ID ascendente."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
+    @GetMapping("/managed-by-me")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByResponsibleInspectorEmail(
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de incidencias por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getIncidentsByResponsibleInspectorEmail(
+                                page,
+                                size,
+                                jwt.getSubject()
+                        ),
+                        "Incidencias obtenidas correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
      * @param page        número de página. La primera página es la 0.

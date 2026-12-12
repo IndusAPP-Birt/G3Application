@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Los inspectores pueden consultar las incidencias a su cargo con
+  `GET /api/incidents/managed-by-me`, incluidas las que se les han transferido.
+
 ## [0.4.2] - 2026-12-09
 
 ### Fixed

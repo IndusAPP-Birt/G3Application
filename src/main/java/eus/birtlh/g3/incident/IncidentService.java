@@ -370,6 +370,37 @@ public class IncidentService {
     }
 
     /**
+     * Obtiene una página de incidencias a cargo del inspector indicado, ordenada por ID ascendente.
+     *
+     * @param page           número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @return página de incidencias de cualquier estado, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
+            int page,
+            int size,
+            String inspectorEmail
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmail(
+                inspectorEmail,
+                PageRequest.of(page, size, Sort.by("id").ascending())
+        );
+
+        return new PageResponse<>(
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
      * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre

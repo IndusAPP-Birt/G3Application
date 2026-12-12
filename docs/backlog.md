@@ -15,7 +15,7 @@
 | Invalidar sesiones | Invalidar los JWT vigentes al deshabilitar una cuenta o cambiar su rol o contraseña. |
 | Envío de alertas de bloqueo | Enviar el correo fuera de la petición de inicio de sesión. Valorar un aviso por Telegram. |
 | Actuaciones propias del técnico | Permitir que el técnico consulte las actuaciones que registró, incluso si la incidencia se reasignó o se cerró. |
-| Bandeja de incidencias del inspector | Reunir las incidencias que comunicó, las que tiene a su cargo y las de sus preventivos. `GET /api/preventives/{preventiveId}/incidents` ya lista las de un preventivo concreto. Queda por decidir si estar asignado al preventivo basta para abrir el detalle. |
+| Bandeja unificada de incidencias del inspector | Reunir las incidencias que comunicó, las que tiene a su cargo y las de sus preventivos. Las dos primeras consultas ya existen y las de un preventivo se obtienen por su ID. Queda por decidir si estar asignado al preventivo basta para abrir el detalle. |
 
 ## Prioridad baja
 
@@ -38,3 +38,4 @@
 | Tarea | Alcance |
 |---|---|
 | Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación posterior al rechazo. Solo se conserva el rechazo vigente. |
+| Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. |

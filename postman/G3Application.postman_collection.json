@@ -230,6 +230,7 @@
         {"name": "Listar incidencias de un preventivo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents?page={{page}}&size={{size}}"}},
         {"name": "Listar mis incidencias asignadas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/me?page={{page}}&size={{size}}"}},
         {"name": "Listar incidencias comunicadas por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/reported-by-me?page={{page}}&size={{size}}"}},
+        {"name": "Listar incidencias a mi cargo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/managed-by-me?page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-status?status={{incidentStatus}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-severity?severity={{incidentSeverity}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por inspector que las comunicó", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-reporter/{{inspectorId}}?page={{page}}&size={{size}}"}},
