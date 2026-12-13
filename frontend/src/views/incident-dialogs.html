@@ -1,0 +1,88 @@
+<dialog id="preventive-incidents" aria-labelledby="preventive-incidents-title">
+  <h2 id="preventive-incidents-title">Incidencias del preventivo</h2>
+  <p id="preventive-incidents-reference"></p>
+  <div id="preventive-incidents-list">
+    <p id="preventive-incidents-message" role="status"></p>
+    <table id="preventive-incidents-table" aria-labelledby="preventive-incidents-title" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Descripción</th>
+          <th scope="col">Gravedad</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Inspector responsable</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="preventive-incidents-rows"></tbody>
+    </table>
+    <nav id="preventive-incidents-pagination" aria-label="Paginación de incidencias del preventivo" hidden>
+      <button id="preventive-incidents-previous" type="button">Anterior</button>
+      <button id="preventive-incidents-next" type="button">Siguiente</button>
+    </nav>
+  </div>
+  <section id="preventive-incident-detail" aria-labelledby="preventive-incident-detail-title" hidden>
+    <button id="back-to-preventive-incidents" type="button">Volver a incidencias</button>
+    <h3 id="preventive-incident-detail-title">Detalle de la incidencia</h3>
+    <p id="preventive-incident-detail-message" role="status"></p>
+    <div id="preventive-incident-detail-content" hidden>
+      <p id="preventive-incident-description" class="incident-work-text"></p>
+      <dl>
+        <dt>Estado</dt>
+        <dd id="preventive-incident-status"></dd>
+        <dt>Gravedad</dt>
+        <dd id="preventive-incident-severity"></dd>
+        <dt>Comunicada por</dt>
+        <dd id="preventive-incident-reporter"></dd>
+        <dt>Inspector responsable</dt>
+        <dd id="preventive-incident-inspector"></dd>
+        <dt>Técnico asignado</dt>
+        <dd id="preventive-incident-technician"></dd>
+        <dt>Fecha de comunicación</dt>
+        <dd id="preventive-incident-created"></dd>
+        <dt>Fecha de asignación</dt>
+        <dd id="preventive-incident-assigned"></dd>
+        <dt>Inicio del trabajo</dt>
+        <dd id="preventive-incident-started"></dd>
+        <dt id="preventive-incident-resolution-label" hidden>Fecha de resolución</dt>
+        <dd id="preventive-incident-resolved" hidden></dd>
+        <dt id="preventive-incident-closure-label" hidden>Fecha de cierre</dt>
+        <dd id="preventive-incident-closed" hidden></dd>
+        <dt id="preventive-incident-rejected-label" hidden>Fecha del rechazo</dt>
+        <dd id="preventive-incident-rejected" hidden></dd>
+        <dt id="preventive-incident-rejection-reason-label" hidden>Motivo del rechazo</dt>
+        <dd id="preventive-incident-rejection-reason" class="incident-work-text" hidden></dd>
+      </dl>
+      <h4>Actuaciones</h4>
+      <p id="preventive-incident-no-actions" hidden>Esta incidencia todavía no tiene actuaciones.</p>
+      <table id="preventive-incident-actions" hidden>
+        <thead>
+          <tr>
+            <th scope="col">Código</th>
+            <th scope="col">Fecha</th>
+            <th scope="col">Técnico</th>
+            <th scope="col">Trabajo realizado</th>
+          </tr>
+        </thead>
+        <tbody id="preventive-incident-action-rows"></tbody>
+      </table>
+    </div>
+  </section>
+  <button id="close-preventive-incidents" type="button" autofocus>Cerrar</button>
+</dialog>
+<dialog id="assign-technician" aria-labelledby="assign-technician-title">
+  <h2 id="assign-technician-title">Asignar técnico</h2>
+  <p id="assign-technician-incident"></p>
+  <p id="assign-technician-current"></p>
+  <form id="assign-technician-form" method="post">
+    <label for="assign-technician-user">Técnico de mantenimiento</label>
+    <select id="assign-technician-user" name="maintenanceTechnicianId" required>
+      <option value="" disabled selected>Selecciona un técnico</option>
+    </select>
+    <div class="form-actions">
+      <button id="assign-technician-cancel" type="button">Cancelar</button>
+      <button type="submit" disabled>Guardar asignación</button>
+    </div>
+    <p id="assign-technician-message" role="status"></p>
+  </form>
+</dialog>

@@ -1,0 +1,91 @@
+<section id="plans" aria-labelledby="plans-title" hidden>
+  <h2 id="plans-title">Planes preventivos</h2>
+  <button id="open-create-plan" type="button">Nuevo plan preventivo</button>
+  <p id="plans-notice" role="status" hidden></p>
+  <form id="plans-filters" class="list-filters">
+    <label for="plans-filter-type">Buscar por</label>
+    <select id="plans-filter-type" name="type">
+      <option value="all">Todos</option>
+      <option value="name">Nombre</option>
+      <option value="active">Disponibilidad</option>
+      <option value="code">Código funcional</option>
+      <option value="id">ID</option>
+    </select>
+
+    <fieldset data-plan-filter="name" hidden disabled>
+      <label for="plans-filter-name">Nombre</label>
+      <input id="plans-filter-name" name="value" type="text" maxlength="150" required />
+    </fieldset>
+    <fieldset data-plan-filter="active" hidden disabled>
+      <label for="plans-filter-active">Disponibilidad</label>
+      <select id="plans-filter-active" name="value">
+        <option value="true">Activos</option>
+        <option value="false">Inactivos</option>
+      </select>
+    </fieldset>
+    <fieldset data-plan-filter="code" hidden disabled>
+      <label for="plans-filter-code">Código funcional</label>
+      <input id="plans-filter-code" name="value" type="text" placeholder="PLN0000001" pattern="[Pp][Ll][Nn][0-9]{7}" required />
+    </fieldset>
+    <fieldset data-plan-filter="id" hidden disabled>
+      <label for="plans-filter-id">ID</label>
+      <input id="plans-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+    </fieldset>
+
+    <button type="submit">Aplicar</button>
+  </form>
+  <p id="plans-message" role="status"></p>
+  <table id="plans-table" aria-labelledby="plans-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Nombre</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">Disponibilidad</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="plans-rows"></tbody>
+  </table>
+  <nav id="plans-pagination" aria-label="Paginación de planes preventivos" hidden>
+    <button id="plans-previous" type="button">Anterior</button>
+    <button id="plans-next" type="button">Siguiente</button>
+  </nav>
+  <dialog id="create-plan" aria-labelledby="create-plan-title">
+    <h2 id="create-plan-title">Nuevo plan preventivo</h2>
+    <form id="create-plan-form" method="post">
+      <label for="create-plan-name">Nombre</label>
+      <input id="create-plan-name" name="name" type="text" minlength="2" maxlength="150" required autofocus />
+
+      <label for="create-plan-description">Instrucciones (opcional)</label>
+      <textarea id="create-plan-description" name="description" rows="4" maxlength="1000"></textarea>
+
+      <div class="form-actions">
+        <button id="cancel-create-plan" type="button">Cancelar</button>
+        <button type="submit">Crear plan</button>
+      </div>
+      <p id="create-plan-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="edit-plan" aria-labelledby="edit-plan-title">
+    <h2 id="edit-plan-title">Editar plan preventivo</h2>
+    <form id="edit-plan-form" method="post">
+      <label for="edit-plan-name">Nombre</label>
+      <input id="edit-plan-name" name="name" type="text" minlength="2" maxlength="150" required autofocus />
+
+      <label for="edit-plan-description">Instrucciones (opcional)</label>
+      <textarea id="edit-plan-description" name="description" rows="4" maxlength="1000"></textarea>
+
+      <label>
+        <input name="active" type="checkbox" aria-describedby="edit-plan-active-help" /> Plan activo
+      </label>
+      <p id="edit-plan-active-help">Mientras el plan esté inactivo, se detiene la generación y se bloquean las nuevas asignaciones. Los preventivos ya generados se conservan.</p>
+
+      <div class="form-actions">
+        <button id="cancel-edit-plan" type="button">Cancelar</button>
+        <button type="submit">Guardar cambios</button>
+      </div>
+      <p id="edit-plan-message" role="status"></p>
+    </form>
+  </dialog>
+</section>

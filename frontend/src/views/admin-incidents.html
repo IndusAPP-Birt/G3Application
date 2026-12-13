@@ -1,0 +1,89 @@
+<section id="incidents" aria-labelledby="incidents-title" hidden>
+  <h2 id="incidents-title">Incidencias</h2>
+  <form id="incidents-filters" class="list-filters">
+    <label for="incidents-filter-type">Buscar por</label>
+    <select id="incidents-filter-type" name="type">
+      <option value="all">Todas</option>
+      <option value="status">Estado</option>
+      <option value="severity">Gravedad</option>
+      <option value="technician">Técnico asignado</option>
+      <option value="reporter">Inspector que comunicó la incidencia</option>
+      <option value="code">Código funcional</option>
+      <option value="id">ID de incidencia</option>
+      <option value="action-code">Código de actuación</option>
+    </select>
+    <fieldset data-filter="technician" disabled hidden>
+      <label for="incidents-filter-technician">Técnico asignado</label>
+      <select id="incidents-filter-technician" name="value" required>
+        <option value="" disabled selected>Selecciona un técnico</option>
+      </select>
+    </fieldset>
+    <fieldset data-filter="reporter" disabled hidden>
+      <label for="incidents-filter-reporter">Inspector que comunicó la incidencia</label>
+      <select id="incidents-filter-reporter" name="value" required>
+        <option value="" disabled selected>Selecciona un inspector</option>
+      </select>
+    </fieldset>
+    <fieldset data-filter="status" disabled hidden>
+      <label for="incidents-filter-status">Estado</label>
+      <select id="incidents-filter-status" name="value" required>
+        <option value="" disabled selected>Selecciona un estado</option>
+      </select>
+    </fieldset>
+    <fieldset data-filter="severity" disabled hidden>
+      <label for="incidents-filter-severity">Gravedad</label>
+      <select id="incidents-filter-severity" name="value" required>
+        <option value="" disabled selected>Selecciona la gravedad</option>
+      </select>
+    </fieldset>
+    <fieldset data-filter="code" disabled hidden>
+      <label for="incidents-filter-code">Código funcional</label>
+      <input id="incidents-filter-code" name="value" type="text" placeholder="INC0000001" pattern="[Ii][Nn][Cc][0-9]{7}" required />
+    </fieldset>
+    <fieldset data-filter="id" disabled hidden>
+      <label for="incidents-filter-id">ID de incidencia</label>
+      <input id="incidents-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+    </fieldset>
+    <fieldset data-filter="action-code" disabled hidden>
+      <label for="incidents-filter-action-code">Código de actuación</label>
+      <input id="incidents-filter-action-code" name="value" type="text" placeholder="ACT0000001" pattern="[Aa][Cc][Tt][0-9]{7}" required />
+    </fieldset>
+    <button type="submit">Aplicar</button>
+  </form>
+  <p id="incidents-filter-message" role="status"></p>
+  <p id="incidents-message" role="status"></p>
+  <table id="incidents-table" aria-labelledby="incidents-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Preventivo</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">Gravedad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Técnico asignado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="incidents-rows"></tbody>
+  </table>
+  <nav id="incidents-pagination" aria-label="Paginación de incidencias" hidden>
+    <button id="incidents-previous" type="button">Anterior</button>
+    <button id="incidents-next" type="button">Siguiente</button>
+  </nav>
+  <dialog id="reassign-responsible-inspector" aria-labelledby="reassign-responsible-inspector-title">
+    <h2 id="reassign-responsible-inspector-title">Reasignar inspector responsable</h2>
+    <p id="reassign-responsible-inspector-incident"></p>
+    <p id="reassign-responsible-inspector-current"></p>
+    <form id="reassign-responsible-inspector-form" method="post">
+      <label for="reassign-responsible-inspector-user">Nuevo inspector responsable</label>
+      <select id="reassign-responsible-inspector-user" name="inspectorId" required>
+        <option value="" disabled selected>Selecciona un inspector</option>
+      </select>
+      <div class="form-actions">
+        <button id="reassign-responsible-inspector-cancel" type="button">Cancelar</button>
+        <button type="submit" disabled>Guardar reasignación</button>
+      </div>
+      <p id="reassign-responsible-inspector-message" role="status"></p>
+    </form>
+  </dialog>
+</section>

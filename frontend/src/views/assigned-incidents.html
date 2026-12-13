@@ -1,0 +1,40 @@
+<section id="assigned-incidents" aria-labelledby="assigned-incidents-title" hidden>
+  <h2 id="assigned-incidents-title">Mis incidencias</h2>
+  <form id="assigned-incidents-search" class="list-filters">
+    <label for="assigned-incidents-query">ID o código de incidencia</label>
+    <input id="assigned-incidents-query" type="text" placeholder="INC0000001" pattern="[1-9][0-9]*|[Ii][Nn][Cc][0-9]{7}" required />
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="assigned-incidents-message" role="status"></p>
+  <table id="assigned-incidents-table" aria-labelledby="assigned-incidents-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Preventivo</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">Gravedad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Técnico asignado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="assigned-incidents-rows"></tbody>
+  </table>
+  <nav id="assigned-incidents-pagination" aria-label="Paginación de mis incidencias" hidden>
+    <button id="assigned-incidents-previous" type="button">Anterior</button>
+    <button id="assigned-incidents-next" type="button">Siguiente</button>
+  </nav>
+  <dialog id="record-incident-action" aria-labelledby="record-incident-action-title">
+    <h2 id="record-incident-action-title">Registrar actuación</h2>
+    <p id="record-incident-action-reference"></p>
+    <form id="record-incident-action-form" method="post">
+      <label for="record-incident-action-text">Trabajo realizado</label>
+      <textarea id="record-incident-action-text" name="workPerformed" rows="6" maxlength="2000" required autofocus></textarea>
+      <div class="form-actions">
+        <button id="record-incident-action-cancel" type="button">Cancelar</button>
+        <button type="submit">Guardar actuación</button>
+      </div>
+      <p id="record-incident-action-message" role="status"></p>
+    </form>
+  </dialog>
+</section>

@@ -1,0 +1,92 @@
+:root {
+  font-family: system-ui, sans-serif;
+}
+
+#account-controls {
+  margin-bottom: 1rem;
+}
+
+#open-create-user,
+#open-create-machine,
+#open-create-plan,
+#open-create-assignment,
+#generate-preventives {
+  margin-bottom: 1rem;
+}
+
+#create-user-form,
+#edit-user-form,
+#reset-password-form,
+#create-machine-form,
+#edit-machine-form,
+#change-asset-code-form,
+#create-plan-form,
+#edit-plan-form,
+#create-assignment-form,
+#edit-assignment-form,
+#assign-inspector-form,
+#assign-technician-form,
+#reassign-responsible-inspector-form,
+#preventive-work-form,
+#record-incident-action-form,
+#reject-incident-resolution-form,
+#close-incident-form,
+#report-incident-form {
+  display: grid;
+  gap: 0.5rem;
+  justify-items: start;
+  margin-top: 0.75rem;
+}
+
+#edit-plan-active-help,
+#edit-assignment-active-help {
+  max-width: 55ch;
+  margin: 0;
+}
+
+.form-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.list-filters {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.list-filters fieldset {
+  border: 0;
+  margin: 0;
+  padding: 0;
+}
+
+table {
+  border-collapse: collapse;
+  margin-bottom: 1rem;
+}
+
+#preventive-incidents-table td:nth-child(2),
+.incident-work-text {
+  max-width: 46ch;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+
+.highlighted-incident-action {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+
+#preventive-incidents-pagination {
+  margin-bottom: 0.75rem;
+}
+
+th,
+td {
+  border-bottom: 1px solid #d5d9de;
+  padding: 0.5rem 1rem;
+  text-align: left;
+}

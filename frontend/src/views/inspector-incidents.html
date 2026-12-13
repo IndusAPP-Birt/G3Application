@@ -1,0 +1,79 @@
+<section id="managed-incidents" aria-labelledby="managed-incidents-title" hidden>
+  <h2 id="managed-incidents-title">Incidencias a mi cargo</h2>
+  <form id="managed-incidents-search" class="list-filters">
+    <label for="managed-incidents-query">ID o código de incidencia</label>
+    <input id="managed-incidents-query" type="text" placeholder="INC0000001" pattern="[1-9][0-9]*|[Ii][Nn][Cc][0-9]{7}" required />
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="managed-incidents-message" role="status"></p>
+  <table id="managed-incidents-table" aria-labelledby="managed-incidents-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Preventivo</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">Gravedad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Técnico asignado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="managed-incidents-rows"></tbody>
+  </table>
+  <nav id="managed-incidents-pagination" aria-label="Paginación de incidencias a mi cargo" hidden>
+    <button id="managed-incidents-previous" type="button">Anterior</button>
+    <button id="managed-incidents-next" type="button">Siguiente</button>
+  </nav>
+</section>
+<section id="reported-incidents" aria-labelledby="reported-incidents-title" hidden>
+  <h2 id="reported-incidents-title">Incidencias comunicadas por mí</h2>
+  <form id="reported-incidents-search" class="list-filters">
+    <label for="reported-incidents-query">ID o código de incidencia</label>
+    <input id="reported-incidents-query" type="text" placeholder="INC0000001" pattern="[1-9][0-9]*|[Ii][Nn][Cc][0-9]{7}" required />
+    <button type="submit">Buscar</button>
+  </form>
+  <p id="reported-incidents-message" role="status"></p>
+  <table id="reported-incidents-table" aria-labelledby="reported-incidents-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Preventivo</th>
+        <th scope="col">Descripción</th>
+        <th scope="col">Gravedad</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Técnico asignado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="reported-incidents-rows"></tbody>
+  </table>
+  <nav id="reported-incidents-pagination" aria-label="Paginación de incidencias comunicadas por mí" hidden>
+    <button id="reported-incidents-previous" type="button">Anterior</button>
+    <button id="reported-incidents-next" type="button">Siguiente</button>
+  </nav>
+</section>
+
+<dialog id="reject-incident-resolution" aria-labelledby="reject-incident-resolution-title">
+  <h2 id="reject-incident-resolution-title">Rechazar resolución</h2>
+  <p id="reject-incident-resolution-reference"></p>
+  <form id="reject-incident-resolution-form" method="post">
+    <label for="reject-incident-resolution-text">Motivo del rechazo</label>
+    <textarea id="reject-incident-resolution-text" name="reason" rows="5" maxlength="500" required autofocus></textarea>
+    <div class="form-actions">
+      <button id="reject-incident-resolution-cancel" type="button">Cancelar</button>
+      <button type="submit">Rechazar resolución</button>
+    </div>
+    <p id="reject-incident-resolution-message" role="status"></p>
+  </form>
+</dialog>
+<dialog id="close-incident" aria-labelledby="close-incident-title">
+  <h2 id="close-incident-title">Cerrar incidencia</h2>
+  <p id="close-incident-reference"></p>
+  <form id="close-incident-form" method="post">
+    <div class="form-actions">
+      <button id="close-incident-cancel" type="button" autofocus>Cancelar</button>
+      <button type="submit">Confirmar cierre</button>
+    </div>
+    <p id="close-incident-message" role="status"></p>
+  </form>
+</dialog>

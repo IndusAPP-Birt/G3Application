@@ -1,0 +1,57 @@
+<section id="my-preventives" aria-labelledby="my-preventives-title" hidden>
+  <h2 id="my-preventives-title">Mis preventivos</h2>
+  <p id="my-preventives-notice" role="status" hidden></p>
+  <p id="my-preventives-message" role="status"></p>
+  <table id="my-preventives-table" aria-labelledby="my-preventives-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Máquina</th>
+        <th scope="col">Plan preventivo</th>
+        <th scope="col">Vencimiento</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Inicio</th>
+        <th scope="col">Finalización</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="my-preventives-rows"></tbody>
+  </table>
+  <nav id="my-preventives-pagination" aria-label="Paginación de mis preventivos" hidden>
+    <button id="my-preventives-previous" type="button">Anterior</button>
+    <button id="my-preventives-next" type="button">Siguiente</button>
+  </nav>
+  <dialog id="preventive-work" aria-labelledby="preventive-work-title">
+    <h2 id="preventive-work-title">Registrar trabajo</h2>
+    <p id="preventive-work-reference"></p>
+    <form id="preventive-work-form" method="post">
+      <label for="preventive-work-report">Trabajo realizado</label>
+      <textarea id="preventive-work-report" name="workPerformed" rows="6" maxlength="2000" required autofocus></textarea>
+
+      <div class="form-actions">
+        <button id="cancel-preventive-work" type="button">Cancelar</button>
+        <button type="submit">Guardar trabajo</button>
+      </div>
+      <p id="preventive-work-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="report-incident" aria-labelledby="report-incident-title">
+    <h2 id="report-incident-title">Comunicar incidencia</h2>
+    <p id="report-incident-preventive"></p>
+    <form id="report-incident-form" method="post">
+      <label for="report-incident-description">Descripción</label>
+      <textarea id="report-incident-description" name="description" rows="6" maxlength="2000" required autofocus></textarea>
+
+      <label for="report-incident-severity">Gravedad</label>
+      <select id="report-incident-severity" name="severity" required>
+        <option value="" disabled selected>Selecciona la gravedad</option>
+      </select>
+
+      <div class="form-actions">
+        <button id="cancel-report-incident" type="button">Cancelar</button>
+        <button type="submit" disabled>Comunicar incidencia</button>
+      </div>
+      <p id="report-incident-message" role="status"></p>
+    </form>
+  </dialog>
+</section>

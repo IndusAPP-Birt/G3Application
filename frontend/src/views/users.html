@@ -1,0 +1,133 @@
+<section id="users" aria-labelledby="users-title" hidden>
+  <h2 id="users-title">Usuarios</h2>
+  <button id="open-create-user" type="button">Nuevo usuario</button>
+  <p id="users-notice" role="status" hidden></p>
+  <dialog id="create-user" aria-labelledby="create-user-title">
+    <h2 id="create-user-title">Nuevo usuario</h2>
+    <form id="create-user-form" method="post">
+      <label for="create-user-name">Nombre</label>
+      <input id="create-user-name" name="name" type="text" minlength="2" maxlength="100" required autofocus />
+
+      <label for="create-user-last-name">Apellidos (opcional)</label>
+      <input id="create-user-last-name" name="lastName" type="text" minlength="2" maxlength="100" />
+
+      <label for="create-user-email">Correo electrónico</label>
+      <input id="create-user-email" name="email" type="email" maxlength="254" required />
+
+      <label for="create-user-password">Contraseña inicial</label>
+      <input id="create-user-password" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" required />
+
+      <label for="create-user-role">Rol</label>
+      <select id="create-user-role" name="role" required>
+        <option value="" disabled selected>Cargando roles…</option>
+      </select>
+
+      <div class="form-actions">
+        <button id="cancel-create-user" type="button">Cancelar</button>
+        <button type="submit">Crear usuario</button>
+      </div>
+      <p id="create-user-message" role="status"></p>
+    </form>
+  </dialog>
+  <form id="users-filters" class="list-filters">
+    <label for="users-filter-type">Buscar por</label>
+    <select id="users-filter-type" name="type">
+      <option value="all">Todos</option>
+      <option value="email">Correo electrónico</option>
+      <option value="enabled">Estado</option>
+      <option value="role">Rol</option>
+      <option value="active-role">Rol (solo habilitados)</option>
+      <option value="code">Código funcional</option>
+      <option value="id">ID</option>
+    </select>
+
+    <fieldset data-user-filters="email" hidden disabled>
+      <label for="users-filter-email">Correo electrónico</label>
+      <input id="users-filter-email" name="value" type="text" maxlength="254" required />
+    </fieldset>
+    <fieldset data-user-filters="enabled" hidden disabled>
+      <label for="users-filter-status">Estado</label>
+      <select id="users-filter-status" name="value">
+        <option value="true">Habilitados</option>
+        <option value="false">Deshabilitados</option>
+      </select>
+    </fieldset>
+    <fieldset data-user-filters="role active-role" hidden disabled>
+      <label for="users-filter-role">Rol</label>
+      <select id="users-filter-role" name="value" required>
+        <option value="" disabled selected>Cargando roles…</option>
+      </select>
+    </fieldset>
+    <fieldset data-user-filters="code" hidden disabled>
+      <label for="users-filter-code">Código funcional</label>
+      <input id="users-filter-code" name="value" type="text" placeholder="USR0000001" pattern="[Uu][Ss][Rr][0-9]{7}" required />
+    </fieldset>
+    <fieldset data-user-filters="id" hidden disabled>
+      <label for="users-filter-id">ID</label>
+      <input id="users-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+    </fieldset>
+
+    <button type="submit">Aplicar</button>
+  </form>
+  <p id="users-message" role="status"></p>
+  <table id="users-table" aria-labelledby="users-title" hidden>
+    <thead>
+      <tr>
+        <th scope="col">Código</th>
+        <th scope="col">Nombre</th>
+        <th scope="col">Correo electrónico</th>
+        <th scope="col">Rol</th>
+        <th scope="col">Estado</th>
+        <th scope="col">Acciones</th>
+      </tr>
+    </thead>
+    <tbody id="users-rows"></tbody>
+  </table>
+  <nav id="users-pagination" aria-label="Paginación de usuarios" hidden>
+    <button id="users-previous" type="button">Anterior</button>
+    <button id="users-next" type="button">Siguiente</button>
+  </nav>
+  <dialog id="edit-user" aria-labelledby="edit-user-title">
+    <h2 id="edit-user-title">Editar usuario</h2>
+    <form id="edit-user-form" method="post">
+      <label for="edit-user-name">Nombre</label>
+      <input id="edit-user-name" name="name" type="text" minlength="2" maxlength="100" required autofocus />
+
+      <label for="edit-user-last-name">Apellidos (opcional)</label>
+      <input id="edit-user-last-name" name="lastName" type="text" minlength="2" maxlength="100" />
+
+      <label for="edit-user-email">Correo electrónico</label>
+      <input id="edit-user-email" name="email" type="email" maxlength="254" required />
+
+      <label for="edit-user-role">Rol</label>
+      <select id="edit-user-role" name="role" required>
+        <option value="" disabled selected>Cargando roles…</option>
+      </select>
+
+      <label><input name="enabled" type="checkbox" /> Cuenta habilitada</label>
+
+      <div class="form-actions">
+        <button id="cancel-edit-user" type="button">Cancelar</button>
+        <button type="submit">Guardar cambios</button>
+      </div>
+      <p id="edit-user-message" role="status"></p>
+    </form>
+  </dialog>
+  <dialog id="reset-password" aria-labelledby="reset-password-title">
+    <h2 id="reset-password-title">Restablecer contraseña</h2>
+    <p id="reset-password-user"></p>
+    <form id="reset-password-form" method="post">
+      <label for="reset-password-value">Nueva contraseña</label>
+      <input id="reset-password-value" name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" required autofocus />
+
+      <label for="reset-password-confirmation">Repetir nueva contraseña</label>
+      <input id="reset-password-confirmation" name="confirmation" type="password" autocomplete="new-password" minlength="8" maxlength="64" required />
+
+      <div class="form-actions">
+        <button id="cancel-reset-password" type="button">Cancelar</button>
+        <button type="submit">Restablecer contraseña</button>
+      </div>
+      <p id="reset-password-message" role="status"></p>
+    </form>
+  </dialog>
+</section>
