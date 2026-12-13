@@ -2,6 +2,10 @@
 
 ## [Unreleased]
 
+### Changed
+
+- La generación automática de preventivos vuelve a ejecutarse todos los días a las 06:00 por defecto.
+
 ## [0.5.0] - 2026-12-12
 
 ### Added
