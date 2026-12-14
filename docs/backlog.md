@@ -12,6 +12,7 @@
 
 | Tarea | Alcance |
 |---|---|
+| Historial de códigos patrimoniales | Registrar cada cambio con el código anterior, el nuevo, la fecha y el administrador que lo realizó. Mostrar el historial en la ficha de la máquina y conservar en cada preventivo o incidencia el código vigente al generarse o comunicarse, respectivamente. Decidir si se podrá buscar por códigos anteriores y si podrán reutilizarse. |
 | Invalidar sesiones | Invalidar los JWT vigentes al deshabilitar una cuenta o cambiar su rol o contraseña. |
 | Envío de alertas de bloqueo | Enviar el correo fuera de la petición de inicio de sesión. Valorar un aviso por Telegram. |
 | Actuaciones propias del técnico | Permitir que el técnico consulte las actuaciones que registró, incluso si la incidencia se reasignó o se cerró. |
