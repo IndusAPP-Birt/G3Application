@@ -1,3 +1,14 @@
+FROM node:24-bookworm-slim AS frontend-build
+
+WORKDIR /workspace/frontend
+
+COPY frontend/package.json frontend/package-lock.json ./
+RUN npm ci
+
+COPY frontend/ ./
+RUN npm run build
+
+
 FROM eclipse-temurin:21-jdk-jammy AS build
 
 WORKDIR /workspace
@@ -8,6 +19,7 @@ COPY mvnw pom.xml ./
 RUN chmod +x mvnw && ./mvnw -B dependency:go-offline
 
 COPY src src
+COPY --from=frontend-build /workspace/frontend/dist/ /workspace/src/main/resources/static/
 
 RUN ./mvnw -B clean package -DskipTests
 
