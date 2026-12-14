@@ -103,6 +103,7 @@ export function createUserList(configuration, onBusy, onUserUpdated) {
   function userActionButton(user, label, openDialog) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'btn btn-sm btn-outline-secondary';
     button.textContent = label;
     button.setAttribute('aria-label', `${label}: ${personName(user)} (${user.userCode})`);
     button.addEventListener('click', () => openDialog(user));

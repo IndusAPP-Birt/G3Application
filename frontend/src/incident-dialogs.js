@@ -86,6 +86,7 @@ export function createIncidentActionDialog(configuration, onBusy, {
 
       const button = document.createElement('button');
       button.type = 'button';
+      button.className = 'btn btn-sm btn-outline-secondary';
       button.textContent = label;
       button.setAttribute('aria-label', `${label}: ${incident.incidentCode}`);
       button.addEventListener('click', () => {
@@ -136,6 +137,7 @@ export function createIncidentTechnicianAssignment(configuration, onBusy, getVie
       let current = incident;
       const button = document.createElement('button');
       button.type = 'button';
+      button.className = 'btn btn-sm btn-outline-secondary';
 
       function updateButton() {
         const label = current.assignedTechnician ? reassignTitle : assignTitle;

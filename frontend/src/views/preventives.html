@@ -1,77 +1,93 @@
-<section id="preventives" aria-labelledby="preventives-title" hidden>
-  <h2 id="preventives-title">Preventivos</h2>
-  <button id="generate-preventives" type="button">Generar preventivos</button>
-  <p id="preventives-notice" role="status" hidden></p>
-  <form id="preventives-filters" class="list-filters">
-    <label for="preventives-filter-type">Buscar por</label>
-    <select id="preventives-filter-type" name="type">
-      <option value="all">Todos</option>
-      <option value="status">Estado</option>
-      <option value="plan">ID del plan</option>
-      <option value="inspector">ID del inspector asignado</option>
-      <option value="dates">Rango de vencimiento</option>
-      <option value="assigned-by-me">Asignados por mí</option>
-      <option value="code">Código funcional</option>
-      <option value="id">ID del preventivo</option>
-    </select>
+<section class="mx-3 mt-3 pb-3" id="preventives" aria-labelledby="preventives-title" hidden>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0" id="preventives-title">Preventivos</h2>
+    <button class="btn btn-sm btn-secondary" id="generate-preventives" type="button">Generar preventivos</button>
+  </div>
+  <p class="small text-body-secondary mb-3" id="preventives-notice" role="status" hidden></p>
+  <form id="preventives-filters" class="list-filters align-items-end gap-2 mb-2">
+    <div>
+      <label class="form-label small mb-1" for="preventives-filter-type">Buscar por</label>
+      <select class="form-select form-select-sm" id="preventives-filter-type" name="type">
+        <option value="all">Todos</option>
+        <option value="status">Estado</option>
+        <option value="plan">ID del plan</option>
+        <option value="inspector">ID del inspector asignado</option>
+        <option value="dates">Rango de vencimiento</option>
+        <option value="assigned-by-me">Asignados por mí</option>
+        <option value="code">Código funcional</option>
+        <option value="id">ID del preventivo</option>
+      </select>
+    </div>
 
     <fieldset data-preventive-filters="status" hidden disabled>
-      <label for="preventives-filter-status">Estado</label>
-      <select id="preventives-filter-status" name="value" required>
+      <label class="form-label small mb-1" for="preventives-filter-status">Estado</label>
+      <select class="form-select form-select-sm" id="preventives-filter-status" name="value" required>
         <option value="" disabled selected>Cargando estados…</option>
       </select>
     </fieldset>
     <fieldset data-preventive-filters="plan inspector id" hidden disabled>
-      <label for="preventives-filter-id">ID</label>
-      <input id="preventives-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+      <label class="form-label small mb-1" for="preventives-filter-id">ID</label>
+      <input class="form-control form-control-sm" id="preventives-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
     </fieldset>
     <fieldset data-preventive-filters="dates" hidden disabled>
-      <label for="preventives-filter-from">Desde</label>
-      <input id="preventives-filter-from" name="from" type="date" required />
-      <label for="preventives-filter-to">Hasta</label>
-      <input id="preventives-filter-to" name="to" type="date" required />
+      <div class="d-flex flex-wrap gap-2">
+        <div>
+          <label class="form-label small mb-1" for="preventives-filter-from">Desde</label>
+          <input class="form-control form-control-sm" id="preventives-filter-from" name="from" type="date" required />
+        </div>
+        <div>
+          <label class="form-label small mb-1" for="preventives-filter-to">Hasta</label>
+          <input class="form-control form-control-sm" id="preventives-filter-to" name="to" type="date" required />
+        </div>
+      </div>
     </fieldset>
     <fieldset data-preventive-filters="code" hidden disabled>
-      <label for="preventives-filter-code">Código funcional</label>
-      <input id="preventives-filter-code" name="value" type="text" placeholder="PRV0000001" pattern="[Pp][Rr][Vv][0-9]{7}" required />
+      <label class="form-label small mb-1" for="preventives-filter-code">Código funcional</label>
+      <input class="form-control form-control-sm" id="preventives-filter-code" name="value" type="text" placeholder="PRV0000001" pattern="[Pp][Rr][Vv][0-9]{7}" required />
     </fieldset>
 
-    <button type="submit">Aplicar</button>
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Aplicar</button>
   </form>
-  <p id="preventives-message" role="status"></p>
-  <table id="preventives-table" aria-labelledby="preventives-title" hidden>
-    <thead>
-      <tr>
-        <th scope="col">Código</th>
-        <th scope="col">Máquina</th>
-        <th scope="col">Plan preventivo</th>
-        <th scope="col">Vencimiento</th>
-        <th scope="col">Estado</th>
-        <th scope="col">Inspector asignado</th>
-        <th scope="col">Acciones</th>
-      </tr>
-    </thead>
-    <tbody id="preventives-rows"></tbody>
-  </table>
+  <p class="small text-body-secondary mb-2" id="preventives-message" role="status"></p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle" id="preventives-table" aria-labelledby="preventives-title" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Máquina</th>
+          <th scope="col">Plan preventivo</th>
+          <th scope="col">Vencimiento</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Inspector asignado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="preventives-rows"></tbody>
+    </table>
+  </div>
   <nav id="preventives-pagination" aria-label="Paginación de preventivos" hidden>
-    <button id="preventives-previous" type="button">Anterior</button>
-    <button id="preventives-next" type="button">Siguiente</button>
+    <div class="form-actions">
+      <button class="btn btn-sm btn-outline-secondary" id="preventives-previous" type="button">Anterior</button>
+      <button class="btn btn-sm btn-outline-secondary" id="preventives-next" type="button">Siguiente</button>
+    </div>
   </nav>
-  <dialog id="assign-inspector" aria-labelledby="assign-inspector-title">
-    <h2 id="assign-inspector-title">Asignar inspector</h2>
-    <p id="assign-inspector-preventive"></p>
-    <p id="assign-inspector-current" hidden></p>
-    <form id="assign-inspector-form" method="post">
-      <label for="assign-inspector-user">Inspector</label>
-      <select id="assign-inspector-user" name="inspectorId" required>
-        <option value="" disabled selected>Selecciona un inspector</option>
-      </select>
-
-      <div class="form-actions">
-        <button id="cancel-assign-inspector" type="button">Cancelar</button>
-        <button type="submit" disabled>Guardar asignación</button>
+  <dialog class="app-dialog border rounded-2 p-3" id="assign-inspector" aria-labelledby="assign-inspector-title">
+    <h2 class="fs-5 mb-2" id="assign-inspector-title">Asignar inspector</h2>
+    <p class="small text-body-secondary mb-2" id="assign-inspector-preventive"></p>
+    <p class="small text-body-secondary mb-2" id="assign-inspector-current" hidden></p>
+    <form id="assign-inspector-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="assign-inspector-user">Inspector</label>
+        <select class="form-select" id="assign-inspector-user" name="inspectorId" required>
+          <option value="" disabled selected>Selecciona un inspector</option>
+        </select>
       </div>
-      <p id="assign-inspector-message" role="status"></p>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-assign-inspector" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit" disabled>Guardar asignación</button>
+      </div>
+      <p class="small mb-0" id="assign-inspector-message" role="status"></p>
     </form>
   </dialog>
 </section>

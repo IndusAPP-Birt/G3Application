@@ -1,113 +1,138 @@
-<section id="assignments" aria-labelledby="assignments-title" hidden>
-  <h2 id="assignments-title">Asignaciones preventivas</h2>
-  <button id="open-create-assignment" type="button">Nueva asignación preventiva</button>
-  <p id="assignments-notice" role="status" hidden></p>
-  <form id="assignments-filters" class="list-filters">
-    <label for="assignments-filter-type">Buscar por</label>
-    <select id="assignments-filter-type" name="type">
-      <option value="all">Todas</option>
-      <option value="active">Estado</option>
-      <option value="machine">ID de máquina</option>
-      <option value="plan">ID del plan</option>
-      <option value="code">Código funcional</option>
-      <option value="id">ID de asignación</option>
-    </select>
+<section class="mx-3 mt-3 pb-3" id="assignments" aria-labelledby="assignments-title" hidden>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0" id="assignments-title">Asignaciones preventivas</h2>
+    <button class="btn btn-sm btn-secondary" id="open-create-assignment" type="button">Nueva asignación preventiva</button>
+  </div>
+  <p class="small text-body-secondary mb-3" id="assignments-notice" role="status" hidden></p>
+  <form id="assignments-filters" class="list-filters align-items-end gap-2 mb-2">
+    <div>
+      <label class="form-label small mb-1" for="assignments-filter-type">Buscar por</label>
+      <select class="form-select form-select-sm" id="assignments-filter-type" name="type">
+        <option value="all">Todas</option>
+        <option value="active">Estado</option>
+        <option value="machine">ID de máquina</option>
+        <option value="plan">ID del plan</option>
+        <option value="code">Código funcional</option>
+        <option value="id">ID de asignación</option>
+      </select>
+    </div>
 
     <fieldset data-assignment-filters="active" hidden disabled>
-      <label for="assignments-filter-active">Estado</label>
-      <select id="assignments-filter-active" name="value">
+      <label class="form-label small mb-1" for="assignments-filter-active">Estado</label>
+      <select class="form-select form-select-sm" id="assignments-filter-active" name="value">
         <option value="true">Activas</option>
         <option value="false">Inactivas</option>
       </select>
     </fieldset>
     <fieldset data-assignment-filters="machine plan id" hidden disabled>
-      <label for="assignments-filter-id">ID</label>
-      <input id="assignments-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+      <label class="form-label small mb-1" for="assignments-filter-id">ID</label>
+      <input class="form-control form-control-sm" id="assignments-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
     </fieldset>
     <fieldset data-assignment-filters="code" hidden disabled>
-      <label for="assignments-filter-code">Código funcional</label>
-      <input id="assignments-filter-code" name="value" type="text" placeholder="PPA0000001" pattern="[Pp][Pp][Aa][0-9]{7}" required />
+      <label class="form-label small mb-1" for="assignments-filter-code">Código funcional</label>
+      <input class="form-control form-control-sm" id="assignments-filter-code" name="value" type="text" placeholder="PPA0000001" pattern="[Pp][Pp][Aa][0-9]{7}" required />
     </fieldset>
 
-    <button type="submit">Aplicar</button>
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Aplicar</button>
   </form>
-  <p id="assignments-message" role="status"></p>
-  <table id="assignments-table" aria-labelledby="assignments-title" hidden>
-    <thead>
-      <tr>
-        <th scope="col">Código</th>
-        <th scope="col">Plan preventivo</th>
-        <th scope="col">Máquina</th>
-        <th scope="col">Intervalo (días)</th>
-        <th scope="col">Aviso (días)</th>
-        <th scope="col">Próximo vencimiento</th>
-        <th scope="col">Estado</th>
-        <th scope="col">Acciones</th>
-      </tr>
-    </thead>
-    <tbody id="assignments-rows"></tbody>
-  </table>
+  <p class="small text-body-secondary mb-2" id="assignments-message" role="status"></p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle" id="assignments-table" aria-labelledby="assignments-title" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Código</th>
+          <th scope="col">Plan preventivo</th>
+          <th scope="col">Máquina</th>
+          <th scope="col">Intervalo (días)</th>
+          <th scope="col">Aviso (días)</th>
+          <th scope="col">Próximo vencimiento</th>
+          <th scope="col">Estado</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="assignments-rows"></tbody>
+    </table>
+  </div>
   <nav id="assignments-pagination" aria-label="Paginación de asignaciones preventivas" hidden>
-    <button id="assignments-previous" type="button">Anterior</button>
-    <button id="assignments-next" type="button">Siguiente</button>
+    <div class="form-actions">
+      <button class="btn btn-sm btn-outline-secondary" id="assignments-previous" type="button">Anterior</button>
+      <button class="btn btn-sm btn-outline-secondary" id="assignments-next" type="button">Siguiente</button>
+    </div>
   </nav>
-  <dialog id="create-assignment" aria-labelledby="create-assignment-title">
-    <h2 id="create-assignment-title">Nueva asignación preventiva</h2>
-    <form id="create-assignment-form" method="post">
-      <label for="create-assignment-plan">Plan preventivo</label>
-      <select id="create-assignment-plan" name="preventivePlanId" required>
-        <option value="" disabled selected>Selecciona un plan</option>
-      </select>
-
-      <label for="create-assignment-machine">Máquina</label>
-      <select id="create-assignment-machine" name="machineId" required>
-        <option value="" disabled selected>Selecciona una máquina</option>
-      </select>
-
-      <label for="create-assignment-interval">Intervalo entre vencimientos (días)</label>
-      <input id="create-assignment-interval" name="intervalDays" type="number" min="1" max="2147483647" step="1" required />
-
-      <label for="create-assignment-notice">Días de aviso antes del vencimiento</label>
-      <input id="create-assignment-notice" name="noticeDays" type="number" min="0" max="2147483647" step="1" value="0" required />
-
-      <label for="create-assignment-date">Primer vencimiento</label>
-      <input id="create-assignment-date" name="nextDueDate" type="date" required />
-
-      <div class="form-actions">
-        <button id="cancel-create-assignment" type="button">Cancelar</button>
-        <button type="submit" disabled>Crear asignación</button>
+  <dialog class="app-dialog border rounded-2 p-3" id="create-assignment" aria-labelledby="create-assignment-title">
+    <h2 class="fs-5 mb-2" id="create-assignment-title">Nueva asignación preventiva</h2>
+    <form id="create-assignment-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-assignment-plan">Plan preventivo</label>
+        <select class="form-select" id="create-assignment-plan" name="preventivePlanId" required>
+          <option value="" disabled selected>Selecciona un plan</option>
+        </select>
       </div>
-      <p id="create-assignment-message" role="status"></p>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-assignment-machine">Máquina</label>
+        <select class="form-select" id="create-assignment-machine" name="machineId" required>
+          <option value="" disabled selected>Selecciona una máquina</option>
+        </select>
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-assignment-interval">Intervalo entre vencimientos (días)</label>
+        <input class="form-control" id="create-assignment-interval" name="intervalDays" type="number" min="1" max="2147483647" step="1" required />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-assignment-notice">Días de aviso antes del vencimiento</label>
+        <input class="form-control" id="create-assignment-notice" name="noticeDays" type="number" min="0" max="2147483647" step="1" value="0" required />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-assignment-date">Primer vencimiento</label>
+        <input class="form-control" id="create-assignment-date" name="nextDueDate" type="date" required />
+      </div>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-create-assignment" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit" disabled>Crear asignación</button>
+      </div>
+      <p class="small mb-0" id="create-assignment-message" role="status"></p>
     </form>
   </dialog>
-  <dialog id="edit-assignment" aria-labelledby="edit-assignment-title">
-    <h2 id="edit-assignment-title">Editar asignación preventiva</h2>
-    <dl>
+  <dialog class="app-dialog border rounded-2 p-3" id="edit-assignment" aria-labelledby="edit-assignment-title">
+    <h2 class="fs-5 mb-2" id="edit-assignment-title">Editar asignación preventiva</h2>
+    <dl class="small mb-2">
       <dt>Plan preventivo</dt>
       <dd id="edit-assignment-plan"></dd>
       <dt>Máquina</dt>
       <dd id="edit-assignment-machine"></dd>
     </dl>
-    <form id="edit-assignment-form" method="post">
-      <label for="edit-assignment-interval">Intervalo entre vencimientos (días)</label>
-      <input id="edit-assignment-interval" name="intervalDays" type="number" min="1" max="2147483647" step="1" required autofocus />
-
-      <label for="edit-assignment-notice">Días de aviso antes del vencimiento</label>
-      <input id="edit-assignment-notice" name="noticeDays" type="number" min="0" max="2147483647" step="1" required />
-
-      <label for="edit-assignment-date">Próximo vencimiento</label>
-      <input id="edit-assignment-date" name="nextDueDate" type="date" required />
-
-      <label>
-        <input name="active" type="checkbox" aria-describedby="edit-assignment-active-help" /> Asignación activa
-      </label>
-      <p id="edit-assignment-active-help">Para guardar la asignación como activa, el plan debe estar activo y la máquina en estado operativo activo.</p>
-
-      <div class="form-actions">
-        <button id="cancel-edit-assignment" type="button">Cancelar</button>
-        <button type="submit">Guardar cambios</button>
+    <form id="edit-assignment-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-assignment-interval">Intervalo entre vencimientos (días)</label>
+        <input class="form-control" id="edit-assignment-interval" name="intervalDays" type="number" min="1" max="2147483647" step="1" required autofocus />
       </div>
-      <p id="edit-assignment-message" role="status"></p>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-assignment-notice">Días de aviso antes del vencimiento</label>
+        <input class="form-control" id="edit-assignment-notice" name="noticeDays" type="number" min="0" max="2147483647" step="1" required />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-assignment-date">Próximo vencimiento</label>
+        <input class="form-control" id="edit-assignment-date" name="nextDueDate" type="date" required />
+      </div>
+
+      <div class="form-check">
+        <input class="form-check-input" id="edit-assignment-active" name="active" type="checkbox" aria-describedby="edit-assignment-active-help" />
+        <label class="form-check-label" for="edit-assignment-active">Asignación activa</label>
+      </div>
+      <p class="form-text mb-0" id="edit-assignment-active-help">Para guardar la asignación como activa, el plan debe estar activo y la máquina en estado operativo activo.</p>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-edit-assignment" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit">Guardar cambios</button>
+      </div>
+      <p class="small mb-0" id="edit-assignment-message" role="status"></p>
     </form>
   </dialog>
 </section>

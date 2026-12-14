@@ -1,135 +1,171 @@
-<section id="machines" aria-labelledby="machines-title" hidden>
-  <h2 id="machines-title">Máquinas</h2>
-  <button id="open-create-machine" type="button">Nueva máquina</button>
-  <p id="machines-notice" role="status" hidden></p>
-  <form id="machines-filters" class="list-filters">
-    <label for="machines-filter-type">Buscar por</label>
-    <select id="machines-filter-type" name="type">
-      <option value="all">Todas</option>
-      <option value="asset-code">Código patrimonial</option>
-      <option value="serial-number">Número de serie</option>
-      <option value="status">Estado operativo</option>
-      <option value="id">ID</option>
-    </select>
+<section class="mx-3 mt-3 pb-3" id="machines" aria-labelledby="machines-title" hidden>
+  <div class="d-flex flex-wrap align-items-center gap-2 mb-3">
+    <h2 class="h4 mb-0" id="machines-title">Máquinas</h2>
+    <button class="btn btn-sm btn-secondary" id="open-create-machine" type="button">Nueva máquina</button>
+  </div>
+  <p class="small text-body-secondary mb-3" id="machines-notice" role="status" hidden></p>
+  <form id="machines-filters" class="list-filters align-items-end gap-2 mb-2">
+    <div>
+      <label class="form-label small mb-1" for="machines-filter-type">Buscar por</label>
+      <select class="form-select form-select-sm" id="machines-filter-type" name="type">
+        <option value="all">Todas</option>
+        <option value="asset-code">Código patrimonial</option>
+        <option value="serial-number">Número de serie</option>
+        <option value="status">Estado operativo</option>
+        <option value="id">ID</option>
+      </select>
+    </div>
 
     <fieldset data-machine-filter="asset-code" hidden disabled>
-      <label for="machines-filter-asset-code">Código patrimonial</label>
-      <input id="machines-filter-asset-code" name="value" type="text" maxlength="50" required />
+      <label class="form-label small mb-1" for="machines-filter-asset-code">Código patrimonial</label>
+      <input class="form-control form-control-sm" id="machines-filter-asset-code" name="value" type="text" maxlength="50" required />
     </fieldset>
     <fieldset data-machine-filter="serial-number" hidden disabled>
-      <label for="machines-filter-serial-number">Número de serie</label>
-      <input id="machines-filter-serial-number" name="value" type="text" maxlength="100" required />
+      <label class="form-label small mb-1" for="machines-filter-serial-number">Número de serie</label>
+      <input class="form-control form-control-sm" id="machines-filter-serial-number" name="value" type="text" maxlength="100" required />
     </fieldset>
     <fieldset data-machine-filter="status" hidden disabled>
-      <label for="machines-filter-status">Estado operativo</label>
-      <select id="machines-filter-status" name="value" required>
+      <label class="form-label small mb-1" for="machines-filter-status">Estado operativo</label>
+      <select class="form-select form-select-sm" id="machines-filter-status" name="value" required>
         <option value="" disabled selected>Cargando estados…</option>
       </select>
     </fieldset>
     <fieldset data-machine-filter="id" hidden disabled>
-      <label for="machines-filter-id">ID</label>
-      <input id="machines-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
+      <label class="form-label small mb-1" for="machines-filter-id">ID</label>
+      <input class="form-control form-control-sm" id="machines-filter-id" name="value" type="number" min="1" max="9007199254740991" step="1" required />
     </fieldset>
 
-    <button type="submit">Aplicar</button>
+    <button class="btn btn-sm btn-outline-secondary" type="submit">Aplicar</button>
   </form>
-  <p id="machines-message" role="status"></p>
-  <table id="machines-table" aria-labelledby="machines-title" hidden>
-    <thead>
-      <tr>
-        <th scope="col">Código patrimonial</th>
-        <th scope="col">Nombre</th>
-        <th scope="col">Número de serie</th>
-        <th scope="col">Ubicación</th>
-        <th scope="col">Estado operativo</th>
-        <th scope="col">Acciones</th>
-      </tr>
-    </thead>
-    <tbody id="machines-rows"></tbody>
-  </table>
+  <p class="small text-body-secondary mb-2" id="machines-message" role="status"></p>
+  <div class="table-responsive">
+    <table class="table table-sm align-middle" id="machines-table" aria-labelledby="machines-title" hidden>
+      <thead>
+        <tr>
+          <th scope="col">Código patrimonial</th>
+          <th scope="col">Nombre</th>
+          <th scope="col">Número de serie</th>
+          <th scope="col">Ubicación</th>
+          <th scope="col">Estado operativo</th>
+          <th scope="col">Acciones</th>
+        </tr>
+      </thead>
+      <tbody id="machines-rows"></tbody>
+    </table>
+  </div>
   <nav id="machines-pagination" aria-label="Paginación de máquinas" hidden>
-    <button id="machines-previous" type="button">Anterior</button>
-    <button id="machines-next" type="button">Siguiente</button>
+    <div class="form-actions">
+      <button class="btn btn-sm btn-outline-secondary" id="machines-previous" type="button">Anterior</button>
+      <button class="btn btn-sm btn-outline-secondary" id="machines-next" type="button">Siguiente</button>
+    </div>
   </nav>
-  <dialog id="create-machine" aria-labelledby="create-machine-title">
-    <h2 id="create-machine-title">Nueva máquina</h2>
-    <form id="create-machine-form" method="post">
-      <label for="create-machine-asset-code">Código patrimonial</label>
-      <input id="create-machine-asset-code" name="assetCode" type="text" minlength="2" maxlength="50" required autofocus />
-
-      <label for="create-machine-name">Nombre</label>
-      <input id="create-machine-name" name="name" type="text" minlength="2" maxlength="100" required />
-
-      <label for="create-machine-manufacturer">Fabricante (opcional)</label>
-      <input id="create-machine-manufacturer" name="manufacturer" type="text" minlength="2" maxlength="100" />
-
-      <label for="create-machine-model">Modelo (opcional)</label>
-      <input id="create-machine-model" name="model" type="text" minlength="2" maxlength="100" />
-
-      <label for="create-machine-serial-number">Número de serie (opcional)</label>
-      <input id="create-machine-serial-number" name="serialNumber" type="text" minlength="2" maxlength="100" />
-
-      <label for="create-machine-location">Ubicación (opcional)</label>
-      <input id="create-machine-location" name="location" type="text" minlength="2" maxlength="150" />
-
-      <label for="create-machine-commissioned-at">Fecha de puesta en servicio</label>
-      <input id="create-machine-commissioned-at" name="commissionedAt" type="date" required />
-
-      <div class="form-actions">
-        <button id="cancel-create-machine" type="button">Cancelar</button>
-        <button type="submit">Crear máquina</button>
+  <dialog class="app-dialog border rounded-2 p-3" id="create-machine" aria-labelledby="create-machine-title">
+    <h2 class="fs-5 mb-2" id="create-machine-title">Nueva máquina</h2>
+    <form id="create-machine-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-asset-code">Código patrimonial</label>
+        <input class="form-control" id="create-machine-asset-code" name="assetCode" type="text" minlength="2" maxlength="50" required autofocus />
       </div>
-      <p id="create-machine-message" role="status"></p>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-name">Nombre</label>
+        <input class="form-control" id="create-machine-name" name="name" type="text" minlength="2" maxlength="100" required />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-manufacturer">Fabricante (opcional)</label>
+        <input class="form-control" id="create-machine-manufacturer" name="manufacturer" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-model">Modelo (opcional)</label>
+        <input class="form-control" id="create-machine-model" name="model" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-serial-number">Número de serie (opcional)</label>
+        <input class="form-control" id="create-machine-serial-number" name="serialNumber" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-location">Ubicación (opcional)</label>
+        <input class="form-control" id="create-machine-location" name="location" type="text" minlength="2" maxlength="150" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="create-machine-commissioned-at">Fecha de puesta en servicio</label>
+        <input class="form-control" id="create-machine-commissioned-at" name="commissionedAt" type="date" required />
+      </div>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-create-machine" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit">Crear máquina</button>
+      </div>
+      <p class="small mb-0" id="create-machine-message" role="status"></p>
     </form>
   </dialog>
-  <dialog id="edit-machine" aria-labelledby="edit-machine-title">
-    <h2 id="edit-machine-title">Editar máquina</h2>
-    <dl>
+  <dialog class="app-dialog border rounded-2 p-3" id="edit-machine" aria-labelledby="edit-machine-title">
+    <h2 class="fs-5 mb-2" id="edit-machine-title">Editar máquina</h2>
+    <dl class="small mb-2">
       <dt>Código patrimonial</dt>
       <dd id="edit-machine-asset-code"></dd>
       <dt>Fecha de puesta en servicio</dt>
       <dd id="edit-machine-commissioned-at"></dd>
     </dl>
-    <form id="edit-machine-form" method="post">
-      <label for="edit-machine-name">Nombre</label>
-      <input id="edit-machine-name" name="name" type="text" minlength="2" maxlength="100" required autofocus />
-
-      <label for="edit-machine-manufacturer">Fabricante (opcional)</label>
-      <input id="edit-machine-manufacturer" name="manufacturer" type="text" minlength="2" maxlength="100" />
-
-      <label for="edit-machine-model">Modelo (opcional)</label>
-      <input id="edit-machine-model" name="model" type="text" minlength="2" maxlength="100" />
-
-      <label for="edit-machine-serial-number">Número de serie (opcional)</label>
-      <input id="edit-machine-serial-number" name="serialNumber" type="text" minlength="2" maxlength="100" />
-
-      <label for="edit-machine-location">Ubicación (opcional)</label>
-      <input id="edit-machine-location" name="location" type="text" minlength="2" maxlength="150" />
-
-      <label for="edit-machine-status">Estado operativo</label>
-      <select id="edit-machine-status" name="status" required>
-        <option value="" disabled selected>Cargando estados…</option>
-      </select>
-
-      <div class="form-actions">
-        <button id="cancel-edit-machine" type="button">Cancelar</button>
-        <button type="submit">Guardar cambios</button>
+    <form id="edit-machine-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-name">Nombre</label>
+        <input class="form-control" id="edit-machine-name" name="name" type="text" minlength="2" maxlength="100" required autofocus />
       </div>
-      <p id="edit-machine-message" role="status"></p>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-manufacturer">Fabricante (opcional)</label>
+        <input class="form-control" id="edit-machine-manufacturer" name="manufacturer" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-model">Modelo (opcional)</label>
+        <input class="form-control" id="edit-machine-model" name="model" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-serial-number">Número de serie (opcional)</label>
+        <input class="form-control" id="edit-machine-serial-number" name="serialNumber" type="text" minlength="2" maxlength="100" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-location">Ubicación (opcional)</label>
+        <input class="form-control" id="edit-machine-location" name="location" type="text" minlength="2" maxlength="150" />
+      </div>
+
+      <div class="mb-1">
+        <label class="form-label mb-1" for="edit-machine-status">Estado operativo</label>
+        <select class="form-select" id="edit-machine-status" name="status" required>
+          <option value="" disabled selected>Cargando estados…</option>
+        </select>
+      </div>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-edit-machine" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit">Guardar cambios</button>
+      </div>
+      <p class="small mb-0" id="edit-machine-message" role="status"></p>
     </form>
   </dialog>
-  <dialog id="change-asset-code" aria-labelledby="change-asset-code-title">
-    <h2 id="change-asset-code-title">Corregir código patrimonial</h2>
-    <p id="change-asset-code-machine"></p>
-    <form id="change-asset-code-form" method="post">
-      <label for="new-asset-code">Nuevo código patrimonial</label>
-      <input id="new-asset-code" name="assetCode" type="text" minlength="2" maxlength="50" required autofocus />
-
-      <div class="form-actions">
-        <button id="cancel-change-asset-code" type="button">Cancelar</button>
-        <button type="submit">Guardar código</button>
+  <dialog class="app-dialog border rounded-2 p-3" id="change-asset-code" aria-labelledby="change-asset-code-title">
+    <h2 class="fs-5 mb-2" id="change-asset-code-title">Corregir código patrimonial</h2>
+    <p class="small text-body-secondary mb-2" id="change-asset-code-machine"></p>
+    <form id="change-asset-code-form" method="post" class="d-grid gap-2">
+      <div class="mb-1">
+        <label class="form-label mb-1" for="new-asset-code">Nuevo código patrimonial</label>
+        <input class="form-control" id="new-asset-code" name="assetCode" type="text" minlength="2" maxlength="50" required autofocus />
       </div>
-      <p id="change-asset-code-message" role="status"></p>
+
+      <div class="form-actions justify-content-end mt-2">
+        <button class="btn btn-sm btn-outline-secondary" id="cancel-change-asset-code" type="button">Cancelar</button>
+        <button class="btn btn-sm btn-secondary" type="submit">Guardar código</button>
+      </div>
+      <p class="small mb-0" id="change-asset-code-message" role="status"></p>
     </form>
   </dialog>
 </section>

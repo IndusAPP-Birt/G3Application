@@ -6,48 +6,35 @@
   margin-bottom: 1rem;
 }
 
-#open-create-user,
-#open-create-machine,
-#open-create-plan,
-#open-create-assignment,
-#generate-preventives {
-  margin-bottom: 1rem;
+.auth-form {
+  max-width: 22rem;
 }
 
-#create-user-form,
-#edit-user-form,
-#reset-password-form,
-#create-machine-form,
-#edit-machine-form,
-#change-asset-code-form,
-#create-plan-form,
-#edit-plan-form,
-#create-assignment-form,
-#edit-assignment-form,
-#assign-inspector-form,
-#assign-technician-form,
-#reassign-responsible-inspector-form,
-#preventive-work-form,
-#record-incident-action-form,
-#reject-incident-resolution-form,
-#close-incident-form,
-#report-incident-form {
-  display: grid;
-  gap: 0.5rem;
-  justify-items: start;
-  margin-top: 0.75rem;
+.app-nav.nav {
+  --bs-nav-link-color: var(--bs-secondary-color);
+  --bs-nav-link-hover-color: var(--bs-emphasis-color);
+  --bs-nav-link-padding-x: 0.75rem;
+  --bs-nav-link-padding-y: 0.375rem;
 }
 
-#edit-plan-active-help,
-#edit-assignment-active-help {
-  max-width: 55ch;
-  margin: 0;
+.app-nav .nav-link[aria-pressed="true"] {
+  color: var(--bs-emphasis-color);
+  font-weight: 600;
+  box-shadow: inset 0 -2px var(--bs-secondary-color);
 }
 
 .form-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 0.5rem;
+}
+
+.app-dialog {
+  width: min(26rem, calc(100% - 2rem));
+}
+
+.app-dialog-wide {
+  width: min(48rem, calc(100% - 2rem));
 }
 
 .list-filters {

@@ -102,6 +102,7 @@ export function createMachineList(configuration, onBusy) {
   function machineActionButton(machine, label, openDialog) {
     const button = document.createElement('button');
     button.type = 'button';
+    button.className = 'btn btn-sm btn-outline-secondary';
     button.textContent = label;
     button.setAttribute('aria-label', `${label}: ${machine.name} (${machine.assetCode})`);
     button.addEventListener('click', () => openDialog(machine));

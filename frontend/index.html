@@ -1,53 +1,101 @@
 <!doctype html>
 <html lang="es">
-  <head>
-    <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<head>
+    <meta charset="UTF-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
     <title>IndusAPP</title>
-  </head>
-  <body>
-    <main id="app">
-      <h1>IndusAPP</h1>
-      <div id="account-controls" hidden>
-        <label for="active-account">Cuenta activa</label>
-        <select id="active-account"></select>
-        <button id="add-account" type="button">Añadir cuenta</button>
-        <button id="sign-out" type="button">Cerrar sesión</button>
-      </div>
-      <form id="login-form" method="post">
-        <label for="email">Correo electrónico</label>
-        <input id="email" name="email" type="email" autocomplete="username" required />
 
-        <label for="password">Contraseña</label>
-        <input id="password" name="password" type="password" autocomplete="current-password" required />
+    <link
+            href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.9/dist/css/bootstrap.min.css"
+            rel="stylesheet"
+            integrity="sha384-yEPZ7jP9S0QKiUQ0m3jjsO4ProIW7wvR9gXkI7JOGa2XVsw53Yke2bsdkBbjmmiX"
+            crossorigin="anonymous"
+    />
+</head>
+<body>
+<main id="app">
+    <section class="mx-3 mt-3 pb-3 text-info-emphasis border-bottom border-secondary-subtle" id="user-profile"
+             aria-labelledby="user-profile-title" hidden>
+        <div class="d-flex flex-wrap align-items-baseline gap-2">
+            <span class="small" id="user-profile-title">Perfil autenticado</span>
+            <span class="fw-semibold" id="user-name"></span>
+            <span aria-hidden="true">·</span>
+            <span id="user-role"></span>
+        </div>
+    </section>
 
-        <button type="submit">Iniciar sesión</button>
-        <button id="cancel-login" type="button" hidden>Cancelar</button>
-      </form>
-      <p id="login-message" role="status"></p>
-      <section id="user-profile" aria-labelledby="user-profile-title" hidden>
-        <h2 id="user-profile-title">Mi perfil</h2>
-        <p id="user-name"></p>
-        <p id="user-role"></p>
-      </section>
-      <nav id="inspector-views" aria-label="Trabajo del inspector" hidden>
-        <button id="show-my-preventives" type="button" aria-controls="my-preventives" aria-pressed="true">Mis preventivos</button>
-        <button id="show-managed-incidents" type="button" aria-controls="managed-incidents" aria-pressed="false">Incidencias a mi cargo</button>
-        <button id="show-reported-incidents" type="button" aria-controls="reported-incidents" aria-pressed="false">Incidencias comunicadas por mí</button>
-      </nav>
-      <div id="inspector-workspace"></div>
-      <div id="technician-workspace"></div>
-      <nav id="administration" aria-label="Administración" hidden>
-        <button id="show-users" type="button" aria-controls="users" aria-pressed="true">Usuarios</button>
-        <button id="show-machines" type="button" aria-controls="machines" aria-pressed="false">Máquinas</button>
-        <button id="show-plans" type="button" aria-controls="plans" aria-pressed="false">Planes preventivos</button>
-        <button id="show-assignments" type="button" aria-controls="assignments" aria-pressed="false">Asignaciones preventivas</button>
-        <button id="show-preventives" type="button" aria-controls="preventives" aria-pressed="false">Preventivos</button>
-        <button id="show-incidents" type="button" aria-controls="incidents" aria-pressed="false">Incidencias</button>
-      </nav>
-      <div id="administration-workspace"></div>
-      <div id="workspace-dialogs"></div>
-    </main>
-    <script type="module" src="/src/main.js"></script>
-  </body>
+    <div class="mx-3 mt-3 pb-3 border-bottom border-secondary-subtle" id="account-controls" hidden>
+        <div class="mb-3">
+            <label class="form-label" for="active-account">Seleccionar cuenta activa</label>
+            <select class="form-select" id="active-account"></select>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-sm btn-secondary" id="add-account" type="button">Añadir cuenta</button>
+            <button class="btn btn-sm btn-outline-secondary" id="sign-out" type="button">Cerrar sesión</button>
+        </div>
+    </div>
+
+    <form class="auth-form mx-3 mt-3" id="login-form" method="post" aria-label="Iniciar sesión">
+        <div class="mb-3">
+            <label class="form-label" for="email">Correo electrónico</label>
+            <input class="form-control" id="email" name="email" type="email" autocomplete="username" required/>
+        </div>
+        <div class="mb-3">
+            <label class="form-label" for="password">Contraseña</label>
+            <input class="form-control" id="password" name="password" type="password" autocomplete="current-password"
+                   required/>
+        </div>
+        <div class="form-actions">
+            <button class="btn btn-sm btn-secondary" type="submit">Iniciar sesión</button>
+            <button class="btn btn-sm btn-outline-secondary" id="cancel-login" type="button" hidden>Cancelar</button>
+        </div>
+    </form>
+
+    <p class="mx-3 mt-2 mb-0 small text-body-secondary" id="login-message" role="status"></p>
+
+    <nav class="app-nav nav mx-3 mt-3 border-bottom border-secondary-subtle" id="inspector-views"
+         aria-label="Trabajo del inspector" hidden>
+        <button class="nav-link" id="show-my-preventives" type="button" aria-controls="my-preventives"
+                aria-pressed="true">
+            Mis preventivos
+        </button>
+        <button class="nav-link" id="show-managed-incidents" type="button" aria-controls="managed-incidents"
+                aria-pressed="false">
+            Incidencias a mi cargo
+        </button>
+        <button class="nav-link" id="show-reported-incidents" type="button" aria-controls="reported-incidents"
+                aria-pressed="false">
+            Incidencias comunicadas por mí
+        </button>
+    </nav>
+    <div id="inspector-workspace"></div>
+    <div id="technician-workspace"></div>
+
+    <nav class="app-nav nav mx-3 mt-3 border-bottom border-secondary-subtle" id="administration"
+         aria-label="Administración" hidden>
+        <button class="nav-link" id="show-users" type="button" aria-controls="users" aria-pressed="true">
+            Usuarios
+        </button>
+        <button class="nav-link" id="show-machines" type="button" aria-controls="machines" aria-pressed="false">
+            Máquinas
+        </button>
+        <button class="nav-link" id="show-plans" type="button" aria-controls="plans" aria-pressed="false">
+            Planes preventivos
+        </button>
+        <button class="nav-link" id="show-assignments" type="button" aria-controls="assignments" aria-pressed="false">
+            Asignaciones preventivas
+        </button>
+        <button class="nav-link" id="show-preventives" type="button" aria-controls="preventives" aria-pressed="false">
+            Preventivos
+        </button>
+        <button class="nav-link" id="show-incidents" type="button" aria-controls="incidents" aria-pressed="false">
+            Incidencias
+        </button>
+    </nav>
+
+    <div id="administration-workspace"></div>
+    <div id="workspace-dialogs"></div>
+</main>
+<script type="module" src="/src/main.js"></script>
+</body>
 </html>

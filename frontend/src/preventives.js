@@ -13,6 +13,7 @@ const inspectorActions = {
 function preventiveAction(label, preventive, handler) {
   const button = document.createElement('button');
   button.type = 'button';
+  button.className = 'btn btn-sm btn-outline-secondary';
   button.textContent = label;
   button.setAttribute('aria-label', `${label}: ${preventive.preventiveCode}`);
   button.addEventListener('click', handler);

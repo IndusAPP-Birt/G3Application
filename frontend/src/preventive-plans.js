@@ -77,6 +77,7 @@ export function createPreventivePlanList(configuration, onBusy) {
         row.insertCell().textContent = plan.active ? 'Activo' : 'Inactivo';
         const action = document.createElement('button');
         action.type = 'button';
+        action.className = 'btn btn-sm btn-outline-secondary';
         action.textContent = 'Editar';
         action.setAttribute('aria-label', `Editar ${plan.name} (${plan.preventivePlanCode})`);
         action.addEventListener('click', () => openPlanEditor(plan));

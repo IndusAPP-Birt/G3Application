@@ -93,6 +93,7 @@ export function createPreventiveAssignmentList(configuration, onBusy) {
         row.insertCell().textContent = assignment.active ? 'Activa' : 'Inactiva';
         const action = document.createElement('button');
         action.type = 'button';
+        action.className = 'btn btn-sm btn-outline-secondary';
         action.textContent = 'Editar';
         action.setAttribute('aria-label', `Editar asignación ${assignment.preventivePlanAssignmentCode}`);
         action.addEventListener('click', () => openAssignmentEditor(assignment, planLabel, machineLabel));

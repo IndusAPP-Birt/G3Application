@@ -113,6 +113,7 @@ export function createPreventiveIncidentList(configuration, onBusy, getViewer, t
           || viewer.id === incident.responsibleInspector?.id)) {
           const button = document.createElement('button');
           button.type = 'button';
+          button.className = 'btn btn-sm btn-outline-secondary';
           button.textContent = 'Ver detalle';
           button.setAttribute('aria-label', `Ver detalle de ${incident.incidentCode}`);
           button.addEventListener('click', () => openDetail(incident, button));

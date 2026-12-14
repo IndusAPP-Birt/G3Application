@@ -189,6 +189,7 @@ export function createAdminIncidentList(configuration, onBusy, { openIncident })
       let current = incident;
       const button = document.createElement('button');
       button.type = 'button';
+      button.className = 'btn btn-sm btn-outline-secondary';
       button.textContent = 'Reasignar inspector responsable';
       button.setAttribute('aria-label', `Reasignar inspector responsable de ${incident.incidentCode}`);
       button.addEventListener('click', () => {
@@ -383,6 +384,7 @@ function createIncidentInbox(configuration, onBusy, showDetail, prefix, fetchPag
 
         const button = document.createElement('button');
         button.type = 'button';
+        button.className = 'btn btn-sm btn-outline-secondary';
         button.textContent = 'Ver detalle';
         button.setAttribute('aria-label', `Ver detalle de ${incident.incidentCode}`);
         button.addEventListener('click', () => {
@@ -415,6 +417,7 @@ function createIncidentInbox(configuration, onBusy, showDetail, prefix, fetchPag
           if (transition && canTransition(current)) {
             const action = document.createElement('button');
             action.type = 'button';
+            action.className = 'btn btn-sm btn-outline-secondary';
             action.textContent = transition.label;
             action.setAttribute('aria-label', `${transition.label} ${current.incidentCode}`);
             action.addEventListener('click', async () => {
