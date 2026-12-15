@@ -6,8 +6,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -127,4 +130,39 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      * @return página de preventivos previstos en el rango, que puede estar vacía
      */
     Page<Preventive> findByDueDateBetween(LocalDate from, LocalDate to, Pageable pageable);
+
+    /**
+     * Cuenta por inspector los preventivos asignados sin iniciar y en curso.
+     *
+     * @param assigned   estado de los preventivos asignados sin iniciar
+     * @param inProgress estado de los preventivos en curso
+     * @return una fila por inspector con preventivos en alguno de los dos estados, ordenada por ID de inspector
+     */
+    @Query("""
+        select inspector.id as inspectorId,
+               inspector.name as name,
+               inspector.lastName as lastName,
+               sum(case when preventive.status = :assigned then 1 else 0 end) as assignedCount,
+               sum(case when preventive.status = :inProgress then 1 else 0 end) as inProgressCount
+        from Preventive preventive
+        join preventive.assignedInspector inspector
+        where preventive.status in (:assigned, :inProgress)
+        group by inspector.id, inspector.name, inspector.lastName
+        order by inspector.id
+        """)
+    List<InspectorPreventiveWorkload> findInspectorPreventiveWorkload(
+            @Param("assigned") PreventiveStatus assigned,
+            @Param("inProgress") PreventiveStatus inProgress
+    );
+
+    /**
+     * Identifica al inspector asignado y contiene sus recuentos de preventivos en ambos estados.
+     */
+    interface InspectorPreventiveWorkload {
+        Long getInspectorId();
+        String getName();
+        String getLastName();
+        long getAssignedCount();
+        long getInProgressCount();
+    }
 }

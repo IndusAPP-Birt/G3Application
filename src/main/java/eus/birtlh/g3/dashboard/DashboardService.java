@@ -1,9 +1,6 @@
 package eus.birtlh.g3.dashboard;
 
-import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
-import eus.birtlh.g3.dashboard.dto.IncidentsBySeverityResponse;
-import eus.birtlh.g3.dashboard.dto.IncidentsByStatusResponse;
-import eus.birtlh.g3.dashboard.dto.PreventivesByStatusResponse;
+import eus.birtlh.g3.dashboard.dto.*;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
@@ -17,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumSet;
+import java.util.List;
 
 /**
  * Calcula los indicadores de mantenimiento del resumen de administración.
@@ -35,8 +33,7 @@ public class DashboardService {
      * Calcula los recuentos del resumen de administración. Para determinar los preventivos
      * vencidos, usa la fecha actual en la zona horaria configurada para la generación de preventivos.
      *
-     * @return indicadores de atención, recuentos de preventivos e incidencias por estado
-     *         y recuentos por gravedad de las incidencias sin cerrar
+     * @return indicadores de atención, desgloses por estado y gravedad y carga de preventivos por inspector
      */
     @Transactional(readOnly = true)
     public AdminDashboardResponse getAdminDashboard() {
@@ -74,6 +71,18 @@ public class DashboardService {
                 incidentRepository.countByStatus(IncidentStatus.CLOSED)
         );
 
+        List<InspectorPreventiveWorkloadResponse> inspectorPreventiveWorkload = preventiveRepository
+                .findInspectorPreventiveWorkload(PreventiveStatus.ASSIGNED, PreventiveStatus.IN_PROGRESS)
+                .stream()
+                .map(row -> new InspectorPreventiveWorkloadResponse(
+                        row.getInspectorId(),
+                        row.getName(),
+                        row.getLastName(),
+                        row.getAssignedCount(),
+                        row.getInProgressCount()
+                ))
+                .toList();
+
         return new AdminDashboardResponse(
                 unassignedPreventives,
                 overduePreventives,
@@ -81,7 +90,8 @@ public class DashboardService {
                 severeIncidentsPendingClosure,
                 preventivesByStatus,
                 incidentsByStatus,
-                incidentsBySeverity
+                incidentsBySeverity,
+                inspectorPreventiveWorkload
         );
     }
 

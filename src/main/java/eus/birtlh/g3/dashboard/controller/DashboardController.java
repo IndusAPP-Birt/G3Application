@@ -31,20 +31,22 @@ public class DashboardController {
     /**
      * Consulta los indicadores operativos de mantenimiento.
      *
-     * @return respuesta HTTP 200 con los indicadores de atención y los desgloses por estado y gravedad
+     * @return respuesta HTTP 200 con los indicadores de atención, los desgloses por estado y gravedad
+     *         y la carga de preventivos por inspector
      */
     @Operation(
             summary = "Consulta el resumen de administración",
             description = "Permite al administrador consultar los preventivos sin inspector o vencidos sin completar "
                     + "y las incidencias sin cerrar que carecen de técnico o son de gravedad alta o crítica. "
-                    + "Incluye los desgloses de preventivos e incidencias por estado "
-                    + "y de incidencias sin cerrar por gravedad."
+                    + "Incluye los desgloses de preventivos e incidencias por estado, "
+                    + "el desglose de incidencias sin cerrar por gravedad y la carga de preventivos por inspector."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve los indicadores de atención y los desgloses por estado y gravedad. "
-                            + "Cada recuento puede ser cero."
+                    description = "Devuelve los indicadores de atención, los desgloses por estado y gravedad "
+                            + "y la carga de preventivos por inspector. Cada recuento puede ser cero "
+                            + "y la lista de inspectores puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "401",
