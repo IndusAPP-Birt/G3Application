@@ -15,6 +15,9 @@ import java.time.LocalDate;
 import java.time.ZoneId;
 import java.util.EnumSet;
 
+/**
+ * Calcula los indicadores de mantenimiento del resumen de administración.
+ */
 @Service
 @RequiredArgsConstructor
 public class DashboardService {
@@ -25,6 +28,12 @@ public class DashboardService {
     @Value("${preventive.generation.zone}")
     private String preventiveZone;
 
+    /**
+     * Calcula los recuentos del resumen de administración. Para determinar los preventivos
+     * vencidos, usa la fecha actual en la zona horaria configurada para la generación de preventivos.
+     *
+     * @return los cuatro recuentos del resumen de administración
+     */
     @Transactional(readOnly = true)
     public AdminDashboardResponse getAdminDashboard() {
         LocalDate today = LocalDate.now(ZoneId.of(preventiveZone));

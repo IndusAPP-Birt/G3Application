@@ -73,8 +73,21 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      */
     Page<Preventive> findByStatus(PreventiveStatus status, Pageable pageable);
 
+    /**
+     * Cuenta los preventivos con el estado indicado.
+     *
+     * @param status estado con el que filtrar
+     * @return número de preventivos con ese estado
+     */
     long countByStatus(PreventiveStatus status);
 
+    /**
+     * Cuenta los preventivos con vencimiento anterior a la fecha indicada y cuyo estado es distinto del indicado.
+     *
+     * @param dueDate fecha de corte, excluida del recuento
+     * @param status  estado que se excluye
+     * @return número de preventivos que cumplen ambos criterios
+     */
     long countByDueDateBeforeAndStatusNot(LocalDate dueDate, PreventiveStatus status);
 
     /**

@@ -63,6 +63,20 @@
       ]
     },
     {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Consultar resumen de administración",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve HTTP 200 con cuatro recuentos en data: unassignedPreventives, overduePreventives, unassignedIncidents y severeIncidentsPendingClosure. Devuelve HTTP 401 sin un JWT válido y HTTP 403 con un JWT de inspector o técnico.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin"
+          }
+        }
+      ]
+    },
+    {
       "name": "Usuarios",
       "item": [
         {"name": "Listar roles", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/users/roles"}},

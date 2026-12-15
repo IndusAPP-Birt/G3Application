@@ -14,6 +14,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   Un administrador también puede cambiar el inspector de un preventivo asignado o en curso conservando el trabajo registrado.
 - Comunicación, asignación, reparación y cierre de incidencias. El inspector responsable puede cambiar el técnico mientras la incidencia esté asignada o en curso. Un administrador puede transferir la gestión a otro inspector y conservar la autoría original.
   Los inspectores pueden consultar por separado las incidencias que comunicaron y las que tienen a su cargo.
+- Resumen de administración mediante `GET /api/dashboard/admin`. Devuelve los recuentos de preventivos sin inspector, preventivos vencidos sin completar, incidencias sin técnico pendientes de cierre e incidencias de gravedad alta o crítica pendientes de cierre.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico

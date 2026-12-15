@@ -107,6 +107,12 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
+    /**
+     * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.
+     *
+     * @param status estado que se excluye
+     * @return número de incidencias que cumplen ambos criterios
+     */
     long countByAssignedTechnicianIsNullAndStatusNot(IncidentStatus status);
 
     /**
@@ -118,5 +124,12 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     Page<Incident> findBySeverity(IncidentSeverity severity, Pageable pageable);
 
+    /**
+     * Cuenta las incidencias con alguna de las gravedades indicadas y cuyo estado es distinto del indicado.
+     *
+     * @param severities gravedades que se incluyen en el recuento
+     * @param status     estado que se excluye
+     * @return número de incidencias que cumplen ambos criterios
+     */
     long countBySeverityInAndStatusNot(Collection<IncidentSeverity> severities, IncidentStatus status);
 }

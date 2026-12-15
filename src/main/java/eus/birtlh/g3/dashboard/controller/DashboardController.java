@@ -1,17 +1,26 @@
 package eus.birtlh.g3.dashboard.controller;
 
+import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.media.Content;
+import io.swagger.v3.oas.annotations.media.Schema;
+import io.swagger.v3.oas.annotations.responses.ApiResponse;
+import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-@Tag(name = "Dashboard", description = "Estadísticas de mantenimiento.")
+/**
+ * Expone el resumen de administración del mantenimiento.
+ */
+@Tag(name = "Dashboard", description = "Consulta de indicadores de mantenimiento para administradores.")
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
@@ -19,7 +28,38 @@ public class DashboardController {
 
     private final DashboardService dashboardService;
 
-    @Operation(summary = "Consulta el resumen de administración")
+    /**
+     * Consulta los indicadores operativos de mantenimiento.
+     *
+     * @return respuesta HTTP 200 con los cuatro recuentos del resumen de administración
+     */
+    @Operation(
+            summary = "Consulta el resumen de administración",
+            description = "Devuelve los recuentos de preventivos sin inspector, preventivos vencidos sin completar, "
+                    + "incidencias sin técnico pendientes de cierre e incidencias de gravedad alta o crítica pendientes de cierre."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve los cuatro recuentos del resumen de administración. Cada recuento puede ser cero."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
     @GetMapping("/admin")
     public ResponseEntity<ApiSuccessResponse<AdminDashboardResponse>> getAdminDashboard() {
         AdminDashboardResponse dashboard = dashboardService.getAdminDashboard();

@@ -1,9 +1,31 @@
 package eus.birtlh.g3.dashboard.dto;
 
+import io.swagger.v3.oas.annotations.media.Schema;
+
+/**
+ * Recuentos del resumen de administración del mantenimiento.
+ *
+ * @param unassignedPreventives         preventivos pendientes de asignar un inspector
+ * @param overduePreventives            preventivos sin completar que vencieron antes de hoy en la zona horaria configurada
+ * @param unassignedIncidents           incidencias sin técnico asignado que siguen sin cerrar
+ * @param severeIncidentsPendingClosure incidencias de gravedad alta o crítica sin cerrar, incluidas las resueltas pendientes de revisión
+ */
 public record AdminDashboardResponse(
+        @Schema(description = "Número de preventivos pendientes de asignar un inspector (PENDING).", example = "0")
         long unassignedPreventives,
+        @Schema(
+                description = "Número de preventivos sin completar cuyo vencimiento es anterior a hoy "
+                        + "en la zona horaria configurada.",
+                example = "0"
+        )
         long overduePreventives,
+        @Schema(description = "Número de incidencias sin técnico asignado que siguen sin cerrar.", example = "0")
         long unassignedIncidents,
+        @Schema(
+                description = "Número de incidencias de gravedad alta (HIGH) o crítica (CRITICAL) que siguen sin cerrar. "
+                        + "Incluye las resueltas pendientes de revisión.",
+                example = "0"
+        )
         long severeIncidentsPendingClosure
 ) {
 }
