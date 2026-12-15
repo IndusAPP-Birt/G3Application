@@ -65,7 +65,7 @@ public class DashboardController {
         AdminDashboardResponse dashboard = dashboardService.getAdminDashboard();
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(dashboard, "Resumen de administración obtenido.")
+                ApiSuccessResponse.success(dashboard, "Resumen de administración obtenido correctamente.")
         );
     }
 }
