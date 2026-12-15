@@ -1,6 +1,8 @@
 package eus.birtlh.g3.dashboard;
 
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
+import eus.birtlh.g3.dashboard.dto.IncidentsByStatusResponse;
+import eus.birtlh.g3.dashboard.dto.PreventivesByStatusResponse;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
@@ -32,7 +34,7 @@ public class DashboardService {
      * Calcula los recuentos del resumen de administración. Para determinar los preventivos
      * vencidos, usa la fecha actual en la zona horaria configurada para la generación de preventivos.
      *
-     * @return los cuatro recuentos del resumen de administración
+     * @return los indicadores del resumen de administración y el recuento de preventivos por estado
      */
     @Transactional(readOnly = true)
     public AdminDashboardResponse getAdminDashboard() {
@@ -52,11 +54,28 @@ public class DashboardService {
                 IncidentStatus.CLOSED
         );
 
+        PreventivesByStatusResponse preventivesByStatus = new PreventivesByStatusResponse(
+                unassignedPreventives,
+                preventiveRepository.countByStatus(PreventiveStatus.ASSIGNED),
+                preventiveRepository.countByStatus(PreventiveStatus.IN_PROGRESS),
+                preventiveRepository.countByStatus(PreventiveStatus.COMPLETED)
+        );
+
+        IncidentsByStatusResponse incidentsByStatus = new IncidentsByStatusResponse(
+                incidentRepository.countByStatus(IncidentStatus.OPEN),
+                incidentRepository.countByStatus(IncidentStatus.ASSIGNED),
+                incidentRepository.countByStatus(IncidentStatus.IN_PROGRESS),
+                incidentRepository.countByStatus(IncidentStatus.RESOLVED),
+                incidentRepository.countByStatus(IncidentStatus.CLOSED)
+        );
+
         return new AdminDashboardResponse(
                 unassignedPreventives,
                 overduePreventives,
                 unassignedIncidents,
-                severeIncidentsPendingClosure
+                severeIncidentsPendingClosure,
+                preventivesByStatus,
+                incidentsByStatus
         );
     }
 }

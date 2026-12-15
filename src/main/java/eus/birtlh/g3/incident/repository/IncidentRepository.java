@@ -107,6 +107,8 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
+    long countByStatus(IncidentStatus status);
+
     /**
      * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.
      *
