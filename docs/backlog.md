@@ -5,7 +5,7 @@
 | Tarea | Alcance |
 |---|---|
 | Validar la reprogramación de preventivos | Al editar una asignación, rechazar un `nextDueDate` para el que ya exista un preventivo de esa asignación. Mostrar «Ya existe un preventivo para esta asignación con ese vencimiento». El índice único rechaza hoy el duplicado durante la generación y puede revertir toda la pasada. Cubrir el caso con una prueba de integración. |
-| Dashboard | Preparar tres vistas: resumen de administración, mi trabajo y cumplimiento preventivo. |
+| Dashboard | Ampliar el resumen de administración con indicadores por periodo y preparar las vistas Mi trabajo y Cumplimiento preventivo. [Avance del dashboard](dashboard.md) |
 | Restringir el inventario y los catálogos | Reservar a administración el listado, la búsqueda y la ficha de máquinas, así como los catálogos de estados de máquinas e incidencias. Limitar el catálogo de gravedad a administradores e inspectores. Inspectores y técnicos verán los datos de la máquina vinculada desde los preventivos o las incidencias a los que tengan acceso. |
 
 ## Prioridad media

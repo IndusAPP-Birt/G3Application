@@ -1,0 +1,36 @@
+# Dashboard de mantenimiento
+
+## Disponible
+
+`GET /api/dashboard/admin` devuelve al administrador los indicadores de atención, los desgloses y la carga de trabajo por persona.
+
+| Indicador | Qué cuenta |
+|---|---|
+| Preventivos sin inspector | Preventivos pendientes de asignación. |
+| Preventivos vencidos | Preventivos sin completar cuyo vencimiento es anterior a hoy, según la zona horaria configurada. |
+| Incidencias sin técnico | Incidencias sin cerrar que todavía no tienen técnico asignado. |
+| Incidencias graves pendientes de cierre | Incidencias de gravedad alta o crítica sin cerrar, incluidas las resueltas que esperan revisión. |
+
+- `data.preventivesByStatus` cuenta los preventivos pendientes de asignar, asignados sin iniciar, en curso y completados. El valor `pending` coincide con `unassignedPreventives`.
+- `data.incidentsByStatus` cuenta las incidencias abiertas, asignadas, en curso, resueltas y cerradas.
+- `data.incidentsBySeverity` cuenta las incidencias sin cerrar por gravedad baja, media, alta y crítica. Incluye las resueltas pendientes de revisión. La suma de `high` y `critical` coincide con `severeIncidentsPendingClosure`.
+- `data.inspectorPreventiveWorkload` cuenta los preventivos asignados sin iniciar y en curso de cada inspector.
+- `data.technicianIncidentWorkload` cuenta las incidencias asignadas sin iniciar y en curso de cada técnico.
+
+Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos estados. Si nadie tiene trabajo asignado sin iniciar o en curso, la lista correspondiente es `[]`.
+
+## Previsto
+
+| Vista | Estadísticas |
+|---|---|
+| **Resumen de administración** | Actividad de incidencias por periodo y previsión de generación de preventivos. |
+| **Cumplimiento preventivo** | Porcentaje de preventivos completados a tiempo, evolución mensual y desglose de los completados tarde y los vencidos pendientes. Filtros por máquina y plan. |
+| **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
+
+### Indicadores por periodo
+
+- **Incidencias cerradas por mes.** Agrupar por la fecha de cierre.
+- **Actividad de los últimos siete días.** Mostrar por separado cuántas incidencias se comunicaron y cuántas se cerraron. También se prevé medir el tiempo hasta el cierre y las máquinas con más incidencias del periodo.
+- **Preventivos que pueden generarse en los próximos siete días.** Calcular el primer día elegible restando los días de aviso al próximo vencimiento. Aplicar las reglas de generación vigentes y distinguir los que ya son elegibles y siguen pendientes de generarse.
+
+**Siguiente paso.** Añadir el recuento mensual de incidencias cerradas, agrupadas por la fecha de cierre.

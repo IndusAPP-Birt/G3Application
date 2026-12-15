@@ -7,8 +7,11 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -140,4 +143,39 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return número de incidencias que cumplen ambos criterios
      */
     long countBySeverityInAndStatusNot(Collection<IncidentSeverity> severities, IncidentStatus status);
+
+    /**
+     * Cuenta por técnico las incidencias asignadas sin iniciar y en curso.
+     *
+     * @param assigned   estado de las incidencias asignadas sin iniciar
+     * @param inProgress estado de las incidencias en curso
+     * @return una fila por técnico con incidencias en alguno de los dos estados, ordenada por ID de técnico
+     */
+    @Query("""
+        select technician.id as technicianId,
+               technician.name as name,
+               technician.lastName as lastName,
+               sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,
+               sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount
+        from Incident incident
+        join incident.assignedTechnician technician
+        where incident.status in (:assigned, :inProgress)
+        group by technician.id, technician.name, technician.lastName
+        order by technician.id
+        """)
+    List<TechnicianIncidentWorkload> findTechnicianIncidentWorkload(
+            @Param("assigned") IncidentStatus assigned,
+            @Param("inProgress") IncidentStatus inProgress
+    );
+
+    /**
+     * Identifica al técnico asignado y contiene sus recuentos de incidencias en ambos estados.
+     */
+    interface TechnicianIncidentWorkload {
+        Long getTechnicianId();
+        String getName();
+        String getLastName();
+        long getAssignedCount();
+        long getInProgressCount();
+    }
 }

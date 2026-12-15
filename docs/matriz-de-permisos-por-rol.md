@@ -35,7 +35,7 @@ Incluye el acceso común.
 
 | Endpoint | Qué devuelve |
 |---|---|
-| <span aria-hidden="true" style="color:#695B13;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/dashboard/admin` | Recuentos de preventivos sin inspector, preventivos vencidos sin completar, incidencias sin técnico pendientes de cierre e incidencias de gravedad alta o crítica pendientes de cierre. |
+| <span aria-hidden="true" style="color:#695B13;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/dashboard/admin` | Indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico. [Detalle del dashboard](dashboard.md) |
 | <span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users` | Usuarios registrados, incluidos los deshabilitados. |
 | <span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/{id}`<br><span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/by-code/{userCode}` | Perfil del usuario por ID o código funcional. |
 | <span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/by-email`<br><span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/by-status`<br><span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/by-role` | Usuarios filtrados por fragmento de correo, estado de habilitación o rol. |

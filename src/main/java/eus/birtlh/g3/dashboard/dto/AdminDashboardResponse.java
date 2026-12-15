@@ -5,7 +5,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import java.util.List;
 
 /**
- * Indicadores de atención, desgloses por estado y gravedad y carga de preventivos por inspector.
+ * Indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
  *
  * @param unassignedPreventives         preventivos pendientes de asignar un inspector
  * @param overduePreventives            preventivos sin completar que vencieron antes de hoy en la zona horaria configurada
@@ -15,6 +15,7 @@ import java.util.List;
  * @param incidentsByStatus             recuentos de incidencias por estado, incluidas las cerradas
  * @param incidentsBySeverity           recuentos por gravedad de las incidencias sin cerrar, incluidas las resueltas
  * @param inspectorPreventiveWorkload   recuentos por inspector de preventivos asignados sin iniciar y en curso
+ * @param technicianIncidentWorkload    recuentos por técnico de incidencias asignadas sin iniciar y en curso
  */
 public record AdminDashboardResponse(
         @Schema(description = "Número de preventivos pendientes de asignar un inspector (PENDING).", example = "0")
@@ -41,6 +42,9 @@ public record AdminDashboardResponse(
         IncidentsBySeverityResponse incidentsBySeverity,
         @Schema(description = "Preventivos asignados sin iniciar y en curso por inspector. "
                 + "La lista solo incluye a quienes tienen preventivos en alguno de esos estados y puede estar vacía.")
-        List<InspectorPreventiveWorkloadResponse> inspectorPreventiveWorkload
+        List<InspectorPreventiveWorkloadResponse> inspectorPreventiveWorkload,
+        @Schema(description = "Incidencias asignadas sin iniciar y en curso por técnico. "
+                + "La lista solo incluye a quienes tienen incidencias en alguno de esos estados y puede estar vacía.")
+        List<TechnicianIncidentWorkloadResponse> technicianIncidentWorkload
 ) {
 }

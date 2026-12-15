@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Added
+
+- Los administradores pueden consultar el resumen de mantenimiento con `GET /api/dashboard/admin`.
+  Incluye indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
+
 ### Changed
 
 - La generación automática de preventivos vuelve a ejecutarse todos los días a las 06:00 por defecto.

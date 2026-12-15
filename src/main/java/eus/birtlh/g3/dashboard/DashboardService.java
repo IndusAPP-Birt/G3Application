@@ -33,7 +33,7 @@ public class DashboardService {
      * Calcula los recuentos del resumen de administración. Para determinar los preventivos
      * vencidos, usa la fecha actual en la zona horaria configurada para la generación de preventivos.
      *
-     * @return indicadores de atención, desgloses por estado y gravedad y carga de preventivos por inspector
+     * @return indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico
      */
     @Transactional(readOnly = true)
     public AdminDashboardResponse getAdminDashboard() {
@@ -83,6 +83,18 @@ public class DashboardService {
                 ))
                 .toList();
 
+        List<TechnicianIncidentWorkloadResponse> technicianIncidentWorkload = incidentRepository
+                .findTechnicianIncidentWorkload(IncidentStatus.ASSIGNED, IncidentStatus.IN_PROGRESS)
+                .stream()
+                .map(row -> new TechnicianIncidentWorkloadResponse(
+                        row.getTechnicianId(),
+                        row.getName(),
+                        row.getLastName(),
+                        row.getAssignedCount(),
+                        row.getInProgressCount()
+                ))
+                .toList();
+
         return new AdminDashboardResponse(
                 unassignedPreventives,
                 overduePreventives,
@@ -91,7 +103,8 @@ public class DashboardService {
                 preventivesByStatus,
                 incidentsByStatus,
                 incidentsBySeverity,
-                inspectorPreventiveWorkload
+                inspectorPreventiveWorkload,
+                technicianIncidentWorkload
         );
     }
 
