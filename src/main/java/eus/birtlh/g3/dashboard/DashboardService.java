@@ -138,6 +138,31 @@ public class DashboardService {
     }
 
     /**
+     * Cuenta las incidencias comunicadas y cerradas hoy y durante los seis días naturales anteriores.
+     * Usa la zona horaria configurada para la generación de preventivos.
+     *
+     * @return las fechas inicial y final, ambas incluidas, y los dos recuentos del periodo
+     */
+    @Transactional(readOnly = true)
+    public WeeklyIncidentActivityResponse getWeeklyIncidentActivity() {
+        ZoneId zone = ZoneId.of(preventiveZone);
+        LocalDate to = LocalDate.now(zone);
+        LocalDate from = to.minusDays(6);
+
+        Instant fromInclusive = from.atStartOfDay(zone).toInstant();
+        Instant toExclusive = to.plusDays(1).atStartOfDay(zone).toInstant();
+
+        long reportedCount = incidentRepository.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+                fromInclusive, toExclusive
+        );
+        long closedCount = incidentRepository.countByClosedAtGreaterThanEqualAndClosedAtLessThan(
+                fromInclusive, toExclusive
+        );
+
+        return new WeeklyIncidentActivityResponse(from, to, reportedCount, closedCount);
+    }
+
+    /**
      * Cuenta las incidencias sin cerrar de la gravedad indicada, incluidas las resueltas.
      *
      * @param severity gravedad con la que filtrar

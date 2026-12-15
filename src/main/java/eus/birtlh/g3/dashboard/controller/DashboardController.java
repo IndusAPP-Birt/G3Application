@@ -5,6 +5,7 @@ import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
 import eus.birtlh.g3.dashboard.dto.MonthlyClosedIncidentsResponse;
+import eus.birtlh.g3.dashboard.dto.WeeklyIncidentActivityResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -116,6 +117,49 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(monthlyClosures, "Recuento mensual de incidencias cerradas obtenido correctamente.")
+        );
+    }
+
+    /**
+     * Consulta la actividad de incidencias de los últimos siete días naturales, incluido hoy.
+     *
+     * @return respuesta HTTP 200 con las fechas del periodo y los recuentos de incidencias comunicadas y cerradas
+     */
+    @Operation(
+            summary = "Consulta la actividad semanal de incidencias",
+            description = "Permite al administrador consultar las incidencias comunicadas y las cerradas hoy "
+                    + "y durante los seis días naturales anteriores, en la zona horaria configurada "
+                    + "para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos. "
+                            + "Una incidencia puede contar en ambos si se comunicó y cerró dentro del periodo."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/incidents/weekly-activity")
+    public ResponseEntity<ApiSuccessResponse<WeeklyIncidentActivityResponse>> getWeeklyIncidentActivity() {
+        WeeklyIncidentActivityResponse activity = dashboardService.getWeeklyIncidentActivity();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(activity, "Actividad semanal de incidencias obtenida correctamente.")
         );
     }
 }

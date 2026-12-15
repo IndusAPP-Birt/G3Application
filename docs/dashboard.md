@@ -23,17 +23,20 @@ Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos e
 
 `GET /api/dashboard/admin/incidents/closed-by-month` devuelve al administrador doce meses consecutivos, incluido el actual, del más antiguo al más reciente. Cada fila contiene `month` en formato `AAAA-MM` y `closedCount`. La fecha de cierre se agrupa en la zona horaria configurada para la generación de preventivos. Los meses sin cierres aparecen con valor `0`.
 
+### Actividad de los últimos siete días
+
+`GET /api/dashboard/admin/incidents/weekly-activity` devuelve al administrador las fechas `from` y `to`, ambas incluidas, y los recuentos de incidencias comunicadas (`reportedCount`) y cerradas (`closedCount`). El periodo abarca hoy y los seis días naturales anteriores en la zona horaria configurada para la generación de preventivos. Una incidencia puede aparecer en ambos recuentos si se comunicó y cerró en ese periodo.
+
 ## Previsto
 
 | Vista | Estadísticas |
 |---|---|
-| **Resumen de administración** | Actividad de incidencias por periodo y previsión de generación de preventivos. |
+| **Resumen de administración** | Tiempo hasta el cierre, máquinas con más incidencias por periodo y previsión de generación de preventivos. |
 | **Cumplimiento preventivo** | Porcentaje de preventivos completados a tiempo, evolución mensual y desglose de los completados tarde y los vencidos pendientes. Filtros por máquina y plan. |
 | **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
 
 ### Indicadores por periodo
 
-- **Actividad de los últimos siete días.** Mostrar por separado cuántas incidencias se comunicaron y cuántas se cerraron. También se prevé medir el tiempo hasta el cierre y las máquinas con más incidencias del periodo.
 - **Preventivos que pueden generarse en los próximos siete días.** Calcular el primer día elegible restando los días de aviso al próximo vencimiento. Aplicar las reglas de generación vigentes y distinguir los que ya son elegibles y siguen pendientes de generarse.
 
-**Siguiente paso.** Añadir los recuentos de incidencias comunicadas y cerradas en los últimos siete días.
+**Siguiente paso.** Añadir la previsión de preventivos que pueden generarse en los próximos siete días.

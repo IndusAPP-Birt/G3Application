@@ -8,6 +8,8 @@
   Incluye indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
 - Los administradores pueden consultar el recuento mensual de incidencias cerradas con
   `GET /api/dashboard/admin/incidents/closed-by-month`. La serie cubre doce meses, incluido el actual.
+- Los administradores pueden consultar las incidencias comunicadas y cerradas en los últimos siete días naturales
+  con `GET /api/dashboard/admin/incidents/weekly-activity`.
 
 ### Changed
 

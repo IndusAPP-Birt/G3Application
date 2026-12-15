@@ -129,6 +129,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     long countByClosedAtGreaterThanEqualAndClosedAtLessThan(Instant fromInclusive, Instant toExclusive);
 
     /**
+     * Cuenta las incidencias según la fecha en que se comunicaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de incidencias comunicadas en el periodo
+     */
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant fromInclusive, Instant toExclusive);
+
+    /**
      * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.
      *
      * @param status estado que se excluye
