@@ -1,6 +1,7 @@
 package eus.birtlh.g3.dashboard;
 
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
+import eus.birtlh.g3.dashboard.dto.IncidentsBySeverityResponse;
 import eus.birtlh.g3.dashboard.dto.IncidentsByStatusResponse;
 import eus.birtlh.g3.dashboard.dto.PreventivesByStatusResponse;
 import eus.birtlh.g3.incident.IncidentSeverity;
@@ -34,7 +35,8 @@ public class DashboardService {
      * Calcula los recuentos del resumen de administración. Para determinar los preventivos
      * vencidos, usa la fecha actual en la zona horaria configurada para la generación de preventivos.
      *
-     * @return los indicadores del resumen de administración y el recuento de preventivos por estado
+     * @return indicadores de atención, recuentos de preventivos e incidencias por estado
+     *         y recuentos por gravedad de las incidencias sin cerrar
      */
     @Transactional(readOnly = true)
     public AdminDashboardResponse getAdminDashboard() {
@@ -49,10 +51,13 @@ public class DashboardService {
         long unassignedIncidents = incidentRepository.countByAssignedTechnicianIsNullAndStatusNot(
                 IncidentStatus.CLOSED
         );
-        long severeIncidentsPendingClosure = incidentRepository.countBySeverityInAndStatusNot(
-                EnumSet.of(IncidentSeverity.HIGH, IncidentSeverity.CRITICAL),
-                IncidentStatus.CLOSED
+        IncidentsBySeverityResponse incidentsBySeverity = new IncidentsBySeverityResponse(
+                countIncidentsPendingClosure(IncidentSeverity.LOW),
+                countIncidentsPendingClosure(IncidentSeverity.MEDIUM),
+                countIncidentsPendingClosure(IncidentSeverity.HIGH),
+                countIncidentsPendingClosure(IncidentSeverity.CRITICAL)
         );
+        long severeIncidentsPendingClosure = incidentsBySeverity.high() + incidentsBySeverity.critical();
 
         PreventivesByStatusResponse preventivesByStatus = new PreventivesByStatusResponse(
                 unassignedPreventives,
@@ -75,7 +80,21 @@ public class DashboardService {
                 unassignedIncidents,
                 severeIncidentsPendingClosure,
                 preventivesByStatus,
-                incidentsByStatus
+                incidentsByStatus,
+                incidentsBySeverity
+        );
+    }
+
+    /**
+     * Cuenta las incidencias sin cerrar de la gravedad indicada, incluidas las resueltas.
+     *
+     * @param severity gravedad con la que filtrar
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    private long countIncidentsPendingClosure(IncidentSeverity severity) {
+        return incidentRepository.countBySeverityInAndStatusNot(
+                EnumSet.of(severity),
+                IncidentStatus.CLOSED
         );
     }
 }

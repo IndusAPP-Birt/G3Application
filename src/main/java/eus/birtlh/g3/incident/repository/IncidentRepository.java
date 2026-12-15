@@ -107,6 +107,12 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
+    /**
+     * Cuenta las incidencias con el estado indicado.
+     *
+     * @param status estado con el que filtrar
+     * @return número de incidencias con ese estado
+     */
     long countByStatus(IncidentStatus status);
 
     /**
