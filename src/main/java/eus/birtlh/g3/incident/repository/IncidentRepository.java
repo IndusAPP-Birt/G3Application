@@ -10,6 +10,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.util.Collection;
 import java.util.List;
 import java.util.Optional;
@@ -117,6 +118,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return número de incidencias con ese estado
      */
     long countByStatus(IncidentStatus status);
+
+    /**
+     * Cuenta las incidencias según la fecha en que se cerraron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de incidencias cerradas en el periodo
+     */
+    long countByClosedAtGreaterThanEqualAndClosedAtLessThan(Instant fromInclusive, Instant toExclusive);
 
     /**
      * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.

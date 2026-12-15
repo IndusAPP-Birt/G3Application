@@ -6,6 +6,8 @@
 
 - Los administradores pueden consultar el resumen de mantenimiento con `GET /api/dashboard/admin`.
   Incluye indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
+- Los administradores pueden consultar el recuento mensual de incidencias cerradas con
+  `GET /api/dashboard/admin/incidents/closed-by-month`. La serie cubre doce meses, incluido el actual.
 
 ### Changed
 

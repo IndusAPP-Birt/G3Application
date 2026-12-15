@@ -19,6 +19,10 @@
 
 Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos estados. Si nadie tiene trabajo asignado sin iniciar o en curso, la lista correspondiente es `[]`.
 
+### Incidencias cerradas por mes
+
+`GET /api/dashboard/admin/incidents/closed-by-month` devuelve al administrador doce meses consecutivos, incluido el actual, del más antiguo al más reciente. Cada fila contiene `month` en formato `AAAA-MM` y `closedCount`. La fecha de cierre se agrupa en la zona horaria configurada para la generación de preventivos. Los meses sin cierres aparecen con valor `0`.
+
 ## Previsto
 
 | Vista | Estadísticas |
@@ -29,8 +33,7 @@ Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos e
 
 ### Indicadores por periodo
 
-- **Incidencias cerradas por mes.** Agrupar por la fecha de cierre.
 - **Actividad de los últimos siete días.** Mostrar por separado cuántas incidencias se comunicaron y cuántas se cerraron. También se prevé medir el tiempo hasta el cierre y las máquinas con más incidencias del periodo.
 - **Preventivos que pueden generarse en los próximos siete días.** Calcular el primer día elegible restando los días de aviso al próximo vencimiento. Aplicar las reglas de generación vigentes y distinguir los que ya son elegibles y siguen pendientes de generarse.
 
-**Siguiente paso.** Añadir el recuento mensual de incidencias cerradas, agrupadas por la fecha de cierre.
+**Siguiente paso.** Añadir los recuentos de incidencias comunicadas y cerradas en los últimos siete días.

@@ -15,6 +15,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
 - Comunicación, asignación, reparación y cierre de incidencias. El inspector responsable puede cambiar el técnico mientras la incidencia esté asignada o en curso. Un administrador puede transferir la gestión a otro inspector y conservar la autoría original.
   Los inspectores pueden consultar por separado las incidencias que comunicaron y las que tienen a su cargo.
 - [Resumen de administración](docs/dashboard.md) mediante `GET /api/dashboard/admin`. Devuelve indicadores de atención, desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.
+  La serie de cierres mensuales está disponible en `GET /api/dashboard/admin/incidents/closed-by-month`.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico

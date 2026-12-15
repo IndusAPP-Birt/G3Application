@@ -11,8 +11,11 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.time.YearMonth;
 import java.time.ZoneId;
+import java.util.ArrayList;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -106,6 +109,32 @@ public class DashboardService {
                 inspectorPreventiveWorkload,
                 technicianIncidentWorkload
         );
+    }
+
+    /**
+     * Cuenta las incidencias por fecha de cierre en doce meses consecutivos, incluido el actual.
+     * Los límites de cada mes se calculan en la zona horaria configurada para la generación de preventivos.
+     *
+     * @return los recuentos en orden cronológico, incluidos los meses sin cierres
+     */
+    @Transactional(readOnly = true)
+    public List<MonthlyClosedIncidentsResponse> getMonthlyClosedIncidents() {
+        ZoneId zone = ZoneId.of(preventiveZone);
+        YearMonth currentMonth = YearMonth.now(zone);
+        YearMonth firstMonth = currentMonth.minusMonths(11);
+        List<MonthlyClosedIncidentsResponse> result = new ArrayList<>();
+
+        for (YearMonth month = firstMonth; !month.isAfter(currentMonth); month = month.plusMonths(1)) {
+            Instant fromInclusive = month.atDay(1).atStartOfDay(zone).toInstant();
+            Instant toExclusive = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
+
+            long closedCount = incidentRepository.countByClosedAtGreaterThanEqualAndClosedAtLessThan(
+                    fromInclusive, toExclusive
+            );
+            result.add(new MonthlyClosedIncidentsResponse(month.toString(), closedCount));
+        }
+
+        return result;
     }
 
     /**

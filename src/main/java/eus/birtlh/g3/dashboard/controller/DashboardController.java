@@ -4,6 +4,7 @@ import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
+import eus.birtlh.g3.dashboard.dto.MonthlyClosedIncidentsResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -16,6 +17,8 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
 
 /**
  * Expone el resumen de administración del mantenimiento.
@@ -71,6 +74,48 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(dashboard, "Resumen de administración obtenido correctamente.")
+        );
+    }
+
+    /**
+     * Consulta cuántas incidencias se cerraron en cada uno de los últimos doce meses, incluido el actual.
+     *
+     * @return respuesta HTTP 200 con doce recuentos en orden cronológico
+     */
+    @Operation(
+            summary = "Consulta las incidencias cerradas por mes",
+            description = "Permite al administrador consultar los cierres por mes según la fecha de cierre "
+                    + "y la zona horaria configurada para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual. "
+                            + "Los meses sin cierres tienen un recuento de cero."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/incidents/closed-by-month")
+    public ResponseEntity<ApiSuccessResponse<List<MonthlyClosedIncidentsResponse>>> getMonthlyClosedIncidents() {
+        List<MonthlyClosedIncidentsResponse> monthlyClosures = dashboardService.getMonthlyClosedIncidents();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(monthlyClosures, "Recuento mensual de incidencias cerradas obtenido correctamente.")
         );
     }
 }
