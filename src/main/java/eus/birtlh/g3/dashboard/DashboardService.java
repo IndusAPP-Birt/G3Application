@@ -1,0 +1,53 @@
+package eus.birtlh.g3.dashboard;
+
+import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
+import eus.birtlh.g3.incident.IncidentSeverity;
+import eus.birtlh.g3.incident.IncidentStatus;
+import eus.birtlh.g3.incident.repository.IncidentRepository;
+import eus.birtlh.g3.preventive.PreventiveStatus;
+import eus.birtlh.g3.preventive.repository.PreventiveRepository;
+import lombok.RequiredArgsConstructor;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.ZoneId;
+import java.util.EnumSet;
+
+@Service
+@RequiredArgsConstructor
+public class DashboardService {
+
+    private final PreventiveRepository preventiveRepository;
+    private final IncidentRepository incidentRepository;
+
+    @Value("${preventive.generation.zone}")
+    private String preventiveZone;
+
+    @Transactional(readOnly = true)
+    public AdminDashboardResponse getAdminDashboard() {
+        LocalDate today = LocalDate.now(ZoneId.of(preventiveZone));
+
+        long unassignedPreventives = preventiveRepository.countByStatus(
+                PreventiveStatus.PENDING
+        );
+        long overduePreventives = preventiveRepository.countByDueDateBeforeAndStatusNot(
+                today, PreventiveStatus.COMPLETED
+        );
+        long unassignedIncidents = incidentRepository.countByAssignedTechnicianIsNullAndStatusNot(
+                IncidentStatus.CLOSED
+        );
+        long severeIncidentsPendingClosure = incidentRepository.countBySeverityInAndStatusNot(
+                EnumSet.of(IncidentSeverity.HIGH, IncidentSeverity.CRITICAL),
+                IncidentStatus.CLOSED
+        );
+
+        return new AdminDashboardResponse(
+                unassignedPreventives,
+                overduePreventives,
+                unassignedIncidents,
+                severeIncidentsPendingClosure
+        );
+    }
+}

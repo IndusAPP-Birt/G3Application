@@ -73,6 +73,10 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      */
     Page<Preventive> findByStatus(PreventiveStatus status, Pageable pageable);
 
+    long countByStatus(PreventiveStatus status);
+
+    long countByDueDateBeforeAndStatusNot(LocalDate dueDate, PreventiveStatus status);
+
     /**
      * Busca los preventivos asignados a un inspector.
      *

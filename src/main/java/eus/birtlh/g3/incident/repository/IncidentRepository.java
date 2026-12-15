@@ -8,6 +8,7 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.Collection;
 import java.util.Optional;
 
 /**
@@ -106,6 +107,8 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
+    long countByAssignedTechnicianIsNullAndStatusNot(IncidentStatus status);
+
     /**
      * Obtiene una página de incidencias filtradas por gravedad.
      *
@@ -114,4 +117,6 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return página de incidencias con la gravedad indicada, que puede estar vacía
      */
     Page<Incident> findBySeverity(IncidentSeverity severity, Pageable pageable);
+
+    long countBySeverityInAndStatusNot(Collection<IncidentSeverity> severities, IncidentStatus status);
 }
