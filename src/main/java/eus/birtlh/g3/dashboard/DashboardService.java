@@ -288,6 +288,33 @@ public class DashboardService {
     }
 
     /**
+     * Cuenta las incidencias comunicadas por máquina en la semana laboral actual o en el rango solicitado.
+     *
+     * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral
+     * @param to   fecha final incluida o {@code null} junto con {@code from} para usar la semana laboral
+     * @return las fechas y el recuento de todas las máquinas, incluidas las que tienen cero incidencias
+     * @throws InvalidDashboardDateRangeException si se indica una sola fecha o el rango está invertido
+     */
+    @Transactional(readOnly = true)
+    public MachineIncidentActivityResponse getMachineIncidentActivity(LocalDate from, LocalDate to) {
+        ActivityPeriod period = resolveActivityPeriod(from, to);
+
+        List<MachineIncidentCountResponse> machines = incidentRepository
+                .findMachinesByReportedIncidentCount(period.fromInclusive(), period.toExclusive())
+                .stream()
+                .map(row -> new MachineIncidentCountResponse(
+                        row.getMachineId(),
+                        row.getAssetCode(),
+                        row.getMachineName(),
+                        row.getLocation(),
+                        row.getIncidentCount()
+                ))
+                .toList();
+
+        return new MachineIncidentActivityResponse(period.from(), period.to(), machines);
+    }
+
+    /**
      * Cuenta los preventivos generados y completados en la semana laboral actual o en el rango solicitado.
      *
      * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral

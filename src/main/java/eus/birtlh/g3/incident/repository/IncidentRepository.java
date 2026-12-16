@@ -150,6 +150,32 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant fromInclusive, Instant toExclusive);
 
     /**
+     * Cuenta las incidencias comunicadas en el periodo para todas las máquinas del inventario.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return una fila por máquina, ordenada por recuento descendente y por ID ascendente en caso de empate
+     */
+    @Query("""
+        select machine.id as machineId,
+               machine.assetCode as assetCode,
+               machine.name as machineName,
+               machine.location as location,
+               count(incident.id) as incidentCount
+        from Machine machine
+        left join PreventivePlanAssignment assignment on assignment.machine = machine
+        left join Preventive preventive on preventive.preventivePlanAssignment = assignment
+        left join Incident incident on incident.preventive = preventive
+            and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive
+        group by machine.id, machine.assetCode, machine.name, machine.location
+        order by count(incident.id) desc, machine.id asc
+        """)
+    List<MachineIncidentCount> findMachinesByReportedIncidentCount(
+            @Param("fromInclusive") Instant fromInclusive,
+            @Param("toExclusive") Instant toExclusive
+    );
+
+    /**
      * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.
      *
      * @param status estado que se excluye
@@ -216,5 +242,16 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     interface IncidentClosureTimeRow {
         Instant getCreatedAt();
         Instant getClosedAt();
+    }
+
+    /**
+     * Contiene los datos de la máquina y su recuento de incidencias comunicadas, que puede ser cero.
+     */
+    interface MachineIncidentCount {
+        Long getMachineId();
+        String getAssetCode();
+        String getMachineName();
+        String getLocation();
+        long getIncidentCount();
     }
 }

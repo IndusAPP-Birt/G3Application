@@ -13,6 +13,8 @@
   Ambas consultas muestran la semana laboral actual de lunes a viernes y admiten un rango de fechas inclusivo con `from` y `to`.
 - Los administradores pueden consultar el tiempo mediano entre la comunicación y el cierre de incidencias con
   `GET /api/dashboard/admin/incidents/closure-time`. Admite la semana laboral actual o un rango de fechas inclusivo.
+- Los administradores pueden consultar las incidencias comunicadas por máquina con
+  `GET /api/dashboard/admin/incidents/by-machine`. Incluye todas las máquinas, incluso las que tienen cero incidencias.
 - Los administradores pueden consultar qué asignaciones ya pueden generar su próximo preventivo y cuáles podrán hacerlo
   en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
 - Los administradores pueden consultar el recuento mensual de preventivos completados con

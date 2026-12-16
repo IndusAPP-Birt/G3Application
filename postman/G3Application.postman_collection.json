@@ -118,6 +118,23 @@
           }
         },
         {
+          "name": "Consultar incidencias comunicadas por máquina",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to y machines con todas las máquinas, incluidas las que tienen cero incidencias en el periodo. Ordena por recuento descendente y, en caso de empate, por ID ascendente. Por defecto consulta de lunes a viernes de la semana actual. Para otro periodo, habilita from y to en Params. Ambas fechas son inclusivas.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/by-machine",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "by-machine"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
           "name": "Consultar previsión de generación de preventivos",
           "request": {
             "description": "Usa el JWT de administrador. Devuelve las asignaciones ya elegibles en eligibleNow y las que se vuelven elegibles durante los seis días siguientes en upcoming.",

@@ -249,6 +249,69 @@ public class DashboardController {
     }
 
     /**
+     * Consulta las incidencias comunicadas por máquina en el periodo, incluidas las máquinas sin incidencias.
+     *
+     * @param from fecha inicial inclusiva, opcional si se omiten ambas fechas
+     * @param to   fecha final inclusiva, opcional si se omiten ambas fechas
+     * @return respuesta HTTP 200 con las fechas del periodo y el recuento por máquina
+     */
+    @Operation(
+            summary = "Consulta el recuento de incidencias por máquina",
+            description = "Cuenta las incidencias por fecha de comunicación para todas las máquinas del inventario. "
+                    + "Usa la semana laboral actual, de lunes a viernes, o el rango inclusivo indicado con from y to, "
+                    + "en la zona horaria configurada."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve las fechas del periodo y todas las máquinas, incluidas las que tienen "
+                            + "cero incidencias. Ordena por recuento descendente y, en caso de empate, por ID ascendente."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final "
+                            + "o alguna fecha tiene un formato inválido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/incidents/by-machine")
+    public ResponseEntity<ApiSuccessResponse<MachineIncidentActivityResponse>> getMachineIncidentActivity(
+            @Parameter(description = "Fecha inicial incluida, en formato AAAA-MM-DD. Se envía junto con to.",
+                    example = "2026-12-14")
+            @RequestParam(name = "from", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "Fecha final incluida, en formato AAAA-MM-DD. Se envía junto con from.",
+                    example = "2026-12-18")
+            @RequestParam(name = "to", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        MachineIncidentActivityResponse activity = dashboardService.getMachineIncidentActivity(from, to);
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(activity, "Recuento de incidencias por máquina obtenido correctamente.")
+        );
+    }
+
+    /**
      * Consulta qué asignaciones ya pueden generar su próximo preventivo o podrán hacerlo en los seis días siguientes.
      *
      * @return respuesta HTTP 200 con las fechas de la previsión y las asignaciones agrupadas por elegibilidad

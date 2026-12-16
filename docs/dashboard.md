@@ -10,14 +10,15 @@ Todos son `GET`, requieren un JWT de administrador y devuelven `200 OK`. Sin un 
 | `/api/dashboard/admin/incidents/closed-by-month` | Incidencias cerradas por mes en los últimos 12 meses, incluido el actual. |
 | `/api/dashboard/admin/incidents/weekly-activity` | Incidencias comunicadas y cerradas en la semana laboral actual o en el rango solicitado. |
 | `/api/dashboard/admin/incidents/closure-time` | Tiempo mediano entre comunicación y cierre de las incidencias cerradas en la semana laboral actual o en el rango solicitado. |
+| `/api/dashboard/admin/incidents/by-machine` | Incidencias comunicadas por máquina en el periodo, incluidas las máquinas con cero incidencias. |
 | `/api/dashboard/admin/preventives/generation-forecast` | Próximo preventivo por asignación. Separa los que ya pueden generarse de los que podrán hacerlo en los seis días siguientes. |
 | `/api/dashboard/admin/preventives/completed-by-month` | Preventivos completados por mes en los últimos 12 meses, incluido el actual. |
 | `/api/dashboard/admin/preventives/weekly-activity` | Preventivos generados y completados en la semana laboral actual o en el rango solicitado. |
 | `/api/dashboard/admin/preventives/compliance-by-month` | Cumplimiento en los 12 meses anteriores al actual, agrupado por mes de vencimiento. |
 
-## Periodo de la actividad semanal y del tiempo de cierre
+## Consultas con rango de fechas
 
-Estas consultas usan por defecto la semana laboral actual, de lunes a viernes. El sábado y el domingo siguen mostrando ese mismo periodo. Para consultar otras fechas, envía ambos parámetros, por ejemplo `?from=2026-12-12&to=2026-12-14`. El rango personalizado incluye los extremos y los fines de semana.
+La actividad semanal, el tiempo de cierre y el recuento por máquina usan por defecto la semana laboral actual, de lunes a viernes. El sábado y el domingo siguen mostrando ese mismo periodo. Para consultar otras fechas, envía ambos parámetros, por ejemplo `?from=2026-12-12&to=2026-12-14`. El rango personalizado incluye los extremos y los fines de semana.
 
 Enviar una sola fecha, invertir el rango o usar un formato distinto de `AAAA-MM-DD` devuelve `400 Bad Request`.
 
@@ -71,6 +72,23 @@ Se incluyen las incidencias cerradas en el periodo, aunque se hayan comunicado a
 
 ```json
 {"from": "2026-12-14", "to": "2026-12-18", "closedCount": 8, "medianMinutes": 4320.50}
+```
+
+### Incidencias comunicadas por máquina
+
+Se incluyen todas las máquinas del inventario. La lista se ordena de mayor a menor recuento y, en caso de empate, por ID ascendente. Ejemplo con dos máquinas:
+
+```json
+{
+  "from": "2026-12-14",
+  "to": "2026-12-18",
+  "machines": [
+    {"machineId": 1, "assetCode": "MAQ-4337", "machineName": "Torno CNC 1",
+     "location": "C01 · Mecanizados Izar · Basauri · Mecanizado", "incidentCount": 2},
+    {"machineId": 2, "assetCode": "IND-01-2", "machineName": "Compresor de tornillo 2",
+     "location": "C01 · Mecanizados Izar · Basauri · Sala de compresores", "incidentCount": 0}
+  ]
+}
 ```
 
 ### Previsión de generación de preventivos
@@ -129,8 +147,7 @@ Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a 
 
 | Consulta o cambio | Qué se espera |
 |---|---|
-| Máquinas con más incidencias | Clasificación por número de incidencias comunicadas por máquina en el periodo consultado. |
 | Mi trabajo | El inspector verá sus preventivos y las incidencias a su cargo. El técnico verá las incidencias que tiene asignadas y las que requieren una nueva actuación tras un rechazo. |
 | Filtros de cumplimiento preventivo | Filtrar el endpoint mensual por máquina y por plan. |
 
-**Siguiente paso.** Añadir el recuento de incidencias comunicadas por máquina en el periodo consultado.
+**Siguiente paso.** Definir los indicadores de Mi trabajo para inspector y técnico.
