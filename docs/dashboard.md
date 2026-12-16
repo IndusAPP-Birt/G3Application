@@ -44,12 +44,18 @@ Ambas listas se ordenan por fecha de elegibilidad y pueden estar vacías. Cada f
 
 `GET /api/dashboard/admin/preventives/weekly-activity` devuelve al administrador las fechas `from` y `to`, ambas incluidas, y los recuentos de preventivos generados (`generatedCount`) y completados (`completedCount`). El periodo abarca hoy y los seis días naturales anteriores en la zona horaria configurada para la generación de preventivos. Un preventivo puede contar en ambos recuentos si se generó y completó en ese periodo.
 
+### Cumplimiento preventivo mensual
+
+`GET /api/dashboard/admin/preventives/compliance-by-month` devuelve los doce meses anteriores al actual, en orden cronológico. Para cada mes, agrupa los preventivos según cuándo vencían y muestra el total, cuántos se completaron a tiempo, cuántos tarde y cuántos siguen pendientes.
+
+Completar un preventivo el mismo día del vencimiento cuenta como hacerlo a tiempo. El porcentaje es la proporción de completados a tiempo sobre el total de vencimientos del mes, expresada de 0 a 100 y redondeada a dos decimales. Si el total es cero, el porcentaje es `null`.
+
 ## Previsto
 
 | Vista | Estadísticas |
 |---|---|
 | **Resumen de administración** | Tiempo hasta el cierre de incidencias y máquinas con más incidencias por periodo. |
-| **Cumplimiento preventivo** | Porcentaje de preventivos completados a tiempo, evolución mensual y desglose de los completados tarde y los vencidos pendientes. Filtros por máquina y plan. |
+| **Cumplimiento preventivo** | Filtros por máquina y plan. |
 | **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
 
-**Siguiente paso.** Añadir el cumplimiento preventivo mensual, agrupado por la fecha de vencimiento.
+**Siguiente paso.** Añadir el tiempo mediano entre la comunicación y el cierre de las incidencias cerradas en el periodo consultado.

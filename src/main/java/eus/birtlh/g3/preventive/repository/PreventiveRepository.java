@@ -157,6 +157,18 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     Page<Preventive> findByDueDateBetween(LocalDate from, LocalDate to, Pageable pageable);
 
     /**
+     * Busca las fechas de vencimiento y finalización de los preventivos que vencían en el periodo indicado.
+     *
+     * @param fromInclusive fecha inicial del periodo, incluida
+     * @param toExclusive   fecha final del periodo, excluida
+     * @return una fila por preventivo con vencimiento en el periodo
+     */
+    List<PreventiveComplianceRow> findByDueDateGreaterThanEqualAndDueDateLessThan(
+            LocalDate fromInclusive,
+            LocalDate toExclusive
+    );
+
+    /**
      * Cuenta por inspector los preventivos asignados sin iniciar y en curso.
      *
      * @param assigned   estado de los preventivos asignados sin iniciar
@@ -189,5 +201,13 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
         String getLastName();
         long getAssignedCount();
         long getInProgressCount();
+    }
+
+    /**
+     * Contiene la fecha de vencimiento y, si el preventivo se completó, la fecha de finalización.
+     */
+    interface PreventiveComplianceRow {
+        LocalDate getDueDate();
+        Instant getCompletedAt();
     }
 }

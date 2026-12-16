@@ -16,6 +16,8 @@
   `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
 - Los administradores pueden consultar los preventivos generados y completados en los últimos siete días naturales
   con `GET /api/dashboard/admin/preventives/weekly-activity`.
+- Los administradores pueden consultar el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores
+  al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`.
 
 ### Changed
 

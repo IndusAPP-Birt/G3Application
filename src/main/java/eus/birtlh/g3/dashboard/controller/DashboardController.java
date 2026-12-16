@@ -293,5 +293,53 @@ public class DashboardController {
                 ApiSuccessResponse.success(activity, "Actividad semanal de preventivos obtenida correctamente.")
         );
     }
+
+    /**
+     * Consulta el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores al actual.
+     *
+     * @return respuesta HTTP 200 con doce filas en orden cronológico, con los recuentos y el porcentaje a tiempo
+     */
+    @Operation(
+            summary = "Consulta el cumplimiento preventivo mensual",
+            description = "Permite al administrador consultar los preventivos que vencían en los doce meses anteriores "
+                    + "al actual. Se considera completado a tiempo el que finalizó el día del vencimiento o antes, "
+                    + "según la zona horaria configurada para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve doce filas en orden cronológico. Cada fila incluye el total de vencimientos, "
+                            + "los completados a tiempo, los completados tarde, los vencidos sin completar "
+                            + "y el porcentaje a tiempo. El porcentaje es nulo en los meses sin vencimientos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/preventives/compliance-by-month")
+    public ResponseEntity<ApiSuccessResponse<List<MonthlyPreventiveComplianceResponse>>> getMonthlyPreventiveCompliance() {
+        List<MonthlyPreventiveComplianceResponse> monthlyCompliance =
+                dashboardService.getMonthlyPreventiveCompliance();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        monthlyCompliance,
+                        "Cumplimiento preventivo mensual obtenido correctamente."
+                )
+        );
+    }
 }
 

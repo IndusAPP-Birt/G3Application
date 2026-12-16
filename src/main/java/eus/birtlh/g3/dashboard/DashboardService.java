@@ -16,6 +16,8 @@ import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.math.BigDecimal;
+import java.math.RoundingMode;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.time.YearMonth;
@@ -146,6 +148,26 @@ public class DashboardService {
                 preventiveRepository::countByCompletedAtGreaterThanEqualAndCompletedAtLessThan,
                 MonthlyCompletedPreventivesResponse::new
         );
+    }
+
+    /**
+     * Calcula el cumplimiento de los preventivos con vencimiento en los doce meses anteriores al actual.
+     * Compara la fecha de finalización con la de vencimiento en la zona horaria configurada para la generación.
+     *
+     * @return los recuentos y porcentajes en orden cronológico, incluidos los meses sin vencimientos
+     */
+    @Transactional(readOnly = true)
+    public List<MonthlyPreventiveComplianceResponse> getMonthlyPreventiveCompliance() {
+        ZoneId zone = ZoneId.of(preventiveZone);
+        YearMonth lastMonth = YearMonth.now(zone).minusMonths(1);
+        YearMonth firstMonth = lastMonth.minusMonths(11);
+        List<MonthlyPreventiveComplianceResponse> result = new ArrayList<>();
+
+        for (YearMonth month = firstMonth; !month.isAfter(lastMonth); month = month.plusMonths(1)) {
+            result.add(calculatePreventiveCompliance(month, zone));
+        }
+
+        return result;
     }
 
     /**
@@ -295,5 +317,54 @@ public class DashboardService {
         }
 
         return result;
+    }
+
+    /**
+     * Clasifica los preventivos que vencían en el mes según su fecha de finalización.
+     * Completar un preventivo el día del vencimiento cuenta como hacerlo a tiempo.
+     *
+     * @param month mes de vencimiento, ya terminado
+     * @param zone  zona horaria en la que se interpreta la fecha de finalización
+     * @return recuentos del mes y porcentaje a tiempo, redondeado a dos decimales o nulo si no hubo vencimientos
+     */
+    private MonthlyPreventiveComplianceResponse calculatePreventiveCompliance(YearMonth month, ZoneId zone) {
+        LocalDate fromInclusive = month.atDay(1);
+        LocalDate toExclusive = month.plusMonths(1).atDay(1);
+
+        List<PreventiveRepository.PreventiveComplianceRow> preventives = preventiveRepository
+                .findByDueDateGreaterThanEqualAndDueDateLessThan(fromInclusive, toExclusive);
+
+        long dueCount = preventives.size();
+        long completedOnTimeCount = 0;
+        long completedLateCount = 0;
+        long overdueIncompleteCount = 0;
+
+        for (var preventive : preventives) {
+            Instant completedAt = preventive.getCompletedAt();
+
+            if (completedAt == null) {
+                overdueIncompleteCount++;
+            } else if (completedAt.atZone(zone).toLocalDate().isAfter(preventive.getDueDate())) {
+                completedLateCount++;
+            } else {
+                completedOnTimeCount++;
+            }
+        }
+
+        BigDecimal onTimePercentage = null;
+        if (dueCount > 0) {
+            onTimePercentage = BigDecimal.valueOf(completedOnTimeCount)
+                    .multiply(BigDecimal.valueOf(100))
+                    .divide(BigDecimal.valueOf(dueCount), 2, RoundingMode.HALF_UP);
+        }
+
+        return new MonthlyPreventiveComplianceResponse(
+                month.toString(),
+                dueCount,
+                completedOnTimeCount,
+                completedLateCount,
+                overdueIncompleteCount,
+                onTimePercentage
+        );
     }
 }
