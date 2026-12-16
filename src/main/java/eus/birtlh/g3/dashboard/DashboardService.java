@@ -9,6 +9,8 @@ import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
+import eus.birtlh.g3.user.Role;
+import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.data.domain.Page;
@@ -28,8 +30,10 @@ import java.util.List;
 import java.util.function.BiFunction;
 import java.util.function.ToLongBiFunction;
 
+import static eus.birtlh.g3.user.Role.*;
+
 /**
- * Calcula los indicadores de mantenimiento del resumen de administración.
+ * Calcula los indicadores de mantenimiento y los recuentos del trabajo asignado.
  */
 @Service
 @RequiredArgsConstructor
@@ -119,6 +123,25 @@ public class DashboardService {
                 inspectorPreventiveWorkload,
                 technicianIncidentWorkload
         );
+    }
+
+    /**
+     * Obtiene los recuentos de Mi trabajo correspondientes al rol autenticado.
+     *
+     * @param email correo electrónico del usuario autenticado
+     * @param role  rol del usuario autenticado
+     * @return los recuentos del inspector o del técnico y el otro bloque a nulo
+     * @throws UserAccessDeniedException si el rol es administrador
+     */
+    @Transactional(readOnly = true)
+    public MyWorkResponse getMyWork(String email, Role role) {
+        return switch (role) {
+            case ROLE_INSPECTOR -> new MyWorkResponse(getInspectorWork(email), null);
+            case ROLE_MAINTENANCE_TECHNICIAN -> new MyWorkResponse(null, getTechnicianWork(email));
+            case ROLE_ADMINISTRATOR -> throw new UserAccessDeniedException(
+                    "Mi trabajo está disponible para inspectores y técnicos de mantenimiento."
+            );
+        };
     }
 
     /**
@@ -334,6 +357,65 @@ public class DashboardService {
         );
 
         return new WeeklyPreventiveActivityResponse(period.from(), period.to(), generatedCount, completedCount);
+    }
+
+    /**
+     * Cuenta los preventivos asignados al inspector y las incidencias a su cargo que requieren asignación o revisión.
+     *
+     * @param email correo electrónico del inspector
+     * @return recuentos de preventivos sin iniciar, en curso y vencidos, e incidencias sin técnico o pendientes de revisión
+     */
+    private InspectorWorkResponse getInspectorWork(String email) {
+        LocalDate today = LocalDate.now(ZoneId.of(preventiveZone));
+
+        long assignedPreventives = preventiveRepository.countByAssignedInspectorEmailAndStatus(
+                email, PreventiveStatus.ASSIGNED
+        );
+        long inProgressPreventives = preventiveRepository.countByAssignedInspectorEmailAndStatus(
+                email, PreventiveStatus.IN_PROGRESS
+        );
+        long overduePreventives = preventiveRepository.countByAssignedInspectorEmailAndDueDateBeforeAndStatusNot(
+                email, today, PreventiveStatus.COMPLETED
+        );
+        long incidentsAwaitingTechnician = incidentRepository.countByResponsibleInspectorEmailAndStatus(
+                email, IncidentStatus.OPEN
+        );
+        long incidentsAwaitingReview = incidentRepository.countByResponsibleInspectorEmailAndStatus(
+                email, IncidentStatus.RESOLVED
+        );
+
+        return new InspectorWorkResponse(
+                assignedPreventives,
+                inProgressPreventives,
+                overduePreventives,
+                incidentsAwaitingTechnician,
+                incidentsAwaitingReview
+        );
+    }
+
+    /**
+     * Cuenta las incidencias asignadas al técnico que todavía requieren trabajo.
+     *
+     * @param email correo electrónico del técnico asignado
+     * @return recuentos de incidencias sin iniciar, en curso y pendientes de una actuación posterior al rechazo
+     */
+    private TechnicianWorkResponse getTechnicianWork(String email) {
+        long assignedIncidents = incidentRepository.countByAssignedTechnicianEmailAndStatus(
+                email, IncidentStatus.ASSIGNED
+        );
+        long inProgressIncidents = incidentRepository.countByAssignedTechnicianEmailAndStatus(
+                email, IncidentStatus.IN_PROGRESS
+        );
+        long incidentsAwaitingActionAfterRejection =
+                incidentRepository.countIncidentsAwaitingActionAfterRejection(
+                        email, IncidentStatus.IN_PROGRESS
+                );
+
+        return new TechnicianWorkResponse(
+                assignedIncidents,
+                inProgressIncidents,
+                incidentsAwaitingActionAfterRejection
+        );
     }
 
     /**

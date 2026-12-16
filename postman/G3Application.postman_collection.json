@@ -75,6 +75,15 @@
           }
         },
         {
+          "name": "Consultar Mi trabajo",
+          "request": {
+            "description": "Usa el JWT de inspector o de técnico de mantenimiento. Devuelve los recuentos en data.inspector o data.technician según el rol autenticado y deja el otro bloque a null. Sin un JWT válido devuelve HTTP 401. Con el JWT de administrador devuelve HTTP 403.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/me"
+          }
+        },
+        {
           "name": "Consultar incidencias cerradas por mes",
           "request": {
             "description": "Usa el JWT de administrador. Devuelve doce meses consecutivos, incluido el actual, con month y closedCount. Los meses sin cierres muestran cero.",

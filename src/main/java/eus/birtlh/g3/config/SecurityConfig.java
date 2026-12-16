@@ -97,6 +97,7 @@ public class SecurityConfig {
                         .requestMatchers("/actuator", "/actuator/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers("/swagger-ui/**", "/v3/api-docs/**").permitAll()
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
+                        .requestMatchers(HttpMethod.GET, "/api/dashboard/me").hasAnyAuthority("ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/incidents/closed-by-month").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/incidents/weekly-activity").hasAuthority("ROLE_ADMINISTRATOR")

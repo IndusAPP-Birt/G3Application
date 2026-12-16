@@ -2,11 +2,12 @@
 
 ## Endpoints disponibles
 
-Todos son `GET`, requieren un JWT de administrador y devuelven `200 OK`. Sin un token válido devuelven `401`. Con otro rol devuelven `403`. Los periodos usan la zona horaria configurada para la generación de preventivos.
+Todos son `GET` y requieren un JWT válido. Las rutas bajo `/api/dashboard/admin` son para administradores. `/api/dashboard/me` es para inspectores y técnicos de mantenimiento. Sin un token válido devuelven `401`. Con un rol sin acceso devuelven `403`. Los periodos usan la zona horaria configurada para la generación de preventivos.
 
 | Ruta | Qué devuelve |
 |---|---|
 | `/api/dashboard/admin` | Pendientes de atención, desgloses por estado y gravedad, y carga de trabajo por persona. |
+| `/api/dashboard/me` | Mi trabajo. Recuentos de preventivos e incidencias para el inspector o de incidencias asignadas para el técnico. |
 | `/api/dashboard/admin/incidents/closed-by-month` | Incidencias cerradas por mes en los últimos 12 meses, incluido el actual. |
 | `/api/dashboard/admin/incidents/weekly-activity` | Incidencias comunicadas y cerradas en la semana laboral actual o en el rango solicitado. |
 | `/api/dashboard/admin/incidents/closure-time` | Tiempo mediano entre comunicación y cierre de las incidencias cerradas en la semana laboral actual o en el rango solicitado. |
@@ -55,6 +56,38 @@ Los ejemplos siguientes muestran el contenido de `data`.
   "technicianIncidentWorkload": [
     {"technicianId": 5, "name": "Maialen", "lastName": "Sanz", "assignedCount": 1, "inProgressCount": 1}
   ]
+}
+```
+
+### Mi trabajo
+
+La respuesta rellena el bloque del rol autenticado y devuelve el otro a `null`.
+
+**Inspector.** Los preventivos vencidos pueden contar también como asignados sin iniciar o en curso. Los recuentos de incidencias se basan en el inspector responsable actual.
+
+```json
+{
+  "inspector": {
+    "assignedPreventives": 2,
+    "inProgressPreventives": 7,
+    "overduePreventives": 3,
+    "incidentsAwaitingTechnician": 1,
+    "incidentsAwaitingReview": 1
+  },
+  "technician": null
+}
+```
+
+**Técnico de mantenimiento.** Las incidencias pendientes de una actuación tras el rechazo también cuentan como incidencias en curso.
+
+```json
+{
+  "inspector": null,
+  "technician": {
+    "assignedIncidents": 1,
+    "inProgressIncidents": 2,
+    "incidentsAwaitingActionAfterRejection": 1
+  }
 }
 ```
 
@@ -147,7 +180,6 @@ Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a 
 
 | Consulta o cambio | Qué se espera |
 |---|---|
-| Mi trabajo | El inspector verá sus preventivos y las incidencias a su cargo. El técnico verá las incidencias que tiene asignadas y las que requieren una nueva actuación tras un rechazo. |
 | Filtros de cumplimiento preventivo | Filtrar el endpoint mensual por máquina y por plan. |
 
-**Siguiente paso.** Definir los indicadores de Mi trabajo para inspector y técnico.
+**Siguiente paso.** Añadir los filtros por máquina y por plan al cumplimiento preventivo mensual.

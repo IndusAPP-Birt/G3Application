@@ -4,6 +4,7 @@ import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.*;
+import eus.birtlh.g3.user.Role;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -15,6 +16,8 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.jwt.Jwt;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
@@ -24,9 +27,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Expone el resumen de administración del mantenimiento.
+ * Expone el resumen de administración y los recuentos del trabajo asignado a cada usuario.
  */
-@Tag(name = "Dashboard", description = "Consulta de indicadores de mantenimiento para administradores.")
+@Tag(name = "Dashboard", description = "Consulta de indicadores de mantenimiento y del trabajo asignado.")
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
@@ -77,6 +80,55 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(dashboard, "Resumen de administración obtenido correctamente.")
+        );
+    }
+
+    /**
+     * Consulta el trabajo pendiente del inspector o del técnico autenticado.
+     *
+     * @param jwt token validado del que se obtiene el correo electrónico y el rol
+     * @return respuesta HTTP 200 con los recuentos del rol autenticado y el otro bloque a nulo
+     */
+    @Operation(
+            summary = "Consulta Mi trabajo",
+            description = "Devuelve al inspector sus preventivos y las incidencias a su cargo. "
+                    + "Al técnico de mantenimiento le devuelve las incidencias que tiene asignadas. "
+                    + "La identidad y el rol se obtienen del JWT."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve los recuentos del rol autenticado en inspector o technician. "
+                            + "El otro bloque es nulo y cada recuento puede ser cero."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector o de técnico de mantenimiento.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/me")
+    public ResponseEntity<ApiSuccessResponse<MyWorkResponse>> getMyWork(
+            @Parameter(hidden = true)
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        String email = jwt.getSubject();
+        Role role = Role.valueOf(jwt.getClaimAsString("role"));
+        MyWorkResponse work = dashboardService.getMyWork(email, role);
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(work, "Resumen de Mi trabajo obtenido correctamente.")
         );
     }
 

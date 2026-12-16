@@ -137,6 +137,29 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     Page<Preventive> findByAssignedInspectorEmail(String email, Pageable pageable);
 
     /**
+     * Cuenta los preventivos asignados al inspector con el estado indicado.
+     *
+     * @param email  correo electrónico del inspector asignado
+     * @param status estado con el que filtrar
+     * @return número de preventivos que cumplen ambos criterios
+     */
+    long countByAssignedInspectorEmailAndStatus(String email, PreventiveStatus status);
+
+    /**
+     * Cuenta los preventivos asignados al inspector que vencieron antes de la fecha de corte y cuyo estado es distinto del indicado.
+     *
+     * @param email   correo electrónico del inspector asignado
+     * @param dueDate fecha de corte, excluida del recuento
+     * @param status  estado que se excluye
+     * @return número de preventivos que cumplen los tres criterios
+     */
+    long countByAssignedInspectorEmailAndDueDateBeforeAndStatusNot(
+            String email,
+            LocalDate dueDate,
+            PreventiveStatus status
+    );
+
+    /**
      * Busca los preventivos cuya asignación fue realizada por un administrador identificado por
      * su correo electrónico.
      *

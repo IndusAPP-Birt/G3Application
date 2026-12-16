@@ -82,6 +82,7 @@ Incluye el acceso común.
 
 | Endpoint | Qué devuelve |
 |---|---|
+| <span aria-hidden="true" style="color:#695B13;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/dashboard/me` \* | Recuentos de preventivos asignados sin iniciar, en curso y vencidos, e incidencias a su cargo sin técnico o pendientes de revisión. |
 | <span aria-hidden="true" style="color:#006DDB;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/users/active-by-role?role=ROLE_MAINTENANCE_TECHNICIAN` | Técnicos de mantenimiento habilitados. |
 | <span aria-hidden="true" style="color:#4A54D4;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/preventives/statuses` | Catálogo de estados de preventivos. |
 | <span aria-hidden="true" style="color:#4A54D4;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/preventives/me` \* | Preventivos asignados actualmente al inspector. |
@@ -106,6 +107,7 @@ Incluye el acceso común.
 
 | Endpoint | Qué devuelve |
 |---|---|
+| <span aria-hidden="true" style="color:#695B13;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/dashboard/me` \* | Recuentos de incidencias asignadas sin iniciar, en curso y pendientes de una actuación posterior al rechazo. |
 | <span aria-hidden="true" style="color:#C35000;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/incidents/me` \* | Incidencias asignadas actualmente al técnico, en cualquier estado. |
 | <span aria-hidden="true" style="color:#C35000;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/incidents/{id}` \*<br><span aria-hidden="true" style="color:#C35000;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/incidents/by-code/{incidentCode}` \* | Detalle de una incidencia que tiene asignada, con todas sus actuaciones. |
 | <span aria-hidden="true" style="color:#D11952;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/incidents/{id}/actions/{actionId}` \*<br><span aria-hidden="true" style="color:#D11952;font-size:1.55em;line-height:0;vertical-align:middle;">●</span> `GET /api/incidents/actions/by-code/{incidentActionCode}` \* | Una actuación de una incidencia que tiene asignada, con independencia de quién la registró. |

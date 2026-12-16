@@ -67,6 +67,40 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByAssignedTechnicianEmail(String technicianEmail, Pageable pageable);
 
     /**
+     * Cuenta las incidencias asignadas al técnico con el estado indicado.
+     *
+     * @param email  correo electrónico del técnico asignado
+     * @param status estado con el que filtrar
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countByAssignedTechnicianEmailAndStatus(String email, IncidentStatus status);
+
+    /**
+     * Cuenta las incidencias asignadas al técnico y con el estado indicado que siguen sin una actuación posterior al rechazo.
+     *
+     * @param email  correo electrónico del técnico asignado
+     * @param status estado con el que filtrar
+     * @return número de incidencias con un rechazo vigente y sin una actuación posterior
+     */
+    @Query("""
+        select count(incident.id)
+        from Incident incident
+        where incident.assignedTechnician.email = :email
+          and incident.status = :status
+          and incident.resolutionRejectedAt is not null
+          and not exists (
+              select 1
+              from IncidentAction incidentAction
+              where incidentAction.incident = incident
+                and incidentAction.createdAt > incident.resolutionRejectedAt
+          )
+        """)
+    long countIncidentsAwaitingActionAfterRejection(
+            @Param("email") String email,
+            @Param("status") IncidentStatus status
+    );
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
      * @param technicianId ID del técnico asignado a las incidencias
@@ -92,6 +126,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return página de incidencias a cargo del inspector, que puede estar vacía
      */
     Page<Incident> findByResponsibleInspectorEmail(String responsibleInspectorEmail, Pageable pageable);
+
+    /**
+     * Cuenta las incidencias a cargo del inspector responsable con el estado indicado.
+     *
+     * @param email  correo electrónico del inspector responsable actual
+     * @param status estado con el que filtrar
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countByResponsibleInspectorEmailAndStatus(String email, IncidentStatus status);
 
     /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
