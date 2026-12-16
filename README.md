@@ -18,6 +18,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   La serie de cierres mensuales está disponible en `GET /api/dashboard/admin/incidents/closed-by-month`.
   La actividad de incidencias de los últimos siete días está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
   La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
+  La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico

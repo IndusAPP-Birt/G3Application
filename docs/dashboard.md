@@ -36,12 +36,16 @@ Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos e
 
 Ambas listas se ordenan por fecha de elegibilidad y pueden estar vacías. Cada fila identifica la asignación, la máquina y el plan, e indica el vencimiento y el primer día elegible.
 
+### Preventivos completados por mes
+
+`GET /api/dashboard/admin/preventives/completed-by-month` devuelve al administrador doce meses consecutivos, incluido el actual, del más antiguo al más reciente. Cada fila contiene `month` en formato `AAAA-MM` y `completedCount`. El recuento usa la fecha de finalización en la zona horaria configurada para la generación de preventivos. Los meses sin finalizaciones aparecen con valor `0`.
+
 ## Previsto
 
 | Vista | Estadísticas |
 |---|---|
-| **Resumen de administración** | Preventivos completados por mes, actividad de preventivos de los últimos siete días, tiempo hasta el cierre de incidencias y máquinas con más incidencias por periodo. |
+| **Resumen de administración** | Actividad de preventivos de los últimos siete días, tiempo hasta el cierre de incidencias y máquinas con más incidencias por periodo. |
 | **Cumplimiento preventivo** | Porcentaje de preventivos completados a tiempo, evolución mensual y desglose de los completados tarde y los vencidos pendientes. Filtros por máquina y plan. |
 | **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
 
-**Siguiente paso.** Contar los preventivos completados por mes según su fecha de finalización. Después, añadir los recuentos de preventivos generados y completados en los últimos siete días.
+**Siguiente paso.** Añadir los recuentos de preventivos generados y completados en los últimos siete días.

@@ -3,10 +3,7 @@ package eus.birtlh.g3.dashboard.controller;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
-import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
-import eus.birtlh.g3.dashboard.dto.MonthlyClosedIncidentsResponse;
-import eus.birtlh.g3.dashboard.dto.PreventiveGenerationForecastResponse;
-import eus.birtlh.g3.dashboard.dto.WeeklyIncidentActivityResponse;
+import eus.birtlh.g3.dashboard.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
@@ -205,6 +202,52 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(forecast, "Previsión de generación de preventivos obtenida correctamente.")
+        );
+    }
+
+    /**
+     * Consulta cuántos preventivos se completaron en cada uno de los últimos doce meses, incluido el actual.
+     *
+     * @return respuesta HTTP 200 con doce recuentos en orden cronológico
+     */
+    @Operation(
+            summary = "Consulta los preventivos completados por mes",
+            description = "Permite al administrador consultar las finalizaciones por mes según la fecha de finalización "
+                    + "y la zona horaria configurada para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual. "
+                            + "Los meses sin finalizaciones tienen un recuento de cero."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/preventives/completed-by-month")
+    public ResponseEntity<ApiSuccessResponse<List<MonthlyCompletedPreventivesResponse>>> getMonthlyCompletedPreventives() {
+        List<MonthlyCompletedPreventivesResponse> monthlyCompletions =
+                dashboardService.getMonthlyCompletedPreventives();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        monthlyCompletions,
+                        "Recuento mensual de preventivos completados obtenido correctamente."
+                )
         );
     }
 }

@@ -9,6 +9,7 @@ import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
 import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
 import java.util.Optional;
@@ -92,6 +93,18 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      * @return número de preventivos que cumplen ambos criterios
      */
     long countByDueDateBeforeAndStatusNot(LocalDate dueDate, PreventiveStatus status);
+
+    /**
+     * Cuenta los preventivos según la fecha en que se completaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de preventivos completados en el periodo
+     */
+    long countByCompletedAtGreaterThanEqualAndCompletedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
 
     /**
      * Busca los preventivos asignados a un inspector.

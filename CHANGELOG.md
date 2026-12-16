@@ -12,6 +12,8 @@
   con `GET /api/dashboard/admin/incidents/weekly-activity`.
 - Los administradores pueden consultar qué asignaciones ya pueden generar su próximo preventivo y cuáles podrán hacerlo
   en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
+- Los administradores pueden consultar el recuento mensual de preventivos completados con
+  `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
 
 ### Changed
 

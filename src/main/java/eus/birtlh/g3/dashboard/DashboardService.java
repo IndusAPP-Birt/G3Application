@@ -7,7 +7,6 @@ import eus.birtlh.g3.incident.repository.IncidentRepository;
 import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
-import eus.birtlh.g3.preventive.repository.PreventivePlanRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
@@ -25,6 +24,8 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
+import java.util.function.BiFunction;
+import java.util.function.ToLongBiFunction;
 
 /**
  * Calcula los indicadores de mantenimiento del resumen de administración.
@@ -127,22 +128,24 @@ public class DashboardService {
      */
     @Transactional(readOnly = true)
     public List<MonthlyClosedIncidentsResponse> getMonthlyClosedIncidents() {
-        ZoneId zone = ZoneId.of(preventiveZone);
-        YearMonth currentMonth = YearMonth.now(zone);
-        YearMonth firstMonth = currentMonth.minusMonths(11);
-        List<MonthlyClosedIncidentsResponse> result = new ArrayList<>();
+        return countByMonth(
+                incidentRepository::countByClosedAtGreaterThanEqualAndClosedAtLessThan,
+                MonthlyClosedIncidentsResponse::new
+        );
+    }
 
-        for (YearMonth month = firstMonth; !month.isAfter(currentMonth); month = month.plusMonths(1)) {
-            Instant fromInclusive = month.atDay(1).atStartOfDay(zone).toInstant();
-            Instant toExclusive = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
-
-            long closedCount = incidentRepository.countByClosedAtGreaterThanEqualAndClosedAtLessThan(
-                    fromInclusive, toExclusive
-            );
-            result.add(new MonthlyClosedIncidentsResponse(month.toString(), closedCount));
-        }
-
-        return result;
+    /**
+     * Cuenta los preventivos por fecha de finalización en doce meses consecutivos, incluido el actual.
+     * Los límites de cada mes se calculan en la zona horaria configurada para la generación de preventivos.
+     *
+     * @return los recuentos en orden cronológico, incluidos los meses sin finalizaciones
+     */
+    @Transactional(readOnly = true)
+    public List<MonthlyCompletedPreventivesResponse> getMonthlyCompletedPreventives() {
+        return countByMonth(
+                preventiveRepository::countByCompletedAtGreaterThanEqualAndCompletedAtLessThan,
+                MonthlyCompletedPreventivesResponse::new
+        );
     }
 
     /**
@@ -239,5 +242,33 @@ public class DashboardService {
                 EnumSet.of(severity),
                 IncidentStatus.CLOSED
         );
+    }
+
+    /**
+     * Calcula un recuento para cada uno de los últimos doce meses, incluido el actual.
+     *
+     * @param <T>            tipo de la fila de respuesta
+     * @param countInPeriod  consulta que cuenta desde el inicio del mes incluido hasta el inicio del siguiente excluido
+     * @param createResponse función que crea una fila con el mes y su recuento
+     * @return doce filas en orden cronológico
+     */
+    private <T> List<T> countByMonth(
+            ToLongBiFunction<Instant, Instant> countInPeriod,
+            BiFunction<String, Long, T> createResponse
+    ) {
+        ZoneId zone = ZoneId.of(preventiveZone);
+        YearMonth currentMonth = YearMonth.now(zone);
+        YearMonth firstMonth = currentMonth.minusMonths(11);
+        List<T> result = new ArrayList<>();
+
+        for (YearMonth month = firstMonth; !month.isAfter(currentMonth); month = month.plusMonths(1)) {
+            Instant fromInclusive = month.atDay(1).atStartOfDay(zone).toInstant();
+            Instant toExclusive = month.plusMonths(1).atDay(1).atStartOfDay(zone).toInstant();
+
+            long count = countInPeriod.applyAsLong(fromInclusive, toExclusive);
+            result.add(createResponse.apply(month.toString(), count));
+        }
+
+        return result;
     }
 }
