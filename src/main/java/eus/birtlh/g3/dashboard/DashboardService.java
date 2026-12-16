@@ -4,10 +4,16 @@ import eus.birtlh.g3.dashboard.dto.*;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
+import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import eus.birtlh.g3.preventive.PreventiveStatus;
+import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
+import eus.birtlh.g3.preventive.repository.PreventivePlanRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.PageRequest;
+import org.springframework.data.domain.Sort;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -16,6 +22,7 @@ import java.time.LocalDate;
 import java.time.YearMonth;
 import java.time.ZoneId;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.EnumSet;
 import java.util.List;
 
@@ -28,6 +35,7 @@ public class DashboardService {
 
     private final PreventiveRepository preventiveRepository;
     private final IncidentRepository incidentRepository;
+    private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
 
     @Value("${preventive.generation.zone}")
     private String preventiveZone;
@@ -135,6 +143,64 @@ public class DashboardService {
         }
 
         return result;
+    }
+
+    /**
+     * Consulta el próximo vencimiento de cada asignación cuyo plan y máquina permiten generar preventivos.
+     * Usa la zona horaria configurada para la generación y separa las asignaciones ya elegibles
+     * de las que podrán generar su próximo preventivo en los seis días naturales siguientes.
+     *
+     * @return las fechas de la previsión y las dos listas, ordenadas por la primera fecha elegible
+     */
+    @Transactional(readOnly = true)
+    public PreventiveGenerationForecastResponse getPreventiveGenerationForecast() {
+        LocalDate from = LocalDate.now(ZoneId.of(preventiveZone));
+        LocalDate to = from.plusDays(6);
+        List<PreventiveGenerationForecastItemResponse> eligibleNow = new ArrayList<>();
+        List<PreventiveGenerationForecastItemResponse> upcoming = new ArrayList<>();
+
+        int pageNumber = 0;
+        Page<PreventivePlanAssignment> assignments;
+
+        do {
+            assignments = preventivePlanAssignmentRepository.findByActive(
+                    true, PageRequest.of(pageNumber, 100, Sort.by("id"))
+            );
+
+            for (PreventivePlanAssignment assignment : assignments) {
+                if (!assignment.isGenerationEnabled()) {
+                    continue;
+                }
+
+                LocalDate eligibleFrom = assignment.firstEligibleGenerationDate();
+                if (eligibleFrom.isAfter(to)) {
+                    continue;
+                }
+
+                PreventiveGenerationForecastItemResponse item = new PreventiveGenerationForecastItemResponse(
+                        assignment.getId(),
+                        assignment.getMachine().getName(),
+                        assignment.getPreventivePlan().getName(),
+                        assignment.getNextDueDate(),
+                        eligibleFrom
+                );
+
+                if (eligibleFrom.isAfter(from)) {
+                    upcoming.add(item);
+                } else {
+                    eligibleNow.add(item);
+                }
+            }
+
+            pageNumber++;
+        } while (assignments.hasNext());
+
+        Comparator<PreventiveGenerationForecastItemResponse> byEligibleDate =
+                Comparator.comparing(PreventiveGenerationForecastItemResponse::eligibleFrom);
+        eligibleNow.sort(byEligibleDate);
+        upcoming.sort(byEligibleDate);
+
+        return new PreventiveGenerationForecastResponse(from, to, eligibleNow, upcoming);
     }
 
     /**

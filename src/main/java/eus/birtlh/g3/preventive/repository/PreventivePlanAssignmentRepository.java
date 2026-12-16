@@ -3,6 +3,7 @@ package eus.birtlh.g3.preventive.repository;
 import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.util.Optional;
@@ -29,12 +30,13 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
     Optional<PreventivePlanAssignment> findByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
 
     /**
-     * Busca las asignaciones preventivas según su estado de activación.
+     * Busca las asignaciones preventivas según su estado de activación y carga el plan y la máquina vinculados.
      *
      * @param active   {@code true} para las asignaciones activas; {@code false} para las inactivas
      * @param pageable configuración de página, tamaño y orden solicitados
      * @return página de asignaciones con el estado solicitado, que puede estar vacía
      */
+    @EntityGraph(attributePaths = {"preventivePlan", "machine"})
     Page<PreventivePlanAssignment> findByActive(Boolean active, Pageable pageable);
 
     /**

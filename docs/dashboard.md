@@ -27,16 +27,21 @@ Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos e
 
 `GET /api/dashboard/admin/incidents/weekly-activity` devuelve al administrador las fechas `from` y `to`, ambas incluidas, y los recuentos de incidencias comunicadas (`reportedCount`) y cerradas (`closedCount`). El periodo abarca hoy y los seis días naturales anteriores en la zona horaria configurada para la generación de preventivos. Una incidencia puede aparecer en ambos recuentos si se comunicó y cerró en ese periodo.
 
+### Previsión de generación de preventivos
+
+`GET /api/dashboard/admin/preventives/generation-forecast` consulta el próximo vencimiento de cada asignación activa con plan y máquina activos. Usa la misma zona horaria y las mismas reglas que el generador. El primer día elegible es el vencimiento menos los días de aviso.
+
+- `eligibleNow` incluye las asignaciones cuya primera fecha elegible es hoy o anterior.
+- `upcoming` incluye las que se vuelven elegibles entre mañana y el sexto día siguiente a hoy.
+
+Ambas listas se ordenan por fecha de elegibilidad y pueden estar vacías. Cada fila identifica la asignación, la máquina y el plan, e indica el vencimiento y el primer día elegible.
+
 ## Previsto
 
 | Vista | Estadísticas |
 |---|---|
-| **Resumen de administración** | Tiempo hasta el cierre, máquinas con más incidencias por periodo y previsión de generación de preventivos. |
+| **Resumen de administración** | Preventivos completados por mes, actividad de preventivos de los últimos siete días, tiempo hasta el cierre de incidencias y máquinas con más incidencias por periodo. |
 | **Cumplimiento preventivo** | Porcentaje de preventivos completados a tiempo, evolución mensual y desglose de los completados tarde y los vencidos pendientes. Filtros por máquina y plan. |
 | **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
 
-### Indicadores por periodo
-
-- **Preventivos que pueden generarse en los próximos siete días.** Calcular el primer día elegible restando los días de aviso al próximo vencimiento. Aplicar las reglas de generación vigentes y distinguir los que ya son elegibles y siguen pendientes de generarse.
-
-**Siguiente paso.** Añadir la previsión de preventivos que pueden generarse en los próximos siete días.
+**Siguiente paso.** Contar los preventivos completados por mes según su fecha de finalización. Después, añadir los recuentos de preventivos generados y completados en los últimos siete días.

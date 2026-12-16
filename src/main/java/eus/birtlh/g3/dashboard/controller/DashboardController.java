@@ -5,6 +5,7 @@ import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.AdminDashboardResponse;
 import eus.birtlh.g3.dashboard.dto.MonthlyClosedIncidentsResponse;
+import eus.birtlh.g3.dashboard.dto.PreventiveGenerationForecastResponse;
 import eus.birtlh.g3.dashboard.dto.WeeklyIncidentActivityResponse;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.media.Content;
@@ -160,6 +161,50 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(activity, "Actividad semanal de incidencias obtenida correctamente.")
+        );
+    }
+
+    /**
+     * Consulta qué asignaciones ya pueden generar su próximo preventivo o podrán hacerlo en los seis días siguientes.
+     *
+     * @return respuesta HTTP 200 con las fechas de la previsión y las asignaciones agrupadas por elegibilidad
+     */
+    @Operation(
+            summary = "Consulta la previsión de generación de preventivos",
+            description = "Permite al administrador consultar el próximo vencimiento de cada asignación activa "
+                    + "con plan y máquina activos. La primera fecha elegible es el vencimiento menos los días de aviso. "
+                    + "La consulta usa la zona horaria configurada para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve las fechas del periodo y dos listas. Una contiene las asignaciones "
+                            + "ya elegibles, incluidas las que se vuelven elegibles hoy, y la otra las que se vuelven "
+                            + "elegibles durante los seis días siguientes. Ambas listas pueden estar vacías."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/preventives/generation-forecast")
+    public ResponseEntity<ApiSuccessResponse<PreventiveGenerationForecastResponse>> getPreventiveGenerationForecast() {
+        PreventiveGenerationForecastResponse forecast = dashboardService.getPreventiveGenerationForecast();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(forecast, "Previsión de generación de preventivos obtenida correctamente.")
         );
     }
 }

@@ -10,6 +10,8 @@
   `GET /api/dashboard/admin/incidents/closed-by-month`. La serie cubre doce meses, incluido el actual.
 - Los administradores pueden consultar las incidencias comunicadas y cerradas en los últimos siete días naturales
   con `GET /api/dashboard/admin/incidents/weekly-activity`.
+- Los administradores pueden consultar qué asignaciones ya pueden generar su próximo preventivo y cuáles podrán hacerlo
+  en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
 
 ### Changed
 

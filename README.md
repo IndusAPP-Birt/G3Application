@@ -17,6 +17,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
 - [Resumen de administración](docs/dashboard.md) mediante `GET /api/dashboard/admin`. Devuelve indicadores de atención, desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.
   La serie de cierres mensuales está disponible en `GET /api/dashboard/admin/incidents/closed-by-month`.
   La actividad de incidencias de los últimos siete días está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
+  La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico
