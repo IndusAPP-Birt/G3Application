@@ -8,14 +8,13 @@
   Incluye indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
 - Los administradores pueden consultar el recuento mensual de incidencias cerradas con
   `GET /api/dashboard/admin/incidents/closed-by-month`. La serie cubre doce meses, incluido el actual.
-- Los administradores pueden consultar las incidencias comunicadas y cerradas en los últimos siete días naturales
-  con `GET /api/dashboard/admin/incidents/weekly-activity`.
+- Los administradores pueden consultar la actividad de incidencias y preventivos con
+  `GET /api/dashboard/admin/incidents/weekly-activity` y `GET /api/dashboard/admin/preventives/weekly-activity`.
+  Ambas consultas muestran la semana laboral actual de lunes a viernes y admiten un rango de fechas inclusivo con `from` y `to`.
 - Los administradores pueden consultar qué asignaciones ya pueden generar su próximo preventivo y cuáles podrán hacerlo
   en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
 - Los administradores pueden consultar el recuento mensual de preventivos completados con
   `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
-- Los administradores pueden consultar los preventivos generados y completados en los últimos siete días naturales
-  con `GET /api/dashboard/admin/preventives/weekly-activity`.
 - Los administradores pueden consultar el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores
   al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`.
 

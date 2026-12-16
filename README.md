@@ -16,10 +16,11 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   Los inspectores pueden consultar por separado las incidencias que comunicaron y las que tienen a su cargo.
 - [Resumen de administración](docs/dashboard.md) mediante `GET /api/dashboard/admin`. Devuelve indicadores de atención, desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.
   La serie de cierres mensuales está disponible en `GET /api/dashboard/admin/incidents/closed-by-month`.
-  La actividad de incidencias de los últimos siete días está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
+  La actividad semanal de incidencias está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
   La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
   La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
-  La actividad de preventivos de los últimos siete días está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.
+  La actividad semanal de preventivos está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.
+  Ambas consultas semanales usan la semana laboral actual de lunes a viernes o el rango indicado con `from` y `to`.
   El cumplimiento por mes de vencimiento está disponible en `GET /api/dashboard/admin/preventives/compliance-by-month`.
 - Notificaciones mediante correo electrónico y Telegram.
 

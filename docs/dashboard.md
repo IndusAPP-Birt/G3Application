@@ -1,61 +1,128 @@
 # Dashboard de mantenimiento
 
-## Disponible
+## Endpoints disponibles
 
-`GET /api/dashboard/admin` devuelve al administrador los indicadores de atención, los desgloses y la carga de trabajo por persona.
+Todos son `GET`, requieren un JWT de administrador y devuelven `200 OK`. Sin un token válido devuelven `401`. Con otro rol devuelven `403`. Los periodos usan la zona horaria configurada para la generación de preventivos.
 
-| Indicador | Qué cuenta |
+| Ruta | Qué devuelve |
 |---|---|
-| Preventivos sin inspector | Preventivos pendientes de asignación. |
-| Preventivos vencidos | Preventivos sin completar cuyo vencimiento es anterior a hoy, según la zona horaria configurada. |
-| Incidencias sin técnico | Incidencias sin cerrar que todavía no tienen técnico asignado. |
-| Incidencias graves pendientes de cierre | Incidencias de gravedad alta o crítica sin cerrar, incluidas las resueltas que esperan revisión. |
+| `/api/dashboard/admin` | Pendientes de atención, desgloses por estado y gravedad, y carga de trabajo por persona. |
+| `/api/dashboard/admin/incidents/closed-by-month` | Incidencias cerradas por mes en los últimos 12 meses, incluido el actual. |
+| `/api/dashboard/admin/incidents/weekly-activity` | Incidencias comunicadas y cerradas en la semana laboral actual o en el rango solicitado. |
+| `/api/dashboard/admin/preventives/generation-forecast` | Próximo preventivo por asignación. Separa los que ya pueden generarse de los que podrán hacerlo en los seis días siguientes. |
+| `/api/dashboard/admin/preventives/completed-by-month` | Preventivos completados por mes en los últimos 12 meses, incluido el actual. |
+| `/api/dashboard/admin/preventives/weekly-activity` | Preventivos generados y completados en la semana laboral actual o en el rango solicitado. |
+| `/api/dashboard/admin/preventives/compliance-by-month` | Cumplimiento en los 12 meses anteriores al actual, agrupado por mes de vencimiento. |
 
-- `data.preventivesByStatus` cuenta los preventivos pendientes de asignar, asignados sin iniciar, en curso y completados. El valor `pending` coincide con `unassignedPreventives`.
-- `data.incidentsByStatus` cuenta las incidencias abiertas, asignadas, en curso, resueltas y cerradas.
-- `data.incidentsBySeverity` cuenta las incidencias sin cerrar por gravedad baja, media, alta y crítica. Incluye las resueltas pendientes de revisión. La suma de `high` y `critical` coincide con `severeIncidentsPendingClosure`.
-- `data.inspectorPreventiveWorkload` cuenta los preventivos asignados sin iniciar y en curso de cada inspector.
-- `data.technicianIncidentWorkload` cuenta las incidencias asignadas sin iniciar y en curso de cada técnico.
+## Periodo de la actividad semanal
 
-Las listas de carga incluyen solo a personas con trabajo en alguno de esos dos estados. Si nadie tiene trabajo asignado sin iniciar o en curso, la lista correspondiente es `[]`.
+Las dos rutas semanales consultan por defecto la semana laboral actual, de lunes a viernes. El sábado y el domingo siguen mostrando ese mismo periodo. Para consultar otras fechas, envía ambos parámetros, por ejemplo `?from=2026-12-12&to=2026-12-14`. El rango personalizado incluye los extremos y los fines de semana.
+
+Enviar una sola fecha, invertir el rango o usar un formato distinto de `AAAA-MM-DD` devuelve `400 Bad Request`.
+
+## Formato de respuesta
+
+Cada respuesta correcta contiene `data`, `message` y `timestamp`. Ejemplo completo de **actividad semanal de incidencias**:
+
+```json
+{
+  "data": {"from": "2026-12-14", "to": "2026-12-18", "reportedCount": 11, "closedCount": 8},
+  "message": "Actividad semanal de incidencias obtenida correctamente.",
+  "timestamp": "2026-12-16T12:00:00Z"
+}
+```
+
+Los ejemplos siguientes muestran el contenido de `data`.
+
+### Resumen de administración
+
+`overduePreventives` cuenta los preventivos sin completar que vencieron antes de hoy. El desglose de gravedad incluye las incidencias sin cerrar, también las resueltas pendientes de revisión. `severeIncidentsPendingClosure` suma las de gravedad alta y crítica. Las listas de carga incluyen a quienes tienen trabajo asignado sin iniciar o en curso.
+
+```json
+{
+  "unassignedPreventives": 10,
+  "overduePreventives": 18,
+  "unassignedIncidents": 3,
+  "severeIncidentsPendingClosure": 6,
+  "preventivesByStatus": {"pending": 10, "assigned": 6, "inProgress": 23, "completed": 2161},
+  "incidentsByStatus": {"open": 3, "assigned": 7, "inProgress": 8, "resolved": 4, "closed": 493},
+  "incidentsBySeverity": {"low": 5, "medium": 11, "high": 3, "critical": 3},
+  "inspectorPreventiveWorkload": [
+    {"inspectorId": 6, "name": "Leire", "lastName": "Etxeberria", "assignedCount": 2, "inProgressCount": 7}
+  ],
+  "technicianIncidentWorkload": [
+    {"technicianId": 5, "name": "Maialen", "lastName": "Sanz", "assignedCount": 1, "inProgressCount": 1}
+  ]
+}
+```
 
 ### Incidencias cerradas por mes
 
-`GET /api/dashboard/admin/incidents/closed-by-month` devuelve al administrador doce meses consecutivos, incluido el actual, del más antiguo al más reciente. Cada fila contiene `month` en formato `AAAA-MM` y `closedCount`. La fecha de cierre se agrupa en la zona horaria configurada para la generación de preventivos. Los meses sin cierres aparecen con valor `0`.
+La serie va del mes más antiguo al actual. Los meses sin cierres muestran `0`. Ejemplo de una fila:
 
-### Actividad de los últimos siete días
-
-`GET /api/dashboard/admin/incidents/weekly-activity` devuelve al administrador las fechas `from` y `to`, ambas incluidas, y los recuentos de incidencias comunicadas (`reportedCount`) y cerradas (`closedCount`). El periodo abarca hoy y los seis días naturales anteriores en la zona horaria configurada para la generación de preventivos. Una incidencia puede aparecer en ambos recuentos si se comunicó y cerró en ese periodo.
+```json
+[{"month": "2026-11", "closedCount": 38}]
+```
 
 ### Previsión de generación de preventivos
 
-`GET /api/dashboard/admin/preventives/generation-forecast` consulta el próximo vencimiento de cada asignación activa con plan y máquina activos. Usa la misma zona horaria y las mismas reglas que el generador. El primer día elegible es el vencimiento menos los días de aviso.
+`eligibleFrom` es el vencimiento menos los días de aviso. La previsión usa el próximo vencimiento de cada asignación activa con plan y máquina activos. `eligibleNow` incluye las que ya pueden generar su próximo preventivo, incluidas las de hoy. `upcoming` abarca de mañana a `to`, incluido. Ambas listas se ordenan por fecha de elegibilidad.
 
-- `eligibleNow` incluye las asignaciones cuya primera fecha elegible es hoy o anterior.
-- `upcoming` incluye las que se vuelven elegibles entre mañana y el sexto día siguiente a hoy.
-
-Ambas listas se ordenan por fecha de elegibilidad y pueden estar vacías. Cada fila identifica la asignación, la máquina y el plan, e indica el vencimiento y el primer día elegible.
+```json
+{
+  "from": "2026-12-16",
+  "to": "2026-12-22",
+  "eligibleNow": [
+    {"assignmentId": 12, "machineName": "Torno CNC 1", "planName": "Revisión de seguridad operativa",
+     "dueDate": "2026-12-19", "eligibleFrom": "2026-12-15"}
+  ],
+  "upcoming": [
+    {"assignmentId": 25, "machineName": "Compresor de tornillo 2", "planName": "Revisión de circuitos de aire y fluido",
+     "dueDate": "2026-12-25", "eligibleFrom": "2026-12-20"}
+  ]
+}
+```
 
 ### Preventivos completados por mes
 
-`GET /api/dashboard/admin/preventives/completed-by-month` devuelve al administrador doce meses consecutivos, incluido el actual, del más antiguo al más reciente. Cada fila contiene `month` en formato `AAAA-MM` y `completedCount`. El recuento usa la fecha de finalización en la zona horaria configurada para la generación de preventivos. Los meses sin finalizaciones aparecen con valor `0`.
+La serie va del mes más antiguo al actual. Agrupa por fecha de finalización y muestra `0` en los meses sin finalizaciones. Ejemplo de una fila:
+
+```json
+[{"month": "2026-11", "completedCount": 158}]
+```
 
 ### Actividad semanal de preventivos
 
-`GET /api/dashboard/admin/preventives/weekly-activity` devuelve al administrador las fechas `from` y `to`, ambas incluidas, y los recuentos de preventivos generados (`generatedCount`) y completados (`completedCount`). El periodo abarca hoy y los seis días naturales anteriores en la zona horaria configurada para la generación de preventivos. Un preventivo puede contar en ambos recuentos si se generó y completó en ese periodo.
+Las fechas son inclusivas. Un preventivo puede sumar en ambos recuentos si se generó y se completó dentro del periodo. El mismo criterio se aplica a la comunicación y al cierre en la actividad de incidencias.
+
+```json
+{"from": "2026-12-14", "to": "2026-12-18", "generatedCount": 11, "completedCount": 9}
+```
 
 ### Cumplimiento preventivo mensual
 
-`GET /api/dashboard/admin/preventives/compliance-by-month` devuelve los doce meses anteriores al actual, en orden cronológico. Para cada mes, agrupa los preventivos según cuándo vencían y muestra el total, cuántos se completaron a tiempo, cuántos tarde y cuántos siguen pendientes.
+Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a tiempo. El porcentaje se expresa de 0 a 100 y es `null` si no hubo vencimientos. Ejemplo de una fila:
 
-Completar un preventivo el mismo día del vencimiento cuenta como hacerlo a tiempo. El porcentaje es la proporción de completados a tiempo sobre el total de vencimientos del mes, expresada de 0 a 100 y redondeada a dos decimales. Si el total es cero, el porcentaje es `null`.
+```json
+[
+  {
+    "month": "2026-11",
+    "dueCount": 160,
+    "completedOnTimeCount": 144,
+    "completedLateCount": 12,
+    "overdueIncompleteCount": 4,
+    "onTimePercentage": 90.00
+  }
+]
+```
 
-## Previsto
+## Pendiente de implementar
 
-| Vista | Estadísticas |
+| Consulta o cambio | Qué se espera |
 |---|---|
-| **Resumen de administración** | Tiempo hasta el cierre de incidencias y máquinas con más incidencias por periodo. |
-| **Cumplimiento preventivo** | Filtros por máquina y plan. |
-| **Mi trabajo** | Preventivos asignados e incidencias a cargo del inspector. Para el técnico, incidencias asignadas por estado y resoluciones rechazadas que requieren una nueva actuación. |
+| Tiempo mediano de cierre de incidencias | Tiempo entre la comunicación y el cierre para las incidencias cerradas en el periodo consultado. |
+| Máquinas con más incidencias | Clasificación por número de incidencias comunicadas por máquina en el periodo consultado. |
+| Mi trabajo | El inspector verá sus preventivos y las incidencias a su cargo. El técnico verá las incidencias que tiene asignadas y las que requieren una nueva actuación tras un rechazo. |
+| Filtros de cumplimiento preventivo | Filtrar el endpoint mensual por máquina y por plan. |
 
-**Siguiente paso.** Añadir el tiempo mediano entre la comunicación y el cierre de las incidencias cerradas en el periodo consultado.
+**Siguiente paso.** Implementar el tiempo mediano de cierre de incidencias.

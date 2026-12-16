@@ -5,18 +5,22 @@ import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.dashboard.DashboardService;
 import eus.birtlh.g3.dashboard.dto.*;
 import io.swagger.v3.oas.annotations.Operation;
+import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.media.Content;
 import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import lombok.RequiredArgsConstructor;
+import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
+import java.time.LocalDate;
 import java.util.List;
 
 /**
@@ -34,7 +38,7 @@ public class DashboardController {
      * Consulta los indicadores operativos de mantenimiento.
      *
      * @return respuesta HTTP 200 con los indicadores de atención, los desgloses por estado y gravedad
-     *         y la carga de trabajo por inspector y técnico
+     * y la carga de trabajo por inspector y técnico
      */
     @Operation(
             summary = "Consulta el resumen de administración",
@@ -119,21 +123,32 @@ public class DashboardController {
     }
 
     /**
-     * Consulta la actividad de incidencias de los últimos siete días naturales, incluido hoy.
+     * Consulta la actividad de incidencias de la semana laboral actual o de un rango de fechas.
      *
+     * @param from fecha inicial inclusiva, opcional si se omiten ambas fechas
+     * @param to   fecha final inclusiva, opcional si se omiten ambas fechas
      * @return respuesta HTTP 200 con las fechas del periodo y los recuentos de incidencias comunicadas y cerradas
      */
     @Operation(
             summary = "Consulta la actividad semanal de incidencias",
-            description = "Permite al administrador consultar las incidencias comunicadas y las cerradas hoy "
-                    + "y durante los seis días naturales anteriores, en la zona horaria configurada "
-                    + "para la generación de preventivos."
+            description = "Consulta las incidencias comunicadas y cerradas en la semana laboral actual, "
+                    + "de lunes a viernes, o en el rango inclusivo indicado con from y to. "
+                    + "Usa la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos. "
                             + "Una incidencia puede contar en ambos si se comunicó y cerró dentro del periodo."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final "
+                            + "o alguna fecha tiene un formato inválido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -153,8 +168,17 @@ public class DashboardController {
             )
     })
     @GetMapping("/admin/incidents/weekly-activity")
-    public ResponseEntity<ApiSuccessResponse<WeeklyIncidentActivityResponse>> getWeeklyIncidentActivity() {
-        WeeklyIncidentActivityResponse activity = dashboardService.getWeeklyIncidentActivity();
+    public ResponseEntity<ApiSuccessResponse<WeeklyIncidentActivityResponse>> getWeeklyIncidentActivity(
+            @Parameter(description = "Fecha inicial incluida, en formato AAAA-MM-DD. Se envía junto con to.",
+                    example = "2026-12-14")
+            @RequestParam(name = "from", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "Fecha final incluida, en formato AAAA-MM-DD. Se envía junto con from.",
+                    example = "2026-12-18")
+            @RequestParam(name = "to", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        WeeklyIncidentActivityResponse activity = dashboardService.getWeeklyIncidentActivity(from, to);
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(activity, "Actividad semanal de incidencias obtenida correctamente.")
@@ -252,21 +276,32 @@ public class DashboardController {
     }
 
     /**
-     * Consulta la actividad de preventivos de los últimos siete días naturales, incluido hoy.
+     * Consulta la actividad de preventivos de la semana laboral actual o de un rango de fechas.
      *
+     * @param from fecha inicial inclusiva, opcional si se omiten ambas fechas
+     * @param to   fecha final inclusiva, opcional si se omiten ambas fechas
      * @return respuesta HTTP 200 con las fechas del periodo y los recuentos de preventivos generados y completados
      */
     @Operation(
             summary = "Consulta la actividad semanal de preventivos",
-            description = "Permite al administrador consultar los preventivos generados y los completados hoy "
-                    + "y durante los seis días naturales anteriores, en la zona horaria configurada "
-                    + "para la generación de preventivos."
+            description = "Consulta los preventivos generados y completados en la semana laboral actual, "
+                    + "de lunes a viernes, o en el rango inclusivo indicado con from y to. "
+                    + "Usa la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
                     description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos. "
                             + "Un preventivo puede contar en ambos si se generó y completó dentro del periodo."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final "
+                            + "o alguna fecha tiene un formato inválido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -286,8 +321,17 @@ public class DashboardController {
             )
     })
     @GetMapping("/admin/preventives/weekly-activity")
-    public ResponseEntity<ApiSuccessResponse<WeeklyPreventiveActivityResponse>> getWeeklyPreventiveActivity() {
-        WeeklyPreventiveActivityResponse activity = dashboardService.getWeeklyPreventiveActivity();
+    public ResponseEntity<ApiSuccessResponse<WeeklyPreventiveActivityResponse>> getWeeklyPreventiveActivity(
+            @Parameter(description = "Fecha inicial incluida, en formato AAAA-MM-DD. Se envía junto con to.",
+                    example = "2026-12-14")
+            @RequestParam(name = "from", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate from,
+            @Parameter(description = "Fecha final incluida, en formato AAAA-MM-DD. Se envía junto con from.",
+                    example = "2026-12-18")
+            @RequestParam(name = "to", required = false)
+            @DateTimeFormat(iso = DateTimeFormat.ISO.DATE) LocalDate to
+    ) {
+        WeeklyPreventiveActivityResponse activity = dashboardService.getWeeklyPreventiveActivity(from, to);
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(activity, "Actividad semanal de preventivos obtenida correctamente.")

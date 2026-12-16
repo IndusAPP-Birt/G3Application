@@ -1,6 +1,7 @@
 package eus.birtlh.g3.dashboard;
 
 import eus.birtlh.g3.dashboard.dto.*;
+import eus.birtlh.g3.dashboard.exception.InvalidDashboardDateRangeException;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
@@ -18,10 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.math.BigDecimal;
 import java.math.RoundingMode;
-import java.time.Instant;
-import java.time.LocalDate;
-import java.time.YearMonth;
-import java.time.ZoneId;
+import java.time.*;
+import java.time.temporal.TemporalAdjusters;
 import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.EnumSet;
@@ -229,53 +228,47 @@ public class DashboardService {
     }
 
     /**
-     * Cuenta las incidencias comunicadas y cerradas hoy y durante los seis días naturales anteriores.
-     * Usa la zona horaria configurada para la generación de preventivos.
+     * Cuenta las incidencias comunicadas y cerradas en la semana laboral actual o en el rango solicitado.
      *
+     * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral
+     * @param to   fecha final incluida o {@code null} junto con {@code from} para usar la semana laboral
      * @return las fechas inicial y final, ambas incluidas, y los dos recuentos del periodo
+     * @throws InvalidDashboardDateRangeException si se indica una sola fecha o el rango está invertido
      */
     @Transactional(readOnly = true)
-    public WeeklyIncidentActivityResponse getWeeklyIncidentActivity() {
-        ZoneId zone = ZoneId.of(preventiveZone);
-        LocalDate to = LocalDate.now(zone);
-        LocalDate from = to.minusDays(6);
-
-        Instant fromInclusive = from.atStartOfDay(zone).toInstant();
-        Instant toExclusive = to.plusDays(1).atStartOfDay(zone).toInstant();
+    public WeeklyIncidentActivityResponse getWeeklyIncidentActivity(LocalDate from, LocalDate to) {
+        ActivityPeriod period = resolveActivityPeriod(from, to);
 
         long reportedCount = incidentRepository.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                fromInclusive, toExclusive
+                period.fromInclusive(), period.toExclusive()
         );
         long closedCount = incidentRepository.countByClosedAtGreaterThanEqualAndClosedAtLessThan(
-                fromInclusive, toExclusive
+                period.fromInclusive(), period.toExclusive()
         );
 
-        return new WeeklyIncidentActivityResponse(from, to, reportedCount, closedCount);
+        return new WeeklyIncidentActivityResponse(period.from(), period.to(), reportedCount, closedCount);
     }
 
     /**
-     * Cuenta los preventivos generados y completados hoy y durante los seis días naturales anteriores.
-     * Usa la zona horaria configurada para la generación de preventivos.
+     * Cuenta los preventivos generados y completados en la semana laboral actual o en el rango solicitado.
      *
+     * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral
+     * @param to   fecha final incluida o {@code null} junto con {@code from} para usar la semana laboral
      * @return las fechas inicial y final, ambas incluidas, y los dos recuentos del periodo
+     * @throws InvalidDashboardDateRangeException si se indica una sola fecha o el rango está invertido
      */
     @Transactional(readOnly = true)
-    public WeeklyPreventiveActivityResponse getWeeklyPreventiveActivity() {
-        ZoneId zone = ZoneId.of(preventiveZone);
-        LocalDate to = LocalDate.now(zone);
-        LocalDate from = to.minusDays(6);
-
-        Instant fromInclusive = from.atStartOfDay(zone).toInstant();
-        Instant toExclusive = to.plusDays(1).atStartOfDay(zone).toInstant();
+    public WeeklyPreventiveActivityResponse getWeeklyPreventiveActivity(LocalDate from, LocalDate to) {
+        ActivityPeriod period = resolveActivityPeriod(from, to);
 
         long generatedCount = preventiveRepository.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                fromInclusive, toExclusive
+                period.fromInclusive(), period.toExclusive()
         );
         long completedCount = preventiveRepository.countByCompletedAtGreaterThanEqualAndCompletedAtLessThan(
-                fromInclusive, toExclusive
+                period.fromInclusive(), period.toExclusive()
         );
 
-        return new WeeklyPreventiveActivityResponse(from, to, generatedCount, completedCount);
+        return new WeeklyPreventiveActivityResponse(period.from(), period.to(), generatedCount, completedCount);
     }
 
     /**
@@ -365,6 +358,58 @@ public class DashboardService {
                 completedLateCount,
                 overdueIncompleteCount,
                 onTimePercentage
+        );
+    }
+
+    /**
+     * Contiene las fechas que devuelve la API y los instantes que delimitan las consultas.
+     *
+     * @param from          fecha inicial incluida
+     * @param to            fecha final incluida
+     * @param fromInclusive inicio del primer día en la zona horaria configurada
+     * @param toExclusive   inicio del día posterior a la fecha final en la zona horaria configurada
+     */
+    private record ActivityPeriod(
+            LocalDate from,
+            LocalDate to,
+            Instant fromInclusive,
+            Instant toExclusive
+    ) {
+    }
+
+    /**
+     * Obtiene los límites del rango solicitado o de la semana laboral actual, de lunes a viernes.
+     * Usa la zona horaria configurada para la generación de preventivos.
+     *
+     * @param from fecha inicial incluida o {@code null} si se omiten ambas fechas
+     * @param to   fecha final incluida o {@code null} si se omiten ambas fechas
+     * @return el periodo con sus fechas e instantes límite
+     * @throws InvalidDashboardDateRangeException si se indica una sola fecha o el rango está invertido
+     */
+    private ActivityPeriod resolveActivityPeriod(LocalDate from, LocalDate to) {
+        if ((from == null) != (to == null)) {
+            throw new InvalidDashboardDateRangeException(
+                    "Indica las dos fechas del periodo: from y to."
+            );
+        }
+
+        ZoneId zone = ZoneId.of(preventiveZone);
+        if (from == null) {
+            from = LocalDate.now(zone).with(TemporalAdjusters.previousOrSame(DayOfWeek.MONDAY));
+            to = from.plusDays(4);
+        }
+
+        if (from.isAfter(to)) {
+            throw new InvalidDashboardDateRangeException(
+                    "La fecha inicial debe ser anterior o igual a la fecha final."
+            );
+        }
+
+        return new ActivityPeriod(
+                from,
+                to,
+                from.atStartOfDay(zone).toInstant(),
+                to.plusDays(1).atStartOfDay(zone).toInstant()
         );
     }
 }

@@ -2,6 +2,7 @@ package eus.birtlh.g3.common.exception;
 
 import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
+import eus.birtlh.g3.dashboard.exception.InvalidDashboardDateRangeException;
 import eus.birtlh.g3.incident.exception.*;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
@@ -155,6 +156,20 @@ public class GlobalExceptionHandler {
     @ExceptionHandler(InvalidPreventiveDateRangeException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidPreventiveDateRangeException(
             InvalidPreventiveDateRangeException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 400 cuando falta una fecha del periodo del dashboard o el rango está invertido.
+     *
+     * @param ex excepción que identifica el motivo del rechazo
+     * @return respuesta de error con estado HTTP 400 y el motivo
+     */
+    @ExceptionHandler(InvalidDashboardDateRangeException.class)
+    public ResponseEntity<ApiErrorResponse> handleInvalidDashboardDateRangeException(
+            InvalidDashboardDateRangeException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));

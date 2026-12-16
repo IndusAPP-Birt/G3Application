@@ -68,10 +68,80 @@
         {
           "name": "Consultar resumen de administración",
           "request": {
-            "description": "Usa el JWT de administrador. Devuelve HTTP 200 con cuatro recuentos en data: unassignedPreventives, overduePreventives, unassignedIncidents y severeIncidentsPendingClosure. Devuelve HTTP 401 sin un JWT válido y HTTP 403 con un JWT de inspector o técnico.",
+            "description": "Usa el JWT de administrador. Devuelve en data los indicadores de atención, los desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.",
             "method": "GET",
             "header": [],
             "url": "{{baseUrl}}/api/dashboard/admin"
+          }
+        },
+        {
+          "name": "Consultar incidencias cerradas por mes",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve doce meses consecutivos, incluido el actual, con month y closedCount. Los meses sin cierres muestran cero.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/incidents/closed-by-month"
+          }
+        },
+        {
+          "name": "Consultar actividad semanal de incidencias",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, reportedCount y closedCount para la semana laboral actual, de lunes a viernes. Para consultar otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/weekly-activity",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "weekly-activity"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar previsión de generación de preventivos",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve las asignaciones ya elegibles en eligibleNow y las que se vuelven elegibles durante los seis días siguientes en upcoming.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/preventives/generation-forecast"
+          }
+        },
+        {
+          "name": "Consultar preventivos completados por mes",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve doce meses consecutivos, incluido el actual, con month y completedCount. Los meses sin finalizaciones muestran cero.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/preventives/completed-by-month"
+          }
+        },
+        {
+          "name": "Consultar actividad semanal de preventivos",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, generatedCount y completedCount para la semana laboral actual, de lunes a viernes. Para consultar otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/preventives/weekly-activity",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "preventives", "weekly-activity"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar cumplimiento preventivo mensual",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve el cumplimiento por mes de vencimiento para los doce meses anteriores al actual. En los meses sin vencimientos, onTimePercentage es null.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/preventives/compliance-by-month"
           }
         }
       ]
