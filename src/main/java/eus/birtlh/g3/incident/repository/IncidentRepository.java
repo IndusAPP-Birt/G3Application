@@ -129,6 +129,18 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     long countByClosedAtGreaterThanEqualAndClosedAtLessThan(Instant fromInclusive, Instant toExclusive);
 
     /**
+     * Busca las fechas de comunicación y cierre de las incidencias cerradas en el periodo indicado.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return una fila por incidencia cerrada en el periodo
+     */
+    List<IncidentClosureTimeRow> findByClosedAtGreaterThanEqualAndClosedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
+
+    /**
      * Cuenta las incidencias según la fecha en que se comunicaron.
      *
      * @param fromInclusive inicio del periodo, incluido
@@ -196,5 +208,13 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
         String getLastName();
         long getAssignedCount();
         long getInProgressCount();
+    }
+
+    /**
+     * Contiene las fechas de comunicación y cierre de una incidencia cerrada.
+     */
+    interface IncidentClosureTimeRow {
+        Instant getCreatedAt();
+        Instant getClosedAt();
     }
 }

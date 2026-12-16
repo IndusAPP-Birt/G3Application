@@ -250,6 +250,44 @@ public class DashboardService {
     }
 
     /**
+     * Calcula la mediana del tiempo transcurrido entre la comunicación y el cierre de las incidencias cerradas en el periodo.
+     * Si hay un número par de cierres, promedia las dos duraciones centrales.
+     *
+     * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral
+     * @param to   fecha final incluida o {@code null} junto con {@code from} para usar la semana laboral
+     * @return las fechas, el número de cierres y la mediana en minutos, nula si no hubo cierres
+     * @throws InvalidDashboardDateRangeException si se indica una sola fecha o el rango está invertido
+     */
+    @Transactional(readOnly = true)
+    public IncidentClosureTimeResponse getIncidentClosureTime(LocalDate from, LocalDate to) {
+        ActivityPeriod period = resolveActivityPeriod(from, to);
+
+        long[] durationsInMillis = incidentRepository
+                .findByClosedAtGreaterThanEqualAndClosedAtLessThan(
+                        period.fromInclusive(), period.toExclusive()
+                )
+                .stream()
+                .mapToLong(row -> Duration.between(row.getCreatedAt(), row.getClosedAt()).toMillis())
+                .sorted()
+                .toArray();
+
+        int closedCount = durationsInMillis.length;
+        BigDecimal medianMinutes = null;
+
+        if (closedCount > 0) {
+            long lowerMiddle = durationsInMillis[(closedCount - 1) / 2];
+            long upperMiddle = durationsInMillis[closedCount / 2];
+
+            medianMinutes = BigDecimal.valueOf(lowerMiddle)
+                    .add(BigDecimal.valueOf(upperMiddle))
+                    .divide(BigDecimal.valueOf(2))
+                    .divide(BigDecimal.valueOf(60_000), 2, RoundingMode.HALF_UP);
+        }
+
+        return new IncidentClosureTimeResponse(period.from(), period.to(), closedCount, medianMinutes);
+    }
+
+    /**
      * Cuenta los preventivos generados y completados en la semana laboral actual o en el rango solicitado.
      *
      * @param from fecha inicial incluida o {@code null} junto con {@code to} para usar la semana laboral

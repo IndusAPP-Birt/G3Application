@@ -101,6 +101,23 @@
           }
         },
         {
+          "name": "Consultar tiempo mediano de cierre de incidencias",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, closedCount y medianMinutes de las incidencias cerradas en la semana laboral actual, de lunes a viernes. Si no hubo cierres, medianMinutes es null. Para otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/closure-time",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "closure-time"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
           "name": "Consultar previsión de generación de preventivos",
           "request": {
             "description": "Usa el JWT de administrador. Devuelve las asignaciones ya elegibles en eligibleNow y las que se vuelven elegibles durante los seis días siguientes en upcoming.",
