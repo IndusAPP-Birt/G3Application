@@ -14,6 +14,8 @@
   en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
 - Los administradores pueden consultar el recuento mensual de preventivos completados con
   `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
+- Los administradores pueden consultar los preventivos generados y completados en los últimos siete días naturales
+  con `GET /api/dashboard/admin/preventives/weekly-activity`.
 
 ### Changed
 

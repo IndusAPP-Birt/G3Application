@@ -107,6 +107,18 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     );
 
     /**
+     * Cuenta los preventivos según la fecha en que se generaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de preventivos generados en el periodo
+     */
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
+
+    /**
      * Busca los preventivos asignados a un inspector.
      *
      * @param inspectorId ID del inspector con el que filtrar

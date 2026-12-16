@@ -19,6 +19,7 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   La actividad de incidencias de los últimos siete días está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
   La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
   La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
+  La actividad de preventivos de los últimos siete días está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico

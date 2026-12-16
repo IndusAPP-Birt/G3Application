@@ -250,5 +250,48 @@ public class DashboardController {
                 )
         );
     }
+
+    /**
+     * Consulta la actividad de preventivos de los últimos siete días naturales, incluido hoy.
+     *
+     * @return respuesta HTTP 200 con las fechas del periodo y los recuentos de preventivos generados y completados
+     */
+    @Operation(
+            summary = "Consulta la actividad semanal de preventivos",
+            description = "Permite al administrador consultar los preventivos generados y los completados hoy "
+                    + "y durante los seis días naturales anteriores, en la zona horaria configurada "
+                    + "para la generación de preventivos."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos. "
+                            + "Un preventivo puede contar en ambos si se generó y completó dentro del periodo."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/preventives/weekly-activity")
+    public ResponseEntity<ApiSuccessResponse<WeeklyPreventiveActivityResponse>> getWeeklyPreventiveActivity() {
+        WeeklyPreventiveActivityResponse activity = dashboardService.getWeeklyPreventiveActivity();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(activity, "Actividad semanal de preventivos obtenida correctamente.")
+        );
+    }
 }
 
