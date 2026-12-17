@@ -20,7 +20,7 @@
 - Los administradores pueden consultar el recuento mensual de preventivos completados con
   `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
 - Los administradores pueden consultar el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores
-  al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`.
+  al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`, con filtros opcionales por máquina y plan.
 - Los inspectores y técnicos de mantenimiento pueden consultar **Mi trabajo** con `GET /api/dashboard/me`.
   La respuesta incluye los recuentos del usuario autenticado según su rol.
 

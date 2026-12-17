@@ -181,10 +181,18 @@
         {
           "name": "Consultar cumplimiento preventivo mensual",
           "request": {
-            "description": "Usa el JWT de administrador. Devuelve el cumplimiento por mes de vencimiento para los doce meses anteriores al actual. En los meses sin vencimientos, onTimePercentage es null.",
+            "description": "Usa el JWT de administrador. Devuelve el cumplimiento por mes de vencimiento para los doce meses anteriores al actual. En Params puedes habilitar machineId, preventivePlanId o ambos. Si habilitas los dos, solo cuentan los preventivos que coinciden con ambos filtros. En los meses sin vencimientos, los recuentos son cero y onTimePercentage es null.",
             "method": "GET",
             "header": [],
-            "url": "{{baseUrl}}/api/dashboard/admin/preventives/compliance-by-month"
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/preventives/compliance-by-month",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "preventives", "compliance-by-month"],
+              "query": [
+                {"key": "machineId", "value": "{{machineId}}", "description": "ID de la máquina, mayor que cero.", "disabled": true},
+                {"key": "preventivePlanId", "value": "{{preventivePlanId}}", "description": "ID del plan preventivo, mayor que cero.", "disabled": true}
+              ]
+            }
           }
         }
       ]

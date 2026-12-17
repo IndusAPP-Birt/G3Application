@@ -173,20 +173,24 @@ public class DashboardService {
     }
 
     /**
-     * Calcula el cumplimiento de los preventivos con vencimiento en los doce meses anteriores al actual.
-     * Compara la fecha de finalización con la de vencimiento en la zona horaria configurada para la generación.
+     * Calcula el cumplimiento de los doce meses anteriores al actual con los filtros de máquina y plan indicados.
      *
+     * @param machineId        ID de la máquina o {@code null} para consultar todas
+     * @param preventivePlanId ID del plan preventivo o {@code null} para consultar todos
      * @return los recuentos y porcentajes en orden cronológico, incluidos los meses sin vencimientos
      */
     @Transactional(readOnly = true)
-    public List<MonthlyPreventiveComplianceResponse> getMonthlyPreventiveCompliance() {
+    public List<MonthlyPreventiveComplianceResponse> getMonthlyPreventiveCompliance(
+            Long machineId,
+            Long preventivePlanId
+    ) {
         ZoneId zone = ZoneId.of(preventiveZone);
         YearMonth lastMonth = YearMonth.now(zone).minusMonths(1);
         YearMonth firstMonth = lastMonth.minusMonths(11);
         List<MonthlyPreventiveComplianceResponse> result = new ArrayList<>();
 
         for (YearMonth month = firstMonth; !month.isAfter(lastMonth); month = month.plusMonths(1)) {
-            result.add(calculatePreventiveCompliance(month, zone));
+            result.add(calculatePreventiveCompliance(month, zone, machineId, preventivePlanId));
         }
 
         return result;
@@ -463,16 +467,23 @@ public class DashboardService {
      * Clasifica los preventivos que vencían en el mes según su fecha de finalización.
      * Completar un preventivo el día del vencimiento cuenta como hacerlo a tiempo.
      *
-     * @param month mes de vencimiento, ya terminado
-     * @param zone  zona horaria en la que se interpreta la fecha de finalización
+     * @param month            mes de vencimiento, ya terminado
+     * @param zone             zona horaria en la que se interpreta la fecha de finalización
+     * @param machineId        ID de la máquina o {@code null} para consultar todas
+     * @param preventivePlanId ID del plan preventivo o {@code null} para consultar todos
      * @return recuentos del mes y porcentaje a tiempo, redondeado a dos decimales o nulo si no hubo vencimientos
      */
-    private MonthlyPreventiveComplianceResponse calculatePreventiveCompliance(YearMonth month, ZoneId zone) {
+    private MonthlyPreventiveComplianceResponse calculatePreventiveCompliance(
+            YearMonth month,
+            ZoneId zone,
+            Long machineId,
+            Long preventivePlanId
+    ) {
         LocalDate fromInclusive = month.atDay(1);
         LocalDate toExclusive = month.plusMonths(1).atDay(1);
 
         List<PreventiveRepository.PreventiveComplianceRow> preventives = preventiveRepository
-                .findByDueDateGreaterThanEqualAndDueDateLessThan(fromInclusive, toExclusive);
+                .findForMonthlyCompliance(fromInclusive, toExclusive, machineId, preventivePlanId);
 
         long dueCount = preventives.size();
         long completedOnTimeCount = 0;

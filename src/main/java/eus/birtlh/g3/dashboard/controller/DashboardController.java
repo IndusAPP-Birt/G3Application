@@ -12,6 +12,7 @@ import io.swagger.v3.oas.annotations.media.Schema;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
+import jakarta.validation.constraints.Positive;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.MediaType;
@@ -517,14 +518,17 @@ public class DashboardController {
     }
 
     /**
-     * Consulta el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores al actual.
+     * Consulta el cumplimiento preventivo por mes de vencimiento, con filtros opcionales por máquina y plan.
      *
+     * @param machineId        ID de la máquina que se desea consultar, opcional
+     * @param preventivePlanId ID del plan preventivo que se desea consultar, opcional
      * @return respuesta HTTP 200 con doce filas en orden cronológico, con los recuentos y el porcentaje a tiempo
      */
     @Operation(
             summary = "Consulta el cumplimiento preventivo mensual",
             description = "Permite al administrador consultar los preventivos que vencían en los doce meses anteriores "
-                    + "al actual. Se considera completado a tiempo el que finalizó el día del vencimiento o antes, "
+                    + "al actual. Puede filtrar por máquina, por plan preventivo o por ambos a la vez. "
+                    + "Se considera completado a tiempo el que finalizó el día del vencimiento o antes, "
                     + "según la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(value = {
@@ -532,7 +536,16 @@ public class DashboardController {
                     responseCode = "200",
                     description = "Devuelve doce filas en orden cronológico. Cada fila incluye el total de vencimientos, "
                             + "los completados a tiempo, los completados tarde, los vencidos sin completar "
-                            + "y el porcentaje a tiempo. El porcentaje es nulo en los meses sin vencimientos."
+                            + "y el porcentaje a tiempo. Si los filtros no dejan vencimientos en un mes, "
+                            + "sus recuentos son cero y el porcentaje es nulo."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Algún ID tiene un formato inválido o es menor o igual a cero.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -552,9 +565,16 @@ public class DashboardController {
             )
     })
     @GetMapping("/admin/preventives/compliance-by-month")
-    public ResponseEntity<ApiSuccessResponse<List<MonthlyPreventiveComplianceResponse>>> getMonthlyPreventiveCompliance() {
+    public ResponseEntity<ApiSuccessResponse<List<MonthlyPreventiveComplianceResponse>>> getMonthlyPreventiveCompliance(
+            @Parameter(description = "ID de la máquina. Debe ser mayor que cero.", example = "1")
+            @RequestParam(name = "machineId", required = false)
+            @Positive(message = "El ID debe ser mayor que cero.") Long machineId,
+            @Parameter(description = "ID del plan preventivo. Debe ser mayor que cero.", example = "1")
+            @RequestParam(name = "preventivePlanId", required = false)
+            @Positive(message = "El ID debe ser mayor que cero.") Long preventivePlanId
+    ) {
         List<MonthlyPreventiveComplianceResponse> monthlyCompliance =
-                dashboardService.getMonthlyPreventiveCompliance();
+                dashboardService.getMonthlyPreventiveCompliance(machineId, preventivePlanId);
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(

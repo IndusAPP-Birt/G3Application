@@ -15,7 +15,7 @@ Todos son `GET` y requieren un JWT válido. Las rutas bajo `/api/dashboard/admin
 | `/api/dashboard/admin/preventives/generation-forecast` | Próximo preventivo por asignación. Separa los que ya pueden generarse de los que podrán hacerlo en los seis días siguientes. |
 | `/api/dashboard/admin/preventives/completed-by-month` | Preventivos completados por mes en los últimos 12 meses, incluido el actual. |
 | `/api/dashboard/admin/preventives/weekly-activity` | Preventivos generados y completados en la semana laboral actual o en el rango solicitado. |
-| `/api/dashboard/admin/preventives/compliance-by-month` | Cumplimiento en los 12 meses anteriores al actual, agrupado por mes de vencimiento. |
+| `/api/dashboard/admin/preventives/compliance-by-month` | Cumplimiento por mes de vencimiento en los 12 meses anteriores al actual, con filtros opcionales por máquina y plan. |
 
 ## Consultas con rango de fechas
 
@@ -161,7 +161,9 @@ Las fechas son inclusivas. Un preventivo puede sumar en ambos recuentos si se ge
 
 ### Cumplimiento preventivo mensual
 
-Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a tiempo. El porcentaje se expresa de 0 a 100 y es `null` si no hubo vencimientos. Ejemplo de una fila:
+Los filtros `machineId` y `preventivePlanId` son opcionales y deben ser ID mayores que cero. Si se envían los dos, se aplican juntos. Por ejemplo, `?machineId=1&preventivePlanId=1`. Un ID con formato inválido o menor o igual a cero devuelve `400 Bad Request`.
+
+Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a tiempo. Si en un mes no hay vencimientos que coincidan con los filtros, sus recuentos son `0` y el porcentaje es `null`. Ejemplo de una fila:
 
 ```json
 [
@@ -178,8 +180,4 @@ Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a 
 
 ## Pendiente de implementar
 
-| Consulta o cambio | Qué se espera |
-|---|---|
-| Filtros de cumplimiento preventivo | Filtrar el endpoint mensual por máquina y por plan. |
-
-**Siguiente paso.** Añadir los filtros por máquina y por plan al cumplimiento preventivo mensual.
+Integrar las vistas de administración, cumplimiento preventivo y Mi trabajo en la interfaz.

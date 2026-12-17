@@ -180,15 +180,29 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     Page<Preventive> findByDueDateBetween(LocalDate from, LocalDate to, Pageable pageable);
 
     /**
-     * Busca las fechas de vencimiento y finalización de los preventivos que vencían en el periodo indicado.
+     * Obtiene las fechas de vencimiento y finalización de los preventivos del periodo que cumplen los filtros indicados.
      *
-     * @param fromInclusive fecha inicial del periodo, incluida
-     * @param toExclusive   fecha final del periodo, excluida
-     * @return una fila por preventivo con vencimiento en el periodo
+     * @param fromInclusive    fecha inicial del periodo, incluida
+     * @param toExclusive      fecha final del periodo, excluida
+     * @param machineId        ID de la máquina o {@code null} para consultar todas
+     * @param preventivePlanId ID del plan preventivo o {@code null} para consultar todos
+     * @return una fila por preventivo con vencimiento en el periodo y que coincide con los filtros
      */
-    List<PreventiveComplianceRow> findByDueDateGreaterThanEqualAndDueDateLessThan(
-            LocalDate fromInclusive,
-            LocalDate toExclusive
+    @Query("""
+        select preventive.dueDate as dueDate,
+               preventive.completedAt as completedAt
+        from Preventive preventive
+        join preventive.preventivePlanAssignment assignment
+        where preventive.dueDate >= :fromInclusive
+          and preventive.dueDate < :toExclusive
+          and (:machineId is null or assignment.machine.id = :machineId)
+          and (:preventivePlanId is null or assignment.preventivePlan.id = :preventivePlanId)
+        """)
+    List<PreventiveComplianceRow> findForMonthlyCompliance(
+            @Param("fromInclusive") LocalDate fromInclusive,
+            @Param("toExclusive") LocalDate toExclusive,
+            @Param("machineId") Long machineId,
+            @Param("preventivePlanId") Long preventivePlanId
     );
 
     /**
