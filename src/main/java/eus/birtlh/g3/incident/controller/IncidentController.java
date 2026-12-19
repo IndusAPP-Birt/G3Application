@@ -659,26 +659,28 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una página de incidencias a cargo del inspector autenticado.
+     * Obtiene una página de incidencias a cargo del inspector autenticado con un filtro opcional por estado.
      *
-     * @param page número de página. La primera página es la 0.
-     * @param size número de incidencias por página
-     * @param jwt  token JWT del inspector autenticado
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de incidencias por página
+     * @param status estado por el que filtrar, o nulo para consultar todos los estados
+     * @param jwt    JWT del inspector autenticado
      * @return respuesta HTTP 200 con la página de incidencias
      */
     @Operation(
             summary = "Obtiene las incidencias a cargo del inspector autenticado",
-            description = "Filtra por el inspector responsable vigente, identificado mediante el JWT. "
-                    + "Incluye incidencias de cualquier estado y las ordena por ID ascendente."
+            description = "Consulta las incidencias cuyo responsable vigente es el inspector autenticado. "
+                    + "El filtro de estado se aplica antes de paginar. Si se omite, se incluyen todos los estados. "
+                    + "Las incidencias se ordenan por ID ascendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve una página de incidencias, que puede estar vacía."
+                    description = "Devuelve una página de incidencias que cumplen el filtro, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los parámetros de paginación no son válidos."
+                    description = "El estado indicado o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -723,6 +725,13 @@ public class IncidentController {
             )
             int size,
 
+            @Parameter(
+                    description = "Estado por el que filtrar las incidencias. Si se omite, se incluyen todos los estados.",
+                    example = "RESOLVED"
+            )
+            @RequestParam(name = "status", required = false)
+            IncidentStatus status,
+
             @AuthenticationPrincipal
             Jwt jwt
     ) {
@@ -731,7 +740,8 @@ public class IncidentController {
                         incidentService.getIncidentsByResponsibleInspectorEmail(
                                 page,
                                 size,
-                                jwt.getSubject()
+                                jwt.getSubject(),
+                                status
                         ),
                         "Incidencias obtenidas correctamente."
                 )

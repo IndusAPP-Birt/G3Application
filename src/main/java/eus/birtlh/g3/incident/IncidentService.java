@@ -370,7 +370,7 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene una página de incidencias a cargo del inspector indicado, ordenada por ID ascendente.
+     * Obtiene las incidencias a cargo del inspector indicado, ordenadas por ID ascendente.
      *
      * @param page           número de página. La primera página es la 0.
      * @param size           número de incidencias por página
@@ -383,10 +383,30 @@ public class IncidentService {
             int size,
             String inspectorEmail
     ) {
-        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmail(
-                inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").ascending())
-        );
+        return getIncidentsByResponsibleInspectorEmail(page, size, inspectorEmail, null);
+    }
+
+    /**
+     * Obtiene las incidencias a cargo del inspector indicado y aplica el filtro de estado antes de paginar.
+     *
+     * @param page           número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param status         estado por el que filtrar, o nulo para consultar todos los estados
+     * @return página de incidencias ordenada por ID ascendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
+            int page,
+            int size,
+            String inspectorEmail,
+            IncidentStatus status
+    ) {
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").ascending());
+
+        Page<Incident> incidents = status == null
+                ? incidentRepository.findByResponsibleInspectorEmail(inspectorEmail, pageRequest)
+                : incidentRepository.findByResponsibleInspectorEmailAndStatus(inspectorEmail, status, pageRequest);
 
         return new PageResponse<>(
                 incidents.getContent()

@@ -129,6 +129,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByResponsibleInspectorEmail(String responsibleInspectorEmail, Pageable pageable);
 
     /**
+     * Busca las incidencias del inspector responsable vigente con el estado indicado.
+     *
+     * @param responsibleInspectorEmail correo electrónico del inspector responsable
+     * @param status                    estado por el que filtrar
+     * @param pageable                  configuración de página y ordenación solicitada
+     * @return página de incidencias que cumplen ambos criterios, que puede estar vacía
+     */
+    Page<Incident> findByResponsibleInspectorEmailAndStatus(
+            String responsibleInspectorEmail,
+            IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
      * Cuenta las incidencias a cargo del inspector responsable con el estado indicado.
      *
      * @param email  correo electrónico del inspector responsable actual
