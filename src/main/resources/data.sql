@@ -374,9 +374,12 @@ SELECT 'INC' || LPAD(CAST(history_no AS VARCHAR), 7, '0'), preventive_id, findin
 FROM seed_incident_history
 ORDER BY reported_at, history_no;
 
-INSERT INTO incident_actions (incident_action_code, incident_id, work_performed, performed_by_technician_id, created_at)
+INSERT INTO incident_actions (
+    incident_action_code, incident_id, action_type, work_performed, recorded_by_id, created_at
+)
 SELECT 'ACT' || LPAD(CAST(history.history_no * 10 + action.action_no AS VARCHAR), 7, '0'),
        incident.id,
+       'WORK_PERFORMED',
        CASE action.action_no
            WHEN 1 THEN 'Se reprodujo el fallo y se identificó el componente afectado. Se preparó la intervención.'
            WHEN 2 THEN history.repair

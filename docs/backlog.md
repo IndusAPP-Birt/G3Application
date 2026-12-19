@@ -37,6 +37,6 @@
 
 | Tarea | Alcance |
 |---|---|
-| Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación posterior al rechazo. Solo se conserva el rechazo vigente. |
+| Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación de trabajo posterior al rechazo. Cada rechazo se conserva en el historial con un código `REJ`, el motivo, el inspector y la fecha. |
 | Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. |
 | Generación manual de preventivos | `POST /api/preventives/generate` permite al administrador generar los preventivos elegibles sin esperar al cron. Aplica las mismas reglas de generación y devuelve el recuento en `data.generatedCount`. |

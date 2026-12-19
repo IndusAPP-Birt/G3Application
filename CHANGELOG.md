@@ -23,6 +23,8 @@
   al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`, con filtros opcionales por máquina y plan.
 - Los inspectores y técnicos de mantenimiento pueden consultar **Mi trabajo** con `GET /api/dashboard/me`.
   La respuesta incluye los recuentos del usuario autenticado según su rol.
+- Cada rechazo de resolución queda en el historial de la incidencia con un código `REJ`, el motivo, el inspector
+  responsable y la fecha. Se puede consultar desde el detalle o mediante los endpoints de actuaciones.
 
 ### Changed
 

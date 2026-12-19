@@ -1,6 +1,7 @@
 package eus.birtlh.g3.incident.repository;
 
 import eus.birtlh.g3.incident.IncidentAction;
+import eus.birtlh.g3.incident.IncidentActionType;
 import org.springframework.data.jpa.repository.JpaRepository;
 
 import java.time.Instant;
@@ -8,26 +9,32 @@ import java.util.List;
 import java.util.Optional;
 
 /**
- * Repositorio de persistencia para las actuaciones registradas en incidencias.
+ * Repositorio de actuaciones de trabajo y rechazos de resolución de incidencias.
  */
 public interface IncidentActionRepository extends JpaRepository<IncidentAction, Long> {
 
     /**
-     * Comprueba si una incidencia tiene al menos una actuación registrada.
-     *
-     * @param incidentId ID de la incidencia consultada
-     * @return {@code true} si existe alguna actuación asociada y {@code false} en caso contrario
-     */
-    boolean existsByIncidentId(Long incidentId);
-
-    /**
-     * Comprueba si la incidencia tiene una actuación registrada estrictamente después del instante indicado.
+     * Comprueba si la incidencia tiene una entrada del tipo indicado.
      *
      * @param incidentId ID de la incidencia
-     * @param after      instante excluido a partir del cual se buscan actuaciones
-     * @return {@code true} si existe una actuación posterior
+     * @param type       tipo de entrada buscado
+     * @return {@code true} si existe una entrada de ese tipo en la incidencia
      */
-    boolean existsByIncidentIdAndCreatedAtAfter(Long incidentId, Instant after);
+    boolean existsByIncidentIdAndType(Long incidentId, IncidentActionType type);
+
+    /**
+     * Comprueba si la incidencia tiene una entrada del tipo indicado posterior a un instante.
+     *
+     * @param incidentId ID de la incidencia
+     * @param type       tipo de entrada buscado
+     * @param after      instante que la fecha de la entrada debe superar
+     * @return {@code true} si existe una entrada que cumple los criterios
+     */
+    boolean existsByIncidentIdAndTypeAndCreatedAtAfter(
+            Long incidentId,
+            IncidentActionType type,
+            Instant after
+    );
 
     /**
      * Comprueba si una actuación ya utiliza el código funcional indicado.
@@ -55,10 +62,10 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     Optional<IncidentAction> findByIdAndIncidentId(Long id, Long incidentId);
 
     /**
-     * Obtiene las actuaciones registradas en una incidencia en orden cronológico ascendente.
+     * Obtiene el historial de trabajo y rechazos de una incidencia en orden cronológico ascendente.
      *
      * @param incidentId ID de la incidencia consultada
-     * @return actuaciones asociadas a la incidencia, de la más antigua a la más reciente
+     * @return entradas de la incidencia, de la más antigua a la más reciente
      */
     List<IncidentAction> findByIncidentIdOrderByCreatedAtAsc(Long incidentId);
 }

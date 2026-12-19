@@ -107,7 +107,7 @@ public class IncidentService {
     /**
      * Obtiene el detalle de una incidencia por su ID.
      *
-     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
+     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
      * está disponible para administración, para el inspector que comunicó la incidencia,
      * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
@@ -136,7 +136,7 @@ public class IncidentService {
     /**
      * Obtiene el detalle de una incidencia por su código funcional.
      *
-     * <p>Incluye las actuaciones de trabajo registradas, ordenadas cronológicamente. El detalle
+     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
      * está disponible para administración, para el inspector que comunicó la incidencia,
      * para el inspector responsable y para el técnico actualmente asignado.</p>
      *
@@ -166,7 +166,7 @@ public class IncidentService {
     }
 
     /**
-     * Consulta una actuación dentro de una incidencia que el usuario puede ver.
+     * Consulta una actuación de trabajo o un rechazo dentro de una incidencia que el usuario puede ver.
      *
      * @param incidentId             ID de la incidencia
      * @param incidentActionId       ID de la actuación
@@ -203,7 +203,7 @@ public class IncidentService {
      * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
      * del usuario sobre la incidencia a la que pertenece.
      *
-     * @param incidentActionCode     código funcional de la actuación
+     * @param incidentActionCode     código funcional con prefijo ACT o REJ
      * @param authenticatedUserEmail correo electrónico del usuario autenticado
      * @return DTO público de la actuación encontrada
      * @throws IncidentActionNotFoundException si no existe una actuación con ese código
@@ -791,7 +791,7 @@ public class IncidentService {
      * Registra una actuación de trabajo en una incidencia cuya reparación está en curso.
      *
      * <p>Solo el técnico de mantenimiento actualmente asignado puede registrar la actuación.
-     * Tras validar el técnico y el estado, genera el código funcional y guarda la actuación.
+     * Tras validar el técnico y el estado, guarda la actuación con un código funcional ACT.
      * La incidencia conserva su estado.</p>
      *
      * @param id                                      ID de la incidencia sobre la que se registra el trabajo
@@ -848,9 +848,9 @@ public class IncidentService {
      * Marca como resuelta una incidencia cuya reparación ha terminado.
      *
      * <p>El técnico asignado puede resolver una incidencia en {@link IncidentStatus#IN_PROGRESS}
-     * si tiene al menos una actuación registrada. Si hay un rechazo vigente, debe existir una
-     * actuación posterior al rechazo. Al resolverla, se registra la nueva fecha de resolución y se
-     * limpian el motivo y la fecha del rechazo.</p>
+     * si tiene al menos una actuación de trabajo registrada. Si hay un rechazo vigente, debe existir
+     * una actuación de trabajo posterior a ese rechazo. Al resolverla, se registra la nueva fecha de
+     * resolución y se limpian los datos del rechazo vigente. La entrada REJ se conserva en el historial.</p>
      *
      * @param id                                      ID de la incidencia que se quiere resolver
      * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
@@ -886,14 +886,17 @@ public class IncidentService {
 
         Instant rejectedAt = incident.getResolutionRejectedAt();
 
-        if (rejectedAt == null && !incidentActionRepository.existsByIncidentId(id)) {
+        if (rejectedAt == null
+                && !incidentActionRepository.existsByIncidentIdAndType(id, IncidentActionType.WORK_PERFORMED)) {
             throw new IncidentActionRequiredException(
                     "Debe registrarse al menos una actuación antes de resolver la incidencia."
             );
         }
 
         if (rejectedAt != null
-                && !incidentActionRepository.existsByIncidentIdAndCreatedAtAfter(id, rejectedAt)) {
+                && !incidentActionRepository.existsByIncidentIdAndTypeAndCreatedAtAfter(
+                id, IncidentActionType.WORK_PERFORMED, rejectedAt
+        )) {
             throw new IncidentActionRequiredException(
                     "Debe registrarse una actuación posterior al rechazo antes de volver a resolver la incidencia."
             );
@@ -909,8 +912,8 @@ public class IncidentService {
      * Rechaza la resolución de una incidencia a petición del inspector responsable.
      *
      * <p>La incidencia pasa de {@link IncidentStatus#RESOLVED} a {@link IncidentStatus#IN_PROGRESS}
-     * y conserva el técnico asignado. Publica el evento de rechazo para avisar tras confirmar la
-     * transacción.</p>
+     * y conserva el técnico asignado. Guarda el motivo, el inspector y la fecha en una entrada REJ
+     * del historial en la misma transacción. Publica el evento para enviar los avisos tras confirmarla.</p>
      *
      * @param id                          ID de la incidencia
      * @param rejectIncidentReason        motivo del rechazo
@@ -941,6 +944,22 @@ public class IncidentService {
         }
 
         incident.rejectResolution(rejectIncidentReason);
+
+        String rejectionActionCode = functionalCodeGenerator.generate(
+                "REJ",
+                incidentActionRepository::existsByIncidentActionCode
+        );
+
+        incidentActionRepository.save(
+                IncidentAction.resolutionRejected(
+                        rejectionActionCode,
+                        incident,
+                        rejectIncidentReason,
+                        incident.getResponsibleInspector(),
+                        incident.getResolutionRejectedAt()
+                )
+        );
+
         incidentRepository.flush();
 
         applicationEventPublisher.publishEvent(

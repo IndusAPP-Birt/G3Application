@@ -10,7 +10,7 @@ import java.time.Instant;
 import java.util.List;
 
 /**
- * Detalle de una incidencia con su historial de actuaciones.
+ * Detalle de una incidencia con sus actuaciones de trabajo y rechazos de resolución.
  *
  * @param id                   ID de la incidencia
  * @param incidentCode         código funcional único e inmutable de la incidencia
@@ -27,7 +27,7 @@ import java.util.List;
  * @param closedAt             instante en que el inspector responsable cerró la incidencia, nulo hasta entonces
  * @param resolutionRejectedReason motivo del rechazo vigente, nulo cuando no hay un rechazo pendiente
  * @param resolutionRejectedAt instante del rechazo vigente, nulo cuando no hay un rechazo pendiente
- * @param incidentActions      actuaciones en orden cronológico, con una lista vacía si todavía no hay ninguna
+ * @param incidentActions      actuaciones de trabajo y rechazos de resolución en orden cronológico
  * @param createdAt            instante de creación de la incidencia
  * @param updatedAt            instante de la última actualización de la incidencia
  */
@@ -52,6 +52,7 @@ public record IncidentDetailResponse(
         String resolutionRejectedReason,
         @Schema(description = "Instante del rechazo vigente. Es nulo cuando no hay un rechazo pendiente.")
         Instant resolutionRejectedAt,
+        @Schema(description = "Historial cronológico de actuaciones de trabajo (ACT) y rechazos de resolución (REJ).")
         List<IncidentActionResponse> incidentActions,
         Instant createdAt,
         Instant updatedAt

@@ -76,25 +76,26 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     long countByAssignedTechnicianEmailAndStatus(String email, IncidentStatus status);
 
     /**
-     * Cuenta las incidencias asignadas al técnico y con el estado indicado que siguen sin una actuación posterior al rechazo.
+     * Cuenta las incidencias asignadas al técnico y con el estado indicado que siguen sin trabajo registrado tras el rechazo.
      *
      * @param email  correo electrónico del técnico asignado
      * @param status estado con el que filtrar
-     * @return número de incidencias con un rechazo vigente y sin una actuación posterior
+     * @return número de incidencias con un rechazo vigente y sin una actuación de trabajo posterior
      */
     @Query("""
-        select count(incident.id)
-        from Incident incident
-        where incident.assignedTechnician.email = :email
-          and incident.status = :status
-          and incident.resolutionRejectedAt is not null
-          and not exists (
-              select 1
-              from IncidentAction incidentAction
-              where incidentAction.incident = incident
-                and incidentAction.createdAt > incident.resolutionRejectedAt
-          )
-        """)
+            select count(incident.id)
+            from Incident incident
+            where incident.assignedTechnician.email = :email
+              and incident.status = :status
+              and incident.resolutionRejectedAt is not null
+              and not exists (
+                  select 1
+                  from IncidentAction incidentAction
+                  where incidentAction.incident = incident
+                    and incidentAction.type = eus.birtlh.g3.incident.IncidentActionType.WORK_PERFORMED
+                    and incidentAction.createdAt > incident.resolutionRejectedAt
+              )
+            """)
     long countIncidentsAwaitingActionAfterRejection(
             @Param("email") String email,
             @Param("status") IncidentStatus status
@@ -200,19 +201,19 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return una fila por máquina, ordenada por recuento descendente y por ID ascendente en caso de empate
      */
     @Query("""
-        select machine.id as machineId,
-               machine.assetCode as assetCode,
-               machine.name as machineName,
-               machine.location as location,
-               count(incident.id) as incidentCount
-        from Machine machine
-        left join PreventivePlanAssignment assignment on assignment.machine = machine
-        left join Preventive preventive on preventive.preventivePlanAssignment = assignment
-        left join Incident incident on incident.preventive = preventive
-            and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive
-        group by machine.id, machine.assetCode, machine.name, machine.location
-        order by count(incident.id) desc, machine.id asc
-        """)
+            select machine.id as machineId,
+                   machine.assetCode as assetCode,
+                   machine.name as machineName,
+                   machine.location as location,
+                   count(incident.id) as incidentCount
+            from Machine machine
+            left join PreventivePlanAssignment assignment on assignment.machine = machine
+            left join Preventive preventive on preventive.preventivePlanAssignment = assignment
+            left join Incident incident on incident.preventive = preventive
+                and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive
+            group by machine.id, machine.assetCode, machine.name, machine.location
+            order by count(incident.id) desc, machine.id asc
+            """)
     List<MachineIncidentCount> findMachinesByReportedIncidentCount(
             @Param("fromInclusive") Instant fromInclusive,
             @Param("toExclusive") Instant toExclusive
@@ -252,17 +253,17 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return una fila por técnico con incidencias en alguno de los dos estados, ordenada por ID de técnico
      */
     @Query("""
-        select technician.id as technicianId,
-               technician.name as name,
-               technician.lastName as lastName,
-               sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,
-               sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount
-        from Incident incident
-        join incident.assignedTechnician technician
-        where incident.status in (:assigned, :inProgress)
-        group by technician.id, technician.name, technician.lastName
-        order by technician.id
-        """)
+            select technician.id as technicianId,
+                   technician.name as name,
+                   technician.lastName as lastName,
+                   sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,
+                   sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount
+            from Incident incident
+            join incident.assignedTechnician technician
+            where incident.status in (:assigned, :inProgress)
+            group by technician.id, technician.name, technician.lastName
+            order by technician.id
+            """)
     List<TechnicianIncidentWorkload> findTechnicianIncidentWorkload(
             @Param("assigned") IncidentStatus assigned,
             @Param("inProgress") IncidentStatus inProgress
@@ -273,9 +274,13 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     interface TechnicianIncidentWorkload {
         Long getTechnicianId();
+
         String getName();
+
         String getLastName();
+
         long getAssignedCount();
+
         long getInProgressCount();
     }
 
@@ -284,6 +289,7 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     interface IncidentClosureTimeRow {
         Instant getCreatedAt();
+
         Instant getClosedAt();
     }
 
@@ -292,9 +298,13 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      */
     interface MachineIncidentCount {
         Long getMachineId();
+
         String getAssetCode();
+
         String getMachineName();
+
         String getLocation();
+
         long getIncidentCount();
     }
 }

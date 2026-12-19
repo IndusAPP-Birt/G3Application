@@ -367,10 +367,10 @@
         {"name": "Listar estados de incidencias", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/statuses"}},
         {"name": "Listar niveles de gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/severities"}},
         {"name": "Listar incidencias", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents?page={{page}}&size={{size}}"}},
-        {"name": "Obtener detalle de incidencia por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}"}},
-        {"name": "Obtener detalle de incidencia por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code/{{incidentCode}}"}},
-        {"name": "Obtener actuación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions/{{incidentActionId}}"}},
-        {"name": "Obtener actuación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/actions/by-code/{{incidentActionCode}}"}},
+        {"name": "Obtener detalle de incidencia por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico. Tras un rechazo, copia incidentActionCode o id de la entrada REJ para consultarla por separado."}},
+        {"name": "Obtener detalle de incidencia por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code/{{incidentCode}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico."}},
+        {"name": "Obtener actuación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions/{{incidentActionId}}", "description": "Usa el ID de una actuación de trabajo o de un rechazo del historial de la incidencia. La respuesta incluye el tipo y el autor en recordedBy."}},
+        {"name": "Obtener actuación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/actions/by-code/{{incidentActionCode}}", "description": "Indica en incidentActionCode un código del historial con prefijo ACT o REJ seguido de siete dígitos. En un rechazo, type es RESOLUTION_REJECTED, workPerformed contiene el motivo y recordedBy identifica al inspector."}},
         {"name": "Listar incidencias de un preventivo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents?page={{page}}&size={{size}}"}},
         {"name": "Listar mis incidencias asignadas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/me?page={{page}}&size={{size}}"}},
         {"name": "Listar incidencias comunicadas por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/reported-by-me?page={{page}}&size={{size}}"}},
@@ -383,8 +383,8 @@
         {"name": "Asignar o reasignar técnico de mantenimiento", "request": {"description": "Usa el JWT del inspector responsable de la incidencia. En OPEN, indica el technicianId de un técnico habilitado. Para reasignar en ASSIGNED o IN_PROGRESS, conserva incidentId y elige otro técnico habilitado. La respuesta mantiene el estado y la fecha de inicio. Repetir el PUT con el técnico vigente conserva assignedAt y evita nuevos avisos. En RESOLVED o CLOSED devuelve 409.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"maintenanceTechnicianId\": {{technicianId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/assignment"}},
         {"name": "Cambiar inspector responsable", "request": {"description": "Usa el JWT de administrador. Indica el ID de la incidencia y el ID de un inspector habilitado. El traspaso se permite hasta RESOLVED inclusive.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"inspectorId\": {{inspectorId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/responsible-inspector"}},
         {"name": "Iniciar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/start"}},
-        {"name": "Registrar actuación", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"workPerformed\": \"Se sustituye el componente deteriorado y se comprueba su funcionamiento.\"\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions"}},
-        {"name": "Resolver incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/resolve"}},
+        {"name": "Registrar actuación", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"workPerformed\": \"Se sustituye el componente deteriorado y se comprueba su funcionamiento.\"\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions", "description": "Usa el token del técnico asignado a una incidencia en IN_PROGRESS. La respuesta devuelve una actuación de tipo WORK_PERFORMED con un código ACT."}},
+        {"name": "Resolver incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/resolve", "description": "Usa el token del técnico asignado. Tras un rechazo, primero registra una actuación de trabajo posterior. Comprueba en el detalle que la entrada REJ sigue en el historial tras resolver la incidencia."}},
         {
           "name": "Rechazar resolución de incidencia",
           "request": {
@@ -392,7 +392,7 @@
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"reason\": \"La válvula sigue perdiendo presión tras la reparación.\"\n}"},
             "url": "{{baseUrl}}/api/incidents/{{incidentId}}/reject-resolution",
-            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. La incidencia vuelve a IN_PROGRESS con el mismo técnico asignado."
+            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. La incidencia vuelve a IN_PROGRESS con el mismo técnico asignado. Consulta el detalle para comprobar que data.incidentActions incluye una entrada REJ con el motivo, el inspector y la fecha."
           }
         },
         {"name": "Cerrar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/close"}}

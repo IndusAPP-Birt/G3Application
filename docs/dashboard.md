@@ -78,7 +78,7 @@ La respuesta rellena el bloque del rol autenticado y devuelve el otro a `null`.
 }
 ```
 
-**Técnico de mantenimiento.** Las incidencias pendientes de una actuación tras el rechazo también cuentan como incidencias en curso.
+**Técnico de mantenimiento.** Las incidencias pendientes de una actuación de trabajo tras el rechazo también cuentan como incidencias en curso.
 
 ```json
 {
