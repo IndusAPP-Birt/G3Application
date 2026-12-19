@@ -29,6 +29,8 @@
 ### Changed
 
 - La generación automática de preventivos vuelve a ejecutarse todos los días a las 06:00 por defecto.
+- El correo al técnico asignado y el aviso de Telegram incluyen el mismo código `REJ` que figura en el historial.
+- Los datos iniciales incluyen una incidencia en `RESOLVED` por técnico y al menos una a cargo de Koldobika para probar el rechazo.
 
 ## [0.5.0] - 2026-12-12
 

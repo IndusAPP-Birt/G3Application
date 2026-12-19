@@ -913,7 +913,8 @@ public class IncidentService {
      *
      * <p>La incidencia pasa de {@link IncidentStatus#RESOLVED} a {@link IncidentStatus#IN_PROGRESS}
      * y conserva el técnico asignado. Guarda el motivo, el inspector y la fecha en una entrada REJ
-     * del historial en la misma transacción. Publica el evento para enviar los avisos tras confirmarla.</p>
+     * del historial en la misma transacción. Publica el mismo código REJ en el evento que se usa
+     * para enviar el correo y el aviso de Telegram tras confirmar la transacción.</p>
      *
      * @param id                          ID de la incidencia
      * @param rejectIncidentReason        motivo del rechazo
@@ -965,6 +966,7 @@ public class IncidentService {
         applicationEventPublisher.publishEvent(
                 new IncidentResolutionRejectedEvent(
                         incident.getIncidentCode(),
+                        rejectionActionCode,
                         incident.getAssignedTechnician().getId(),
                         incident.getResolutionRejectedReason()
                 )

@@ -283,8 +283,7 @@ WITH candidates AS (
                CASE WHEN recent_rank = 1 THEN 'ASSIGNED'
                     WHEN recent_rank = 2 THEN 'IN_PROGRESS'
                     WHEN recent_rank = 3 AND worker_no < 3 THEN 'OPEN'
-                    WHEN recent_rank = 3 AND worker_no IN (3, 4)
-                         AND reported_at < DATEADD('HOUR', -20, cutoff) THEN 'RESOLVED'
+                    WHEN recent_rank = 4 THEN 'RESOLVED'
                     WHEN recent_rank = 3 AND worker_no = 5
                          AND reported_at < DATEADD('HOUR', -30, cutoff) THEN 'REJECTED' END
            END AS queue_stage
@@ -319,7 +318,8 @@ WITH candidates AS (
     SELECT repair_schedule.*,
            DATEADD('HOUR', 2, started_at) AS diagnosis_at,
            CASE WHEN queue_stage = 'IN_PROGRESS' THEN DATEADD('HOUR', 5, cutoff)
-                WHEN queue_stage IN ('RESOLVED', 'REJECTED') THEN DATEADD('HOUR', 7, started_at)
+                WHEN queue_stage = 'RESOLVED' THEN DATEADD('HOUR', 3, started_at)
+                WHEN queue_stage = 'REJECTED' THEN DATEADD('HOUR', 7, started_at)
                 ELSE DATEADD('HOUR', 9 + MOD(variation * 7, 44), started_at) END AS first_repair_at
     FROM repair_schedule
 ), review AS (
@@ -353,7 +353,11 @@ SELECT 'INC' || LPAD(CAST(history_no AS VARCHAR), 7, '0'), preventive_id, findin
             WHEN started_at < cutoff THEN 'IN_PROGRESS'
             WHEN assigned_at < cutoff THEN 'ASSIGNED'
             ELSE 'OPEN' END,
-       inspector_id, inspector_id,
+       inspector_id,
+       -- Este caso se transfiere a Koldobika para comprobar el rechazo con su cuenta.
+       CASE WHEN queue_stage = 'RESOLVED' AND worker_no = 0
+            THEN (SELECT id FROM users WHERE user_code = 'USR7040402')
+            ELSE inspector_id END,
        CASE WHEN assigned_at < cutoff THEN technician_id END,
        CASE WHEN assigned_at < cutoff THEN assigned_at END,
        CASE WHEN started_at < cutoff THEN started_at END,

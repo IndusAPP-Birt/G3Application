@@ -1,4 +1,6 @@
 El inspector responsable ha rechazado la resolución de la incidencia %s.
+Código del rechazo: %s
+
 La incidencia vuelve a estar en progreso y sigue asignada a ti.
 
 Motivo del rechazo:

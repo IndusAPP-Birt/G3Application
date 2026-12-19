@@ -1324,6 +1324,7 @@ public class IncidentController {
 
     /**
      * Rechaza la resolución, devuelve la incidencia a {@link IncidentStatus#IN_PROGRESS} y registra una entrada REJ.
+     * El correo al técnico asignado y el aviso de Telegram incluyen el mismo código REJ del historial.
      *
      * @param id      ID de la incidencia
      * @param request motivo del rechazo
@@ -1334,7 +1335,8 @@ public class IncidentController {
             summary = "Rechaza la resolución de una incidencia",
             description = "El inspector responsable indica el motivo y devuelve una incidencia resuelta a IN_PROGRESS. "
                     + "La incidencia conserva al técnico asignado. El motivo, el inspector y la fecha quedan registrados "
-                    + "en el historial con un código REJ consultable desde el detalle de la incidencia."
+                    + "en el historial con un código REJ consultable desde el detalle de la incidencia. "
+                    + "El mismo código figura en el correo al técnico asignado y en el aviso de Telegram."
     )
     @ApiResponses(
             value = {

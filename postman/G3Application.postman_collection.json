@@ -392,7 +392,7 @@
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"reason\": \"La válvula sigue perdiendo presión tras la reparación.\"\n}"},
             "url": "{{baseUrl}}/api/incidents/{{incidentId}}/reject-resolution",
-            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. La incidencia vuelve a IN_PROGRESS con el mismo técnico asignado. Consulta el detalle para comprobar que data.incidentActions incluye una entrada REJ con el motivo, el inspector y la fecha."
+            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. Para probar con los datos iniciales en local, consulta primero INC0032001 con el token de Koldobika en Obtener detalle de incidencia por código funcional. Comprueba el estado y copia data.id a incidentId. Tras el rechazo, la incidencia vuelve a IN_PROGRESS con el mismo técnico. Comprueba que el código REJ de data.incidentActions coincide con el del correo al técnico y el aviso de Telegram."
           }
         },
         {"name": "Cerrar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/close"}}
