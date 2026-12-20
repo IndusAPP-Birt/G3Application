@@ -330,6 +330,8 @@ WITH candidates AS (
     FROM resolution
 ), follow_up AS (
     SELECT review.*,
+           CASE WHEN rejected_at IS NOT NULL
+                THEN 'La comprobación final reprodujo el fallo. Se solicita una segunda intervención.' END AS rejected_reason,
            CASE WHEN queue_stage = 'REJECTED' THEN DATEADD('HOUR', 12, cutoff)
                 ELSE DATEADD('HOUR', 28 + MOD(variation * 3, 40), rejected_at) END AS second_repair_at
     FROM review
@@ -363,8 +365,7 @@ SELECT 'INC' || LPAD(CAST(history_no AS VARCHAR), 7, '0'), preventive_id, findin
        CASE WHEN started_at < cutoff THEN started_at END,
        CASE WHEN final_resolution_at < cutoff THEN final_resolution_at
             WHEN first_resolution_at < cutoff AND (rejected_at IS NULL OR rejected_at >= cutoff) THEN first_resolution_at END,
-       CASE WHEN rejected_at < cutoff AND final_resolution_at >= cutoff
-            THEN 'La comprobación final reprodujo el fallo. Se solicita una segunda intervención.' END,
+       CASE WHEN rejected_at < cutoff AND final_resolution_at >= cutoff THEN rejected_reason END,
        CASE WHEN rejected_at < cutoff AND final_resolution_at >= cutoff THEN rejected_at END,
        CASE WHEN closed_at < cutoff THEN closed_at END,
        reported_at,
@@ -400,6 +401,20 @@ WHERE CASE action.action_no WHEN 1 THEN history.diagnosis_at
                             WHEN 2 THEN history.first_repair_at
                             WHEN 3 THEN history.second_repair_at END < history.cutoff
 ORDER BY history.history_no, action.action_no;
+
+INSERT INTO incident_actions (
+    incident_action_code, incident_id, action_type, work_performed, recorded_by_id, created_at
+)
+SELECT 'REJ' || LPAD(CAST(history.history_no AS VARCHAR), 7, '0'),
+       incident.id,
+       'RESOLUTION_REJECTED',
+       history.rejected_reason,
+       incident.responsible_inspector_id,
+       history.rejected_at
+FROM seed_incident_history history
+JOIN incidents incident ON incident.incident_code = 'INC' || LPAD(CAST(history.history_no AS VARCHAR), 7, '0')
+WHERE history.rejected_at < history.cutoff
+ORDER BY history.history_no;
 
 DROP TABLE seed_incident_history;
 DROP TABLE seed_workers;
