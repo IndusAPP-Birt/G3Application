@@ -39,13 +39,13 @@ public class PreventivePlanController {
     /**
      * Obtiene una página de plantillas preventivas registradas.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de plantillas preventivas por página
      * @return respuesta HTTP 200 con la página de plantillas
      */
     @Operation(
             summary = "Obtiene planes preventivos paginados",
-            description = "Devuelve una página de plantillas preventivas ordenada por ID."
+            description = "Devuelve una página de plantillas preventivas ordenada por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -212,13 +212,14 @@ public class PreventivePlanController {
      * asignaciones.
      *
      * @param active {@code true} para las plantillas activas; {@code false} para las inactivas
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de plantillas preventivas por página
      * @return respuesta HTTP 200 con la página de plantillas
      */
     @Operation(
             summary = "Filtra planes preventivos por disponibilidad",
-            description = "Devuelve una página de plantillas preventivas según estén activas o inactivas para nuevas asignaciones."
+            description = "Devuelve una página de plantillas preventivas según estén activas o inactivas para nuevas asignaciones. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -294,14 +295,15 @@ public class PreventivePlanController {
      * distingue entre mayúsculas y minúsculas.</p>
      *
      * @param name texto de búsqueda que debe aparecer en el nombre
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de plantillas preventivas por página
      * @return respuesta HTTP 200 con la página de plantillas coincidentes y su marca
      * temporal
      */
     @Operation(
             summary = "Filtra planes preventivos por nombre",
-            description = "Devuelve una página de plantillas preventivas cuyo nombre contiene el texto indicado, sin distinguir mayúsculas de minúsculas."
+            description = "Devuelve una página de plantillas preventivas cuyo nombre contiene el texto indicado, sin distinguir mayúsculas de minúsculas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(

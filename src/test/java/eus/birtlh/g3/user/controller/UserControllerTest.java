@@ -130,14 +130,14 @@ class UserControllerTest {
     @Test
     @DisplayName("El listado devuelve usuarios por ID con la paginación predeterminada")
     void listarUsuarios_ordenaPorIdConLaPaginacionPredeterminada() throws Exception {
-        when(userService.getAllUsers(0, 20)).thenReturn(pagina(INSPECTOR, TECNICO));
+        when(userService.getAllUsers(0, 20)).thenReturn(pagina(TECNICO, INSPECTOR));
 
         mockMvc.perform(como(get(USERS), ROLE_ADMINISTRATOR))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.page").value(0))
                 .andExpect(jsonPath("$.data.size").value(20))
-                .andExpect(jsonPath("$.data.content[0].id").value(1))
-                .andExpect(jsonPath("$.data.content[1].id").value(3));
+                .andExpect(jsonPath("$.data.content[0].id").value(3))
+                .andExpect(jsonPath("$.data.content[1].id").value(1));
     }
 
     @ParameterizedTest(name = "Tamaño {0}")

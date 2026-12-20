@@ -41,17 +41,16 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones preventivas.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de asignaciones por página
-     * @return página de asignaciones preventivas públicas, que puede estar vacía
+     * @return página de asignaciones preventivas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanAssignmentResponse> getAllPreventivePlanAssignments(int page, int size) {
         Page<PreventivePlanAssignment> preventivePlanAssignments = preventivePlanAssignmentRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -104,10 +103,9 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones preventivas según su estado de activación.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de asignaciones por página
      * @param active {@code true} para las asignaciones activas; {@code false} para las inactivas
      * @return página de asignaciones con el estado solicitado, que puede estar vacía
@@ -120,7 +118,7 @@ public class PreventivePlanAssignmentService {
     ) {
         Page<PreventivePlanAssignment> preventivePlanAssignments = preventivePlanAssignmentRepository.findByActive(
                 active,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -138,10 +136,9 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones de planes preventivos configuradas para una máquina.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page      número de página. La primera página es la 0.
+     * @param page      Número de página. La primera página es la 0.
      * @param size      número de asignaciones por página
      * @param machineId ID de la máquina con la que filtrar
      * @return página de asignaciones de la máquina, que puede estar vacía
@@ -154,7 +151,7 @@ public class PreventivePlanAssignmentService {
     ) {
         Page<PreventivePlanAssignment> preventivePlanAssignments = preventivePlanAssignmentRepository.findByMachineId(
                 machineId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -172,10 +169,9 @@ public class PreventivePlanAssignmentService {
     /**
      * Obtiene una página de asignaciones configuradas a partir de una plantilla preventiva.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page             número de página. La primera página es la 0.
+     * @param page             Número de página. La primera página es la 0.
      * @param size             número de asignaciones por página
      * @param preventivePlanId ID de la plantilla con la que filtrar
      * @return página de asignaciones de la plantilla, que puede estar vacía
@@ -188,7 +184,7 @@ public class PreventivePlanAssignmentService {
     ) {
         Page<PreventivePlanAssignment> preventivePlanAssignments = preventivePlanAssignmentRepository.findByPreventivePlanId(
                 preventivePlanId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(

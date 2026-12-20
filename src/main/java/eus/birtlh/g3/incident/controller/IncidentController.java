@@ -118,7 +118,7 @@ public class IncidentController {
      */
     @Operation(
             summary = "Obtiene incidencias paginadas",
-            description = "Devuelve una página de incidencias ordenada por ID."
+            description = "Devuelve una página de incidencias ordenada por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -200,7 +200,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El ID debe ser un número entero mayor que cero."
+                    description = "El ID no es válido. Debe ser un número entero. El ID debe ser mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -279,7 +279,7 @@ public class IncidentController {
     public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentByCode(
             @Parameter(
                     description = "Código funcional de la incidencia: INC seguido de siete dígitos.",
-                    example = "INC0004323"
+                    example = "INC0032001"
             )
             @PathVariable
             @Pattern(
@@ -320,7 +320,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los ID deben ser números enteros mayores que cero."
+                    description = "Los ID de la incidencia y de la actuación deben ser números enteros mayores que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -396,7 +396,7 @@ public class IncidentController {
     public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> findIncidentActionByCode(
             @Parameter(
                     description = "Prefijo ACT o REJ en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "ACT0000001"
+                    example = "ACT0320011"
             )
             @PathVariable
             @Pattern(
@@ -426,7 +426,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias asignadas al técnico autenticado",
-            description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento autenticado."
+            description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento autenticado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -505,7 +506,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Filtra incidencias por técnico asignado",
-            description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento indicado."
+            description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -589,7 +591,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias comunicadas por el inspector autenticado",
-            description = "Devuelve una página de incidencias comunicadas por el inspector autenticado."
+            description = "Devuelve una página de incidencias comunicadas por el inspector autenticado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -671,7 +674,7 @@ public class IncidentController {
             summary = "Obtiene las incidencias a cargo del inspector autenticado",
             description = "Consulta las incidencias cuyo responsable vigente es el inspector autenticado. "
                     + "El filtro de estado se aplica antes de paginar. Si se omite, se incluyen todos los estados. "
-                    + "Las incidencias se ordenan por ID ascendente."
+                    + "Las incidencias se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -758,7 +761,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Filtra incidencias por el inspector que las comunicó",
-            description = "Devuelve una página de incidencias comunicadas por el inspector indicado."
+            description = "Devuelve una página de incidencias comunicadas por el inspector indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -842,7 +846,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Filtra incidencias por estado",
-            description = "Devuelve una página de incidencias que se encuentran en el estado indicado."
+            description = "Devuelve una página de incidencias que se encuentran en el estado indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
@@ -923,7 +928,8 @@ public class IncidentController {
      */
     @Operation(
             summary = "Filtra incidencias por gravedad",
-            description = "Devuelve una página de incidencias con el nivel de gravedad indicado."
+            description = "Devuelve una página de incidencias con el nivel de gravedad indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
@@ -1148,7 +1154,7 @@ public class IncidentController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El ID debe ser un número entero mayor que cero."
+                            description = "El ID no es válido. Debe ser un número entero. El ID debe ser mayor que cero."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -1193,7 +1199,7 @@ public class IncidentController {
      * Registra una actuación realizada durante la reparación de una incidencia.
      *
      * @param id      ID de la incidencia sobre la que se registra el trabajo
-     * @param request descripción validada del trabajo realizado
+     * @param request solicitud con la descripción del trabajo realizado
      * @param jwt     token JWT del técnico de mantenimiento autenticado
      * @return respuesta HTTP 201 con la actuación creada y su URL en la cabecera {@code Location}
      */
@@ -1416,7 +1422,7 @@ public class IncidentController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El ID debe ser un número entero mayor que cero."
+                            description = "El ID no es válido. Debe ser un número entero. El ID debe ser mayor que cero."
                     ),
                     @ApiResponse(
                             responseCode = "401",

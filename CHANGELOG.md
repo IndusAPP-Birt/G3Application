@@ -2,6 +2,13 @@
 
 ## [Unreleased]
 
+## [0.6.1] - 2026-12-20
+
+### Changed
+
+- Los listados paginados de usuarios, máquinas, planes preventivos, asignaciones de planes,
+  incidencias y preventivos se ordenan por ID descendente. Los registros con los ID más altos aparecen primero.
+
 ## [0.6.0] - 2026-12-20
 
 ### Added

@@ -44,16 +44,16 @@ public class MachineService {
     }
 
     /**
-     * Obtiene una página de máquinas registradas por orden ascendente de ID.
+     * Obtiene una página de máquinas registradas por ID descendente.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de máquinas por página
      * @return página de máquinas registradas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getAllMachines(int page, int size) {
         Page<Machine> machines = machineRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -88,10 +88,10 @@ public class MachineService {
     /**
      * Busca máquinas cuyo código patrimonial contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param page      número de página. La primera página es la 0.
+     * @param page      Número de página. La primera página es la 0.
      * @param size      número de máquinas por página
      * @param assetCode texto de búsqueda del código patrimonial
-     * @return página de máquinas coincidentes por orden ascendente de ID, que puede estar vacía
+     * @return página de máquinas coincidentes por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesByAssetCode(
@@ -101,7 +101,7 @@ public class MachineService {
     ) {
         Page<Machine> machines = machineRepository.findByAssetCodeContainingIgnoreCase(
                 assetCode,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -119,10 +119,10 @@ public class MachineService {
     /**
      * Busca máquinas cuyo número de serie contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param page         número de página. La primera página es la 0.
+     * @param page         Número de página. La primera página es la 0.
      * @param size         número de máquinas por página
      * @param serialNumber texto de búsqueda del número de serie
-     * @return página de máquinas coincidentes por orden ascendente de ID, que puede estar vacía
+     * @return página de máquinas coincidentes por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesBySerialNumber(
@@ -132,7 +132,7 @@ public class MachineService {
     ) {
         Page<Machine> machines = machineRepository.findBySerialNumberContainingIgnoreCase(
                 serialNumber,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -150,10 +150,10 @@ public class MachineService {
     /**
      * Obtiene una página de máquinas según su estado operativo.
      *
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de máquinas por página
      * @param status estado operativo con el que filtrar las máquinas
-     * @return página de máquinas con el estado indicado por orden ascendente de ID, que puede estar vacía
+     * @return página de máquinas con el estado indicado por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<MachineResponse> getMachinesByStatus(
@@ -163,7 +163,7 @@ public class MachineService {
     ) {
         Page<Machine> machines = machineRepository.findByStatus(
                 status,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
