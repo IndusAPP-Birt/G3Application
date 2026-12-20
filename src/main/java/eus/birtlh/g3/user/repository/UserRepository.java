@@ -23,12 +23,14 @@ public interface UserRepository extends JpaRepository<User, Long> {
     boolean existsByUserCode(String userCode);
 
     /**
-     * Busca un usuario por su código funcional único.
+     * Busca usuarios cuyo código funcional contiene el texto indicado, sin distinguir entre
+     * mayúsculas y minúsculas.
      *
-     * @param userCode código funcional normalizado que identifica al usuario
-     * @return usuario encontrado o un {@link Optional} vacío si no existe
+     * @param code     texto que debe contener el código funcional
+     * @param pageable configuración de página, tamaño y orden solicitados
+     * @return página de usuarios coincidentes, que puede estar vacía
      */
-    Optional<User> findByUserCode(String userCode);
+    Page<User> findByUserCodeContainingIgnoreCase(String code, Pageable pageable);
 
     /**
      * Busca un usuario por su dirección de correo electrónico normalizada.
