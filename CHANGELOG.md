@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
 ### Added
 
 - Los administradores pueden consultar el resumen de mantenimiento con `GET /api/dashboard/admin`.
