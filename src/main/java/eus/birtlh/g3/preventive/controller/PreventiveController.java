@@ -17,11 +17,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.Positive;
-import jakarta.validation.constraints.Size;
+import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -566,29 +562,31 @@ public class PreventiveController {
     }
 
     /**
-     * Obtiene una página de preventivos asignados al inspector autenticado.
+     * Obtiene una página de preventivos asignados al inspector autenticado, con un filtro opcional por código funcional.
      *
-     * <p>El inspector se identifica a partir del sujeto del JWT, sin admitir un
-     * ID de inspector en la petición.</p>
-     *
-     * @param page número de página. La primera página es la 0.
+     * @param code texto de búsqueda del código funcional, si se quiere filtrar
+     * @param page Número de página. La primera página es la 0.
      * @param size número de preventivos por página
-     * @param jwt  token del inspector autenticado
-     * @return respuesta HTTP 200 con la página de preventivos del inspector
+     * @param jwt  token cuyo sujeto identifica al inspector autenticado
+     * @return respuesta HTTP 200 con una página de preventivos coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Obtiene los preventivos del inspector autenticado",
-            description = "Devuelve una página de preventivos asignados al inspector autenticado. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    Devuelve los preventivos asignados al inspector autenticado.
+                    Si se indica un fragmento del código funcional, filtra las coincidencias
+                    sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve una página de preventivos, que puede estar vacía."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los parámetros de paginación no son válidos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -601,6 +599,21 @@ public class PreventiveController {
     })
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByAuthenticatedAssignedInspector(
+            @Parameter(
+                    description = "Texto de búsqueda opcional del código funcional. Si se indica, debe contener algún carácter distinto de un espacio en blanco y tener como máximo 10 caracteres.",
+                    example = "PRV00"
+            )
+            @RequestParam(name = "code", required = false)
+            @Pattern(
+                    regexp = "(?s).*\\P{javaWhitespace}.*",
+                    message = "El texto de búsqueda del código funcional no puede estar vacío ni en blanco."
+            )
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
+            )
+            String code,
+
             @Parameter(
                     description = "Número de página. La primera página es la 0.",
                     example = "0"
@@ -641,7 +654,8 @@ public class PreventiveController {
                         preventiveService.getPreventivesByAuthenticatedAssignedInspector(
                                 page,
                                 size,
-                                jwt.getSubject()
+                                jwt.getSubject(),
+                                code
                         ),
                         "Preventivos obtenidos correctamente."
                 )

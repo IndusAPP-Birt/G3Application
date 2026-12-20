@@ -280,25 +280,31 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene una página de preventivos asignados al inspector autenticado.
+     * Obtiene una página de preventivos asignados al inspector indicado.
      *
-     * <p>Filtra por el correo electrónico del inspector asignado. El controlador obtiene
-     * ese correo del sujeto del JWT. Los resultados se ordenan por ID descendente.</p>
+     * <p>Si se proporciona un fragmento del código funcional, elimina sus espacios iniciales y finales
+     * antes de buscar. Los resultados se ordenan por ID descendente.</p>
      *
      * @param page           Número de página. La primera página es la 0.
      * @param size           número de preventivos por página
-     * @param inspectorEmail correo electrónico del inspector autenticado
-     * @return página de preventivos asignados al inspector autenticado, que puede estar vacía
+     * @param inspectorEmail correo electrónico del inspector autenticado, obtenido del sujeto del JWT
+     * @param code           texto de búsqueda del código funcional, o {@code null} para consultar todos
+     *                       los preventivos asignados
+     * @return página de preventivos asignados al inspector que cumplen el filtro, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByAuthenticatedAssignedInspector(
             int page,
             int size,
-            String inspectorEmail
+            String inspectorEmail,
+            String code
     ) {
-        Page<Preventive> preventives = preventiveRepository.findByAssignedInspectorEmail(
-                inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").descending())
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Page<Preventive> preventives = code == null
+                ? preventiveRepository.findByAssignedInspectorEmail(inspectorEmail, pageRequest)
+                : preventiveRepository.findByAssignedInspectorEmailAndPreventiveCodeContainingIgnoreCase(
+                inspectorEmail, code.strip(), pageRequest
         );
 
         return new PageResponse<>(
