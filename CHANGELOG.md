@@ -20,6 +20,10 @@
   Esta ruta sustituye a `GET /api/preventives/by-code/{preventiveCode}`.
 - Los inspectores pueden filtrar sus preventivos asignados por coincidencia parcial del código funcional
   mediante el parámetro opcional `code` en `GET /api/preventives/me`.
+- Los administradores pueden buscar incidencias por coincidencia parcial del código funcional mediante
+  `GET /api/incidents/by-code`. Esta ruta sustituye a `GET /api/incidents/by-code/{incidentCode}`.
+- Los técnicos pueden filtrar sus incidencias asignadas por código funcional con el parámetro opcional
+  `code` en `GET /api/incidents/me`.
 
 ## [0.6.1] - 2026-12-20
 

@@ -22,7 +22,7 @@
     {"key": "incidentId", "value": "1"},
     {"key": "incidentActionId", "value": "1"},
     {"key": "incidentActionCode", "value": "ACT0000001"},
-    {"key": "incidentCode", "value": "INC0004323"},
+    {"key": "incidentCodeFragment", "value": "INC0032"},
     {"key": "emailSearchTerm", "value": "inspector"},
     {"key": "enabled", "value": "true"},
     {"key": "role", "value": "ROLE_INSPECTOR"},
@@ -369,11 +369,12 @@
         {"name": "Listar niveles de gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/severities"}},
         {"name": "Listar incidencias", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents?page={{page}}&size={{size}}"}},
         {"name": "Obtener detalle de incidencia por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico. Tras un rechazo, copia incidentActionCode o id de la entrada REJ para consultarla por separado."}},
-        {"name": "Obtener detalle de incidencia por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code/{{incidentCode}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico."}},
+        {"name": "Buscar incidencias por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code?code={{incidentCodeFragment}}&page={{page}}&size={{size}}", "description": "Usa el token de un administrador. Copia el ID de una coincidencia de data.content a incidentId para abrir su detalle por ID."}},
         {"name": "Obtener actuación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions/{{incidentActionId}}", "description": "Usa el ID de una actuación de trabajo o de un rechazo del historial de la incidencia. La respuesta incluye el tipo y el autor en recordedBy."}},
         {"name": "Obtener actuación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/actions/by-code/{{incidentActionCode}}", "description": "Indica en incidentActionCode un código del historial con prefijo ACT o REJ seguido de siete dígitos. En un rechazo, type es RESOLUTION_REJECTED, workPerformed contiene el motivo y recordedBy identifica al inspector."}},
         {"name": "Listar incidencias de un preventivo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents?page={{page}}&size={{size}}"}},
         {"name": "Listar mis incidencias asignadas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/me?page={{page}}&size={{size}}"}},
+        {"name": "Buscar mis incidencias por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/me?code=INC00&page={{page}}&size={{size}}", "description": "Usa el token de un técnico de mantenimiento. Los resultados y el total incluyen únicamente las incidencias asignadas a ese técnico."}},
         {"name": "Listar incidencias comunicadas por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/reported-by-me?page={{page}}&size={{size}}"}},
         {"name": "Listar incidencias a mi cargo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/managed-by-me?page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias a mi cargo por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/managed-by-me?page={{page}}&size={{size}}&status=RESOLVED", "description": "Usa el token de un inspector. La respuesta incluye únicamente sus incidencias a cargo en el estado indicado. Para buscar las pendientes de revisión, usa RESOLVED. El estado se aplica antes de paginar."}},
@@ -394,7 +395,7 @@
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"reason\": \"La válvula sigue perdiendo presión tras la reparación.\"\n}"},
             "url": "{{baseUrl}}/api/incidents/{{incidentId}}/reject-resolution",
-            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. Para probar con los datos iniciales en local, consulta primero INC0032001 con el token de Koldobika en Obtener detalle de incidencia por código funcional. Comprueba el estado y copia data.id a incidentId. Tras el rechazo, la incidencia vuelve a IN_PROGRESS con el mismo técnico. Comprueba que el código REJ de data.incidentActions coincide con el del correo al técnico y el aviso de Telegram."
+            "description": "Con el token del inspector responsable, usa Filtrar incidencias a mi cargo por estado con RESOLVED. En los datos iniciales puedes buscar INC0032001 entre los resultados de Koldobika. Copia el ID de la incidencia elegida a incidentId y ábrela con Obtener detalle de incidencia por ID. Tras el rechazo, la incidencia vuelve a IN_PROGRESS con el mismo técnico. Vuelve a abrir el detalle por ID y comprueba que el código REJ de data.incidentActions coincide con el del correo al técnico y el aviso de Telegram."
           }
         },
         {"name": "Cerrar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/close"}}

@@ -16,10 +16,7 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.Max;
-import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
-import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
@@ -237,30 +234,29 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su código funcional.
+     * Obtiene una página de incidencias cuyo código funcional contiene el texto indicado.
      *
-     * <p>La respuesta incluye las actuaciones de trabajo y los rechazos en orden cronológico. Puede
-     * consultarla administración, el inspector que la comunicó, el responsable vigente o el
-     * técnico asignado.
-     * El código admite mayúsculas o minúsculas y se normaliza en el servicio.</p>
-     *
-     * @param incidentCode código funcional con el formato {@code INC} seguido de siete dígitos
-     * @param jwt          token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con el detalle de la incidencia
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de incidencias por página
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene el detalle de una incidencia por código funcional",
-            description = "Consulta una incidencia por su código funcional. "
-                    + "Pueden consultarla administración, el inspector que la comunicó, el responsable vigente y el técnico asignado."
+            summary = "Busca incidencias por código funcional",
+            description = """
+                    Devuelve una página de incidencias cuyo código funcional contiene el texto indicado,
+                    sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve el detalle con las actuaciones de trabajo y los rechazos en orden cronológico."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código debe tener el formato INC seguido de siete dígitos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -268,33 +264,44 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "El usuario autenticado no puede consultar esta incidencia."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe la incidencia indicada o el usuario autenticado."
+                    description = "La operación requiere el rol de administrador."
             )
     })
-    @GetMapping("/by-code/{incidentCode}")
-    public ResponseEntity<ApiSuccessResponse<IncidentDetailResponse>> findIncidentByCode(
+    @GetMapping("/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByCode(
             @Parameter(
-                    description = "Código funcional de la incidencia: INC seguido de siete dígitos.",
-                    example = "INC0032001"
+                    description = "Texto de búsqueda del código funcional.",
+                    example = "INC0032"
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)INC\\d{7}",
-                    message = "El código debe tener el formato INC seguido de siete dígitos."
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String incidentCode,
+            String code,
 
-            @AuthenticationPrincipal
-            Jwt jwt
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(
+                    description = "Número de incidencias por página.",
+                    example = "20"
+            )
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentByCode(incidentCode, jwt.getSubject()),
-                        "Incidencia obtenida correctamente."
+                        incidentService.getIncidentsByCode(page, size, code),
+                        "Incidencias obtenidas correctamente."
                 )
         );
     }
@@ -417,26 +424,31 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una página de incidencias asignadas al técnico autenticado.
+     * Obtiene una página de incidencias asignadas al técnico autenticado, con un filtro opcional por código funcional.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param code texto de búsqueda del código funcional, si se quiere filtrar
+     * @param page Número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @param jwt  token JWT del técnico autenticado
-     * @return respuesta HTTP 200 con la página de incidencias
+     * @param jwt  token cuyo sujeto identifica al técnico autenticado
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Obtiene las incidencias asignadas al técnico autenticado",
-            description = "Devuelve una página de incidencias asignadas al técnico de mantenimiento autenticado. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    Devuelve las incidencias asignadas al técnico autenticado.
+                    Si se indica un fragmento del código funcional, filtra las coincidencias
+                    sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve una página de incidencias, que puede estar vacía."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los parámetros de paginación no son válidos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -450,35 +462,35 @@ public class IncidentController {
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByAssignedTechnicianEmail(
             @Parameter(
+                    description = "Texto de búsqueda opcional del código funcional. Si se indica, debe contener algún carácter distinto de un espacio en blanco y tener como máximo 10 caracteres.",
+                    example = "INC00"
+            )
+            @RequestParam(name = "code", required = false)
+            @Pattern(
+                    regexp = "(?s).*\\P{javaWhitespace}.*",
+                    message = "El texto de búsqueda del código funcional no puede estar vacío ni en blanco."
+            )
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
+            )
+            String code,
+
+            @Parameter(
                     description = "Número de página. La primera página es la 0.",
                     example = "0"
             )
-            @RequestParam(
-                    name = "page",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
-            )
-            @Min(
-                    value = PaginationConstants.MIN_PAGE,
-                    message = "La página debe ser {value} o mayor."
-            )
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
             int page,
 
             @Parameter(
                     description = "Número de incidencias por página.",
                     example = "20"
             )
-            @RequestParam(
-                    name = "size",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
-            )
-            @Min(
-                    value = PaginationConstants.MIN_PAGE_SIZE,
-                    message = "El tamaño de página debe ser {value} o mayor."
-            )
-            @Max(
-                    value = PaginationConstants.MAX_PAGE_SIZE,
-                    message = "El tamaño de página no puede superar {value}."
-            )
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
             int size,
 
             @AuthenticationPrincipal
@@ -487,9 +499,7 @@ public class IncidentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         incidentService.getIncidentsByAssignedTechnicianEmail(
-                                page,
-                                size,
-                                jwt.getSubject()
+                                page, size, jwt.getSubject(), code
                         ),
                         "Incidencias obtenidas correctamente."
                 )

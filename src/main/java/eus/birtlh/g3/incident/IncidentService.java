@@ -133,35 +133,32 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su código funcional.
+     * Obtiene una página de incidencias cuyo código funcional contiene el texto indicado.
      *
-     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
-     * está disponible para administración, para el inspector que comunicó la incidencia,
-     * para el inspector responsable y para el técnico actualmente asignado.</p>
+     * <p>Elimina los espacios iniciales y finales antes de buscar.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param incidentCode           código funcional de la incidencia solicitada
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de detalle de la incidencia encontrada
-     * @throws IncidentNotFoundException     si no existe una incidencia con el código indicado
-     * @throws UserNotFoundException         si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de incidencias por página
+     * @param code texto de búsqueda del código funcional
+     * @return página de incidencias coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public IncidentDetailResponse getIncidentByCode(
-            String incidentCode,
-            String authenticatedUserEmail
-    ) {
-        Incident incident = incidentRepository.findByIncidentCode(incidentCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new IncidentNotFoundException(
-                        "No existe una incidencia con el código funcional " + incidentCode + "."
-                ));
+    public PageResponse<IncidentResponse> getIncidentsByCode(int page, int size, String code) {
+        Page<Incident> incidents = incidentRepository.findByIncidentCodeContainingIgnoreCase(
+                code.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        validateUserCanViewIncident(incident, authenticatedUserEmail);
-
-        List<IncidentAction> actions =
-                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(incident.getId());
-
-        return IncidentMapper.toDetailResponse(incident, actions);
+        return new PageResponse<>(
+                incidents.getContent().stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
     }
 
     /**
@@ -267,30 +264,35 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene una página de incidencias asignadas a un técnico de mantenimiento.
+     * Obtiene una página de incidencias asignadas al técnico indicado.
      *
-     * <p>El correo recibido identifica al técnico autenticado y se utiliza para limitar el
-     * resultado a su propia bandeja de trabajo.</p>
+     * <p>Si se proporciona un fragmento del código funcional, elimina sus espacios iniciales y finales
+     * antes de buscar. Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page            número de página. La primera página es la 0.
+     * @param page            Número de página. La primera página es la 0.
      * @param size            número de incidencias por página
-     * @param technicianEmail correo electrónico del técnico asignado
-     * @return página de incidencias asignadas al técnico, que puede estar vacía
+     * @param technicianEmail correo electrónico del técnico autenticado, obtenido del sujeto del JWT
+     * @param code            texto de búsqueda del código funcional, o {@code null} para consultar todas
+     *                        las incidencias asignadas
+     * @return página de incidencias asignadas al técnico que cumplen el filtro, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianEmail(
             int page,
             int size,
-            String technicianEmail
+            String technicianEmail,
+            String code
     ) {
-        Page<Incident> incidents = incidentRepository.findByAssignedTechnicianEmail(
-                technicianEmail,
-                PageRequest.of(page, size, Sort.by("id").descending())
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Page<Incident> incidents = code == null
+                ? incidentRepository.findByAssignedTechnicianEmail(technicianEmail, pageRequest)
+                : incidentRepository.findByAssignedTechnicianEmailAndIncidentCodeContainingIgnoreCase(
+                technicianEmail, code.strip(), pageRequest
         );
 
         return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
+                incidents.getContent().stream()
                         .map(IncidentMapper::toResponse)
                         .toList(),
                 incidents.getNumber(),

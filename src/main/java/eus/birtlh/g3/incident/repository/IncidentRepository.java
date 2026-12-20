@@ -32,12 +32,14 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     boolean existsByIncidentCode(String incidentCode);
 
     /**
-     * Obtiene una incidencia a partir de su código funcional.
+     * Busca incidencias cuyo código funcional contiene el texto indicado, sin distinguir entre
+     * mayúsculas y minúsculas.
      *
-     * @param incidentCode código funcional de la incidencia solicitada
-     * @return incidencia encontrada o un {@link Optional} vacío
+     * @param code     texto que debe contener el código funcional
+     * @param pageable configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
      */
-    Optional<Incident> findByIncidentCode(String incidentCode);
+    Page<Incident> findByIncidentCodeContainingIgnoreCase(String code, Pageable pageable);
 
     /**
      * Busca una incidencia por su ID y carga el preventivo de origen y su máquina.
@@ -65,6 +67,21 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     Page<Incident> findByAssignedTechnicianEmail(String technicianEmail, Pageable pageable);
+
+    /**
+     * Busca incidencias asignadas al técnico indicado cuyo código funcional contiene el texto de búsqueda,
+     * sin distinguir entre mayúsculas y minúsculas.
+     *
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param code            texto que debe contener el código funcional
+     * @param pageable        configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByAssignedTechnicianEmailAndIncidentCodeContainingIgnoreCase(
+            String technicianEmail,
+            String code,
+            Pageable pageable
+    );
 
     /**
      * Cuenta las incidencias asignadas al técnico con el estado indicado.
