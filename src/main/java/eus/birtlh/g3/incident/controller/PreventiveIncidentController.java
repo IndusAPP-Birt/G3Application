@@ -52,7 +52,9 @@ public class PreventiveIncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias de un preventivo",
-            description = "Devuelve una página de incidencias asociadas al preventivo indicado. Es una consulta de solo lectura disponible para administradores e inspectores, también cuando el inspector no sea el asignado al preventivo."
+            description = "Devuelve una página de incidencias asociadas al preventivo indicado. "
+                    + "Los administradores y los inspectores pueden consultar las incidencias de cualquier preventivo. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -127,7 +129,7 @@ public class PreventiveIncidentController {
      * Comunica una incidencia detectada durante la ejecución de un preventivo.
      *
      * @param preventiveId ID del preventivo en el que se detecta la incidencia
-     * @param request      descripción y gravedad validadas de la incidencia
+     * @param request      solicitud con la descripción y la gravedad de la incidencia
      * @param jwt          token JWT del inspector autenticado
      * @return respuesta HTTP 201 con la incidencia creada y su URL en la cabecera {@code Location}
      */

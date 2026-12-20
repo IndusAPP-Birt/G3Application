@@ -125,7 +125,7 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Obtiene preventivos paginados",
-            description = "Devuelve una página de ejecuciones preventivas ordenada por ID."
+            description = "Devuelve una página de ejecuciones preventivas ordenada por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -201,7 +201,7 @@ public class PreventiveController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El ID debe ser un número entero mayor que cero."
+                    description = "El ID no es válido. Debe ser un número entero. El ID debe ser mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -270,7 +270,7 @@ public class PreventiveController {
     public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> findPreventiveByCode(
             @Parameter(
                     description = "Prefijo PRV en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "PRV0000001"
+                    example = "PRV0032001"
             )
             @PathVariable
             @Pattern(
@@ -297,7 +297,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Filtra preventivos por plan preventivo",
-            description = "Devuelve una página de preventivos asociados a la plantilla preventiva indicada."
+            description = "Devuelve una página de preventivos asociados a la plantilla preventiva indicada. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -377,7 +378,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Filtra preventivos por estado",
-            description = "Devuelve una página de preventivos que se encuentran en el estado indicado."
+            description = "Devuelve una página de preventivos que se encuentran en el estado indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -456,7 +458,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Filtra preventivos por inspector asignado",
-            description = "Devuelve una página de preventivos asignados al inspector indicado."
+            description = "Devuelve una página de preventivos asignados al inspector indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -539,7 +542,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Obtiene los preventivos del inspector autenticado",
-            description = "Devuelve una página de preventivos asignados al inspector autenticado."
+            description = "Devuelve una página de preventivos asignados al inspector autenticado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -622,7 +626,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Obtiene los preventivos asignados por el administrador autenticado",
-            description = "Devuelve una página de preventivos cuya asignación vigente fue realizada por el administrador autenticado."
+            description = "Devuelve una página de preventivos cuya asignación vigente fue realizada por el administrador autenticado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -703,7 +708,8 @@ public class PreventiveController {
      */
     @Operation(
             summary = "Filtra preventivos por fecha prevista",
-            description = "Devuelve una página de preventivos cuya fecha prevista está incluida en el rango indicado."
+            description = "Devuelve una página de preventivos cuya fecha prevista está incluida en el rango indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -867,7 +873,7 @@ public class PreventiveController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El ID debe ser un número entero mayor que cero."
+                    description = "El ID no es válido. Debe ser un número entero. El ID debe ser mayor que cero."
             ),
             @ApiResponse(
                     responseCode = "401",

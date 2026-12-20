@@ -45,7 +45,7 @@ public class PreventiveService {
     private final ApplicationEventPublisher applicationEventPublisher;
 
     /**
-     * Obtiene todos los estados de ejecución disponibles como opciones de catálogo públicas.
+     * Obtiene las opciones del catálogo de estados de ejecución de los preventivos.
      *
      * @return lista de estados disponibles con su código y descripción
      */
@@ -58,18 +58,17 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas. La transacción mantiene disponibles la asignación de origen y el inspector
+     * <p>Los resultados se ordenan por ID descendente. La transacción mantiene disponibles la asignación de origen y el inspector
      * asociado durante la conversión mediante {@link PreventiveMapper}.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de preventivos por página
-     * @return página de preventivos públicos, que puede estar vacía
+     * @return página de preventivos, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getAllPreventives(int page, int size) {
         Page<Preventive> preventives = preventiveRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -121,10 +120,9 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asociados a una plantilla preventiva.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page             número de página. La primera página es la 0.
+     * @param page             Número de página. La primera página es la 0.
      * @param size             número de preventivos por página
      * @param preventivePlanId ID de la plantilla preventiva con la que filtrar
      * @return página de preventivos de la plantilla, que puede estar vacía
@@ -137,7 +135,7 @@ public class PreventiveService {
     ) {
         Page<Preventive> preventives = preventiveRepository.findByPreventivePlanAssignmentPreventivePlanId(
                 preventivePlanId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -155,10 +153,9 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos según su estado.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de preventivos por página
      * @param status estado con el que filtrar los preventivos
      * @return página de preventivos con el estado indicado, que puede estar vacía
@@ -171,7 +168,7 @@ public class PreventiveService {
     ) {
         Page<Preventive> preventives = preventiveRepository.findByStatus(
                 status,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -189,10 +186,9 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asignados a un inspector.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page        número de página. La primera página es la 0.
+     * @param page        Número de página. La primera página es la 0.
      * @param size        número de preventivos por página
      * @param inspectorId ID del inspector con el que filtrar
      * @return página de preventivos asignados al inspector, que puede estar vacía
@@ -205,7 +201,7 @@ public class PreventiveService {
     ) {
         Page<Preventive> preventives = preventiveRepository.findByAssignedInspectorId(
                 inspectorId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -224,11 +220,10 @@ public class PreventiveService {
      * Obtiene una página de preventivos cuya fecha prevista está comprendida en un rango de fechas
      * inclusivo.
      *
-     * <p>El rango debe situar la fecha inicial antes o en la misma fecha que la final. Los
-     * resultados se ordenan ascendentemente por ID para que sean estables entre
-     * páginas.</p>
+     * <p>El rango debe situar la fecha inicial antes o en la misma fecha que la final.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de preventivos por página
      * @param from fecha inicial del rango, incluida
      * @param to   fecha final del rango, incluida
@@ -252,7 +247,7 @@ public class PreventiveService {
                 preventiveRepository.findByDueDateBetween(
                         from,
                         to,
-                        PageRequest.of(page, size, Sort.by("id").ascending())
+                        PageRequest.of(page, size, Sort.by("id").descending())
                 );
 
         return new PageResponse<>(
@@ -269,11 +264,10 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asignados al inspector autenticado.
      *
-     * <p>El correo electrónico procede del sujeto del token JWT, por lo que el cliente no puede
-     * consultar los preventivos asignados a otro inspector. Los resultados se ordenan de forma
-     * ascendente por ID para mantener páginas estables.</p>
+     * <p>Filtra por el correo electrónico del inspector asignado. El controlador obtiene
+     * ese correo del sujeto del JWT. Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page           número de página. La primera página es la 0.
+     * @param page           Número de página. La primera página es la 0.
      * @param size           número de preventivos por página
      * @param inspectorEmail correo electrónico del inspector autenticado
      * @return página de preventivos asignados al inspector autenticado, que puede estar vacía
@@ -286,7 +280,7 @@ public class PreventiveService {
     ) {
         Page<Preventive> preventives = preventiveRepository.findByAssignedInspectorEmail(
                 inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -304,11 +298,10 @@ public class PreventiveService {
     /**
      * Obtiene una página de preventivos asignados por el administrador autenticado.
      *
-     * <p>El correo electrónico procede del sujeto del token JWT, por lo que el cliente no puede
-     * consultar los preventivos asignados por otro administrador. Los resultados se ordenan de
-     * forma ascendente por ID para mantener páginas estables.</p>
+     * <p>Filtra por el correo electrónico del administrador que realizó la asignación.
+     * El controlador obtiene ese correo del sujeto del JWT. Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page               número de página. La primera página es la 0.
+     * @param page               Número de página. La primera página es la 0.
      * @param size               número de preventivos por página
      * @param administratorEmail correo electrónico del administrador autenticado
      * @return página de preventivos asignados por el administrador autenticado, que puede estar vacía
@@ -321,7 +314,7 @@ public class PreventiveService {
     ) {
         Page<Preventive> preventives = preventiveRepository.findByAssignedByAdministratorEmail(
                 administratorEmail,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -340,8 +333,8 @@ public class PreventiveService {
      * Asigna o reasigna el preventivo a un inspector habilitado.
      *
      * <p>La asignación inicial pasa el preventivo de pendiente a asignado. En estado asignado
-     * o en curso, cambiar el inspector conserva el estado, la fecha de inicio, el trabajo y las
-     * incidencias. Cada cambio registra el administrador y la fecha de la asignación vigente
+     * o en progreso, cambiar el inspector conserva el estado, la fecha de inicio, el trabajo
+     * registrado y las incidencias vinculadas. Cada cambio registra el administrador y la fecha de la asignación vigente
      * y publica un {@link PreventiveAssignedEvent} tras sincronizar la entidad.</p>
      *
      * <p>Si el inspector solicitado ya es el responsable y sigue habilitado, devuelve el
@@ -352,8 +345,8 @@ public class PreventiveService {
      * @param administratorEmail correo electrónico del administrador autenticado
      * @return datos del preventivo con el inspector y el administrador de la asignación
      * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado
-     * @throws UserNotFoundException                      si no existe el inspector indicado o el administrador
-     *                                                    autenticado
+     * @throws UserNotFoundException                      si no existe un usuario con el ID indicado o no se encuentra al
+     *                                                    administrador autenticado
      * @throws UserIsNotInspectorException                si el usuario indicado no tiene el rol de inspector
      * @throws InspectorDisabledException                 si el inspector indicado está deshabilitado
      * @throws InvalidPreventiveStatusTransitionException si el preventivo está completado
@@ -464,7 +457,7 @@ public class PreventiveService {
      * {@link PreventiveStatus#IN_PROGRESS}; esta operación no modifica su estado.</p>
      *
      * @param id                          ID del preventivo en el que se registra el trabajo
-     * @param request                     informe de trabajo validado y normalizado
+     * @param request                     solicitud con la descripción del trabajo realizado
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return datos del preventivo con el trabajo realizado actualizado
      * @throws PreventiveNotFoundException                si no existe un preventivo con el ID indicado

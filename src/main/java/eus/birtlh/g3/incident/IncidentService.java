@@ -54,7 +54,7 @@ public class IncidentService {
     private final FunctionalCodeGenerator functionalCodeGenerator;
 
     /**
-     * Obtiene todos los niveles de gravedad disponibles como opciones de catálogo públicas.
+     * Obtiene las opciones del catálogo de niveles de gravedad de las incidencias.
      *
      * @return lista de niveles de gravedad con su código y descripción
      */
@@ -65,7 +65,7 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene todos los estados de incidencias disponibles como opciones de catálogo públicas.
+     * Obtiene las opciones del catálogo de estados de las incidencias.
      *
      * @return lista de estados disponibles con su código y descripción
      */
@@ -78,18 +78,17 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias como DTOs de respuesta.
      *
-     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
-     * páginas. La transacción mantiene disponibles el preventivo y los usuarios relacionados
+     * <p>Los resultados se ordenan por ID descendente. La transacción mantiene disponibles el preventivo y los usuarios relacionados
      * durante la conversión mediante {@link IncidentMapper}.</p>
      *
      * @param page número de página. La primera página es la 0.
      * @param size número de incidencias por página
-     * @return página de incidencias públicas, que puede estar vacía
+     * @return página de incidencias, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getAllIncidents(int page, int size) {
         Page<Incident> incidents = incidentRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -252,7 +251,7 @@ public class IncidentService {
 
         Page<Incident> incidents = incidentRepository.findAllByPreventiveId(
                 preventiveId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -286,7 +285,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findByAssignedTechnicianEmail(
                 technicianEmail,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -304,8 +303,7 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
-     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
-     * páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
      * @param page         número de página. La primera página es la 0.
      * @param size         número de incidencias por página
@@ -320,7 +318,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findByAssignedTechnicianId(
                 technicianId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -354,7 +352,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findByReportedByInspectorEmail(
                 inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -370,7 +368,7 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene las incidencias a cargo del inspector indicado, ordenadas por ID ascendente.
+     * Obtiene una página de incidencias a cargo del inspector indicado, ordenada por ID descendente.
      *
      * @param page           número de página. La primera página es la 0.
      * @param size           número de incidencias por página
@@ -393,7 +391,7 @@ public class IncidentService {
      * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector responsable
      * @param status         estado por el que filtrar, o nulo para consultar todos los estados
-     * @return página de incidencias ordenada por ID ascendente, que puede estar vacía
+     * @return página de incidencias ordenada por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
@@ -402,7 +400,7 @@ public class IncidentService {
             String inspectorEmail,
             IncidentStatus status
     ) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").ascending());
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
 
         Page<Incident> incidents = status == null
                 ? incidentRepository.findByResponsibleInspectorEmail(inspectorEmail, pageRequest)
@@ -423,8 +421,7 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
-     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
-     * páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
      * @param page        número de página. La primera página es la 0.
      * @param size        número de incidencias por página
@@ -439,7 +436,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findByReportedByInspectorId(
                 inspectorId,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -457,8 +454,7 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias filtradas por estado.
      *
-     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
-     * páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
      * @param page   número de página. La primera página es la 0.
      * @param size   número de incidencias por página
@@ -473,7 +469,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findByStatus(
                 status,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -491,8 +487,7 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias filtradas por gravedad.
      *
-     * <p>Conserva el orden ascendente por ID para ofrecer resultados estables entre
-     * páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
      * @param page     número de página. La primera página es la 0.
      * @param size     número de incidencias por página
@@ -507,7 +502,7 @@ public class IncidentService {
     ) {
         Page<Incident> incidents = incidentRepository.findBySeverity(
                 severity,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -531,7 +526,7 @@ public class IncidentService {
      * único. La incidencia se crea inicialmente con estado {@link IncidentStatus#OPEN}.</p>
      *
      * @param preventiveId                ID del preventivo en el que se ha detectado el problema
-     * @param request                     descripción y gravedad ya validadas de la incidencia
+     * @param request                     solicitud con la descripción y la gravedad de la incidencia
      * @param authenticatedInspectorEmail correo electrónico del inspector autenticado
      * @return representación pública de la incidencia creada
      * @throws PreventiveNotFoundException                si no existe el preventivo indicado
@@ -815,7 +810,7 @@ public class IncidentService {
      * La incidencia conserva su estado.</p>
      *
      * @param id                                      ID de la incidencia sobre la que se registra el trabajo
-     * @param request                                 descripción ya validada del trabajo realizado
+     * @param request                                 solicitud con la descripción del trabajo realizado
      * @param authenticatedMaintenanceTechnicianEmail correo electrónico del técnico autenticado
      * @return representación pública de la actuación creada
      * @throws IncidentNotFoundException                           si no existe la incidencia indicada
