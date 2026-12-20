@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+## [0.6.0] - 2026-12-20
+
+### Added
+
+- Los administradores pueden consultar el resumen de mantenimiento con `GET /api/dashboard/admin`.
+  Incluye indicadores de atención, desgloses por estado y gravedad y carga de trabajo por inspector y técnico.
+- Los administradores pueden consultar el recuento mensual de incidencias cerradas con
+  `GET /api/dashboard/admin/incidents/closed-by-month`. La serie cubre doce meses, incluido el actual.
+- Los administradores pueden consultar la actividad de incidencias y preventivos con
+  `GET /api/dashboard/admin/incidents/weekly-activity` y `GET /api/dashboard/admin/preventives/weekly-activity`.
+  Ambas consultas muestran la semana laboral actual de lunes a viernes y admiten un rango de fechas inclusivo con `from` y `to`.
+- Los administradores pueden consultar el tiempo mediano entre la comunicación y el cierre de incidencias con
+  `GET /api/dashboard/admin/incidents/closure-time`. Admite la semana laboral actual o un rango de fechas inclusivo.
+- Los administradores pueden consultar las incidencias comunicadas por máquina con
+  `GET /api/dashboard/admin/incidents/by-machine`. Incluye todas las máquinas, incluso las que tienen cero incidencias.
+- Los administradores pueden consultar qué asignaciones ya pueden generar su próximo preventivo y cuáles podrán hacerlo
+  en los seis días siguientes con `GET /api/dashboard/admin/preventives/generation-forecast`.
+- Los administradores pueden consultar el recuento mensual de preventivos completados con
+  `GET /api/dashboard/admin/preventives/completed-by-month`. La serie cubre doce meses, incluido el actual.
+- Los administradores pueden consultar el cumplimiento preventivo por mes de vencimiento en los doce meses anteriores
+  al actual con `GET /api/dashboard/admin/preventives/compliance-by-month`, con filtros opcionales por máquina y plan.
+- Los inspectores y técnicos de mantenimiento pueden consultar **Mi trabajo** con `GET /api/dashboard/me`.
+  La respuesta incluye los recuentos del usuario autenticado según su rol.
+- Cada rechazo de resolución queda en el historial de la incidencia con un código `REJ`, el motivo, el inspector
+  responsable y la fecha. Se puede consultar desde el detalle o mediante los endpoints de actuaciones.
+
+### Changed
+
+- Los inspectores pueden filtrar las incidencias a su cargo por estado con el parámetro opcional `status` en `GET /api/incidents/managed-by-me`.
+- La generación automática de preventivos vuelve a ejecutarse todos los días a las 06:00 por defecto.
+- El correo al técnico asignado y el aviso de Telegram incluyen el mismo código `REJ` que figura en el historial.
+- Los datos iniciales incluyen una incidencia en `RESOLVED` por técnico y al menos una a cargo de Koldobika para probar el rechazo.
+
 ## [0.5.0] - 2026-12-12
 
 ### Added

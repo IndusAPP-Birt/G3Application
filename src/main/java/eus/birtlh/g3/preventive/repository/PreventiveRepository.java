@@ -6,8 +6,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -74,6 +78,47 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     Page<Preventive> findByStatus(PreventiveStatus status, Pageable pageable);
 
     /**
+     * Cuenta los preventivos con el estado indicado.
+     *
+     * @param status estado con el que filtrar
+     * @return número de preventivos con ese estado
+     */
+    long countByStatus(PreventiveStatus status);
+
+    /**
+     * Cuenta los preventivos con vencimiento anterior a la fecha indicada y cuyo estado es distinto del indicado.
+     *
+     * @param dueDate fecha de corte, excluida del recuento
+     * @param status  estado que se excluye
+     * @return número de preventivos que cumplen ambos criterios
+     */
+    long countByDueDateBeforeAndStatusNot(LocalDate dueDate, PreventiveStatus status);
+
+    /**
+     * Cuenta los preventivos según la fecha en que se completaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de preventivos completados en el periodo
+     */
+    long countByCompletedAtGreaterThanEqualAndCompletedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
+
+    /**
+     * Cuenta los preventivos según la fecha en que se generaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de preventivos generados en el periodo
+     */
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
+
+    /**
      * Busca los preventivos asignados a un inspector.
      *
      * @param inspectorId ID del inspector con el que filtrar
@@ -90,6 +135,29 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      * @return página de preventivos asignados al inspector, que puede estar vacía
      */
     Page<Preventive> findByAssignedInspectorEmail(String email, Pageable pageable);
+
+    /**
+     * Cuenta los preventivos asignados al inspector con el estado indicado.
+     *
+     * @param email  correo electrónico del inspector asignado
+     * @param status estado con el que filtrar
+     * @return número de preventivos que cumplen ambos criterios
+     */
+    long countByAssignedInspectorEmailAndStatus(String email, PreventiveStatus status);
+
+    /**
+     * Cuenta los preventivos asignados al inspector que vencieron antes de la fecha de corte y cuyo estado es distinto del indicado.
+     *
+     * @param email   correo electrónico del inspector asignado
+     * @param dueDate fecha de corte, excluida del recuento
+     * @param status  estado que se excluye
+     * @return número de preventivos que cumplen los tres criterios
+     */
+    long countByAssignedInspectorEmailAndDueDateBeforeAndStatusNot(
+            String email,
+            LocalDate dueDate,
+            PreventiveStatus status
+    );
 
     /**
      * Busca los preventivos cuya asignación fue realizada por un administrador identificado por
@@ -110,4 +178,73 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
      * @return página de preventivos previstos en el rango, que puede estar vacía
      */
     Page<Preventive> findByDueDateBetween(LocalDate from, LocalDate to, Pageable pageable);
+
+    /**
+     * Obtiene las fechas de vencimiento y finalización de los preventivos del periodo que cumplen los filtros indicados.
+     *
+     * @param fromInclusive    fecha inicial del periodo, incluida
+     * @param toExclusive      fecha final del periodo, excluida
+     * @param machineId        ID de la máquina o {@code null} para consultar todas
+     * @param preventivePlanId ID del plan preventivo o {@code null} para consultar todos
+     * @return una fila por preventivo con vencimiento en el periodo y que coincide con los filtros
+     */
+    @Query("""
+        select preventive.dueDate as dueDate,
+               preventive.completedAt as completedAt
+        from Preventive preventive
+        join preventive.preventivePlanAssignment assignment
+        where preventive.dueDate >= :fromInclusive
+          and preventive.dueDate < :toExclusive
+          and (:machineId is null or assignment.machine.id = :machineId)
+          and (:preventivePlanId is null or assignment.preventivePlan.id = :preventivePlanId)
+        """)
+    List<PreventiveComplianceRow> findForMonthlyCompliance(
+            @Param("fromInclusive") LocalDate fromInclusive,
+            @Param("toExclusive") LocalDate toExclusive,
+            @Param("machineId") Long machineId,
+            @Param("preventivePlanId") Long preventivePlanId
+    );
+
+    /**
+     * Cuenta por inspector los preventivos asignados sin iniciar y en curso.
+     *
+     * @param assigned   estado de los preventivos asignados sin iniciar
+     * @param inProgress estado de los preventivos en curso
+     * @return una fila por inspector con preventivos en alguno de los dos estados, ordenada por ID de inspector
+     */
+    @Query("""
+        select inspector.id as inspectorId,
+               inspector.name as name,
+               inspector.lastName as lastName,
+               sum(case when preventive.status = :assigned then 1 else 0 end) as assignedCount,
+               sum(case when preventive.status = :inProgress then 1 else 0 end) as inProgressCount
+        from Preventive preventive
+        join preventive.assignedInspector inspector
+        where preventive.status in (:assigned, :inProgress)
+        group by inspector.id, inspector.name, inspector.lastName
+        order by inspector.id
+        """)
+    List<InspectorPreventiveWorkload> findInspectorPreventiveWorkload(
+            @Param("assigned") PreventiveStatus assigned,
+            @Param("inProgress") PreventiveStatus inProgress
+    );
+
+    /**
+     * Identifica al inspector asignado y contiene sus recuentos de preventivos en ambos estados.
+     */
+    interface InspectorPreventiveWorkload {
+        Long getInspectorId();
+        String getName();
+        String getLastName();
+        long getAssignedCount();
+        long getInProgressCount();
+    }
+
+    /**
+     * Contiene la fecha de vencimiento y, si el preventivo se completó, la fecha de finalización.
+     */
+    interface PreventiveComplianceRow {
+        LocalDate getDueDate();
+        Instant getCompletedAt();
+    }
 }

@@ -4,7 +4,7 @@ API REST para la gestión del mantenimiento industrial: planificación de revisi
 
 Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de aplicaciones web** (CFGS DAW, BirtLH).
 
-**Estado:** en desarrollo · **Versión:** `0.5.0`
+**Estado:** en desarrollo · **Versión:** `0.6.0`
 
 ## Funcionalidades
 
@@ -13,7 +13,19 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
 - Generación automática y manual, asignación y ejecución de preventivos. Un administrador puede ejecutar `POST /api/preventives/generate` sin cuerpo para generar los preventivos elegibles con las mismas reglas que el cron. La respuesta incluye el recuento en `data.generatedCount`, que puede ser `0`.
   Un administrador también puede cambiar el inspector de un preventivo asignado o en curso conservando el trabajo registrado.
 - Comunicación, asignación, reparación y cierre de incidencias. El inspector responsable puede cambiar el técnico mientras la incidencia esté asignada o en curso. Un administrador puede transferir la gestión a otro inspector y conservar la autoría original.
-  Los inspectores pueden consultar por separado las incidencias que comunicaron y las que tienen a su cargo.
+  Los inspectores pueden consultar por separado las incidencias que comunicaron y las que tienen a su cargo. La consulta de incidencias a su cargo admite un filtro opcional por estado.
+  Los rechazos de resolución se conservan en el historial con un código `REJ`, el motivo, el inspector y la fecha. El correo al técnico y el aviso de Telegram incluyen ese mismo código.
+- [Resumen de administración](docs/dashboard.md) mediante `GET /api/dashboard/admin`. Devuelve indicadores de atención, desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.
+  La serie de cierres mensuales está disponible en `GET /api/dashboard/admin/incidents/closed-by-month`.
+  La actividad semanal de incidencias está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
+  El tiempo mediano de cierre de incidencias está disponible en `GET /api/dashboard/admin/incidents/closure-time`.
+  El recuento de incidencias comunicadas para todas las máquinas está disponible en `GET /api/dashboard/admin/incidents/by-machine`.
+  La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
+  La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
+  La actividad semanal de preventivos está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.
+  La actividad semanal, el tiempo de cierre y el recuento por máquina usan la semana laboral actual de lunes a viernes o el rango indicado con `from` y `to`.
+  El cumplimiento por mes de vencimiento está disponible en `GET /api/dashboard/admin/preventives/compliance-by-month`, con filtros opcionales por `machineId` y `preventivePlanId`.
+- Los inspectores y técnicos de mantenimiento pueden consultar sus recuentos de trabajo asignado en `GET /api/dashboard/me`.
 - Notificaciones mediante correo electrónico y Telegram.
 
 ## Stack tecnológico
@@ -68,7 +80,7 @@ Utilizar [`.env.example`](.env.example) como plantilla para configurar las varia
 | `SPRING_PROFILES_ACTIVE` | `dev` recomendado |
 | `PORT` | `8080` |
 | `CORS_ALLOWED_ORIGINS` | Orígenes autorizados para la API, separados por comas. Vacío por defecto. |
-| `PREVENTIVE_GENERATION_CRON` | `0 */5 * * * *` (cada cinco minutos, `-` para desactivar) |
+| `PREVENTIVE_GENERATION_CRON` | `0 0 6 * * *` (todos los días a las 06:00, `-` para desactivar) |
 | `PREVENTIVE_GENERATION_ZONE` | `Europe/Madrid` |
 | `LOGIN_PROTECTION_MAX_FAILED_ATTEMPTS` | `5` |
 | `LOGIN_PROTECTION_FAILURE_WINDOW` | `15m` |
@@ -106,7 +118,7 @@ No versionar credenciales, claves ni tokens reales.
 También puede ejecutarse el JAR generado:
 
 ```bash
-java -jar target/g3-0.5.0.jar --spring.profiles.active=dev
+java -jar target/g3-0.6.0.jar --spring.profiles.active=dev
 ```
 
 Desde IntelliJ IDEA, importar `pom.xml`, seleccionar JDK 21 y configurar las variables de entorno de `eus.birtlh.g3.G3Application`. Generar los metadatos de construcción con `./mvnw generate-resources` antes de ejecutar directamente desde el IDE.
@@ -118,6 +130,8 @@ curl http://localhost:8080/actuator/health
 ```
 
 La API utiliza H2 en memoria e inicializa los datos mediante `src/main/resources/data.sql`. **Los datos se pierden al reiniciar la aplicación.** Las credenciales de los usuarios iniciales se distribuyen de forma privada al equipo.
+
+Los datos iniciales incluyen una incidencia en `RESOLVED` por técnico y al menos una a cargo de Koldobika para probar el rechazo.
 
 ## API y herramientas de integración
 
@@ -151,8 +165,8 @@ La petición `OPTIONS /api/auth/login` debe devolver un estado `2xx` y la cabece
 Para ejecutar Docker localmente, tras preparar `.env`:
 
 ```bash
-docker build -t g3:0.5.0 .
-docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.5.0
+docker build -t g3:0.6.0 .
+docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.6.0
 ```
 
 La construcción Docker omite las pruebas. La infraestructura de testing está preparada, pero las pruebas automatizadas están pendientes de implementación.

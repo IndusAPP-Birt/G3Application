@@ -1,23 +1,25 @@
 package eus.birtlh.g3.incident.mapper;
 
 import eus.birtlh.g3.incident.IncidentAction;
+import eus.birtlh.g3.incident.IncidentActionType;
 import eus.birtlh.g3.incident.dto.IncidentActionResponse;
+import eus.birtlh.g3.user.dto.UserResponse;
 import eus.birtlh.g3.user.mapper.UserMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
 
 /**
- * Convierte actuaciones de incidencias en respuestas de la API.
+ * Convierte las entradas del historial de incidencias en respuestas de la API.
  */
 @NoArgsConstructor(access = AccessLevel.PRIVATE)
 public final class IncidentActionMapper {
 
     /**
-     * Construye la respuesta de una actuación.
+     * Construye la respuesta con el autor de la entrada y completa el técnico solo para una actuación de trabajo.
      *
-     * @param incidentAction actuación con ID, incidencia y técnico
-     * @return datos de la actuación, ID de su incidencia y técnico que la registró
-     * @throws IllegalArgumentException si la actuación es nula o carece de ID
+     * @param incidentAction entrada con ID, incidencia y autor
+     * @return datos de la entrada, incluido su tipo y autor
+     * @throws IllegalArgumentException si la entrada es nula o carece de ID
      */
     public static IncidentActionResponse toResponse(IncidentAction incidentAction) {
         if (incidentAction == null) {
@@ -28,13 +30,20 @@ public final class IncidentActionMapper {
             throw new IllegalArgumentException("La actuación debe tener un ID.");
         }
 
+        UserResponse recordedBy = UserMapper.toResponse(incidentAction.getRecordedBy());
+        UserResponse performedByTechnician = incidentAction.getType() == IncidentActionType.WORK_PERFORMED
+                ? recordedBy
+                : null;
+
         return new IncidentActionResponse(
                 incidentAction.getId(),
                 incidentAction.getIncidentActionCode(),
                 incidentAction.getIncident().getId(),
                 incidentAction.getWorkPerformed(),
-                UserMapper.toResponse(incidentAction.getPerformedByTechnician()),
-                incidentAction.getCreatedAt()
+                performedByTechnician,
+                incidentAction.getCreatedAt(),
+                incidentAction.getType(),
+                recordedBy
         );
     }
 }

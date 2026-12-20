@@ -7,7 +7,12 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
+import java.time.Instant;
+import java.util.Collection;
+import java.util.List;
 import java.util.Optional;
 
 /**
@@ -62,6 +67,41 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByAssignedTechnicianEmail(String technicianEmail, Pageable pageable);
 
     /**
+     * Cuenta las incidencias asignadas al técnico con el estado indicado.
+     *
+     * @param email  correo electrónico del técnico asignado
+     * @param status estado con el que filtrar
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countByAssignedTechnicianEmailAndStatus(String email, IncidentStatus status);
+
+    /**
+     * Cuenta las incidencias asignadas al técnico y con el estado indicado que siguen sin trabajo registrado tras el rechazo.
+     *
+     * @param email  correo electrónico del técnico asignado
+     * @param status estado con el que filtrar
+     * @return número de incidencias con un rechazo vigente y sin una actuación de trabajo posterior
+     */
+    @Query("""
+            select count(incident.id)
+            from Incident incident
+            where incident.assignedTechnician.email = :email
+              and incident.status = :status
+              and incident.resolutionRejectedAt is not null
+              and not exists (
+                  select 1
+                  from IncidentAction incidentAction
+                  where incidentAction.incident = incident
+                    and incidentAction.type = eus.birtlh.g3.incident.IncidentActionType.WORK_PERFORMED
+                    and incidentAction.createdAt > incident.resolutionRejectedAt
+              )
+            """)
+    long countIncidentsAwaitingActionAfterRejection(
+            @Param("email") String email,
+            @Param("status") IncidentStatus status
+    );
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
      * @param technicianId ID del técnico asignado a las incidencias
@@ -89,6 +129,29 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByResponsibleInspectorEmail(String responsibleInspectorEmail, Pageable pageable);
 
     /**
+     * Busca las incidencias del inspector responsable vigente con el estado indicado.
+     *
+     * @param responsibleInspectorEmail correo electrónico del inspector responsable
+     * @param status                    estado por el que filtrar
+     * @param pageable                  configuración de página y ordenación solicitada
+     * @return página de incidencias que cumplen ambos criterios, que puede estar vacía
+     */
+    Page<Incident> findByResponsibleInspectorEmailAndStatus(
+            String responsibleInspectorEmail,
+            IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
+     * Cuenta las incidencias a cargo del inspector responsable con el estado indicado.
+     *
+     * @param email  correo electrónico del inspector responsable actual
+     * @param status estado con el que filtrar
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countByResponsibleInspectorEmailAndStatus(String email, IncidentStatus status);
+
+    /**
      * Obtiene una página de incidencias comunicadas por un inspector concreto.
      *
      * @param inspectorId ID del inspector que comunicó las incidencias
@@ -107,6 +170,78 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByStatus(IncidentStatus status, Pageable pageable);
 
     /**
+     * Cuenta las incidencias con el estado indicado.
+     *
+     * @param status estado con el que filtrar
+     * @return número de incidencias con ese estado
+     */
+    long countByStatus(IncidentStatus status);
+
+    /**
+     * Cuenta las incidencias según la fecha en que se cerraron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de incidencias cerradas en el periodo
+     */
+    long countByClosedAtGreaterThanEqualAndClosedAtLessThan(Instant fromInclusive, Instant toExclusive);
+
+    /**
+     * Busca las fechas de comunicación y cierre de las incidencias cerradas en el periodo indicado.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return una fila por incidencia cerrada en el periodo
+     */
+    List<IncidentClosureTimeRow> findByClosedAtGreaterThanEqualAndClosedAtLessThan(
+            Instant fromInclusive,
+            Instant toExclusive
+    );
+
+    /**
+     * Cuenta las incidencias según la fecha en que se comunicaron.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return número de incidencias comunicadas en el periodo
+     */
+    long countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(Instant fromInclusive, Instant toExclusive);
+
+    /**
+     * Cuenta las incidencias comunicadas en el periodo para todas las máquinas del inventario.
+     *
+     * @param fromInclusive inicio del periodo, incluido
+     * @param toExclusive   fin del periodo, excluido
+     * @return una fila por máquina, ordenada por recuento descendente y por ID ascendente en caso de empate
+     */
+    @Query("""
+            select machine.id as machineId,
+                   machine.assetCode as assetCode,
+                   machine.name as machineName,
+                   machine.location as location,
+                   count(incident.id) as incidentCount
+            from Machine machine
+            left join PreventivePlanAssignment assignment on assignment.machine = machine
+            left join Preventive preventive on preventive.preventivePlanAssignment = assignment
+            left join Incident incident on incident.preventive = preventive
+                and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive
+            group by machine.id, machine.assetCode, machine.name, machine.location
+            order by count(incident.id) desc, machine.id asc
+            """)
+    List<MachineIncidentCount> findMachinesByReportedIncidentCount(
+            @Param("fromInclusive") Instant fromInclusive,
+            @Param("toExclusive") Instant toExclusive
+    );
+
+    /**
+     * Cuenta las incidencias sin técnico asignado cuyo estado es distinto del indicado.
+     *
+     * @param status estado que se excluye
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countByAssignedTechnicianIsNullAndStatusNot(IncidentStatus status);
+
+    /**
      * Obtiene una página de incidencias filtradas por gravedad.
      *
      * @param severity nivel de gravedad de las incidencias que se desean consultar
@@ -114,4 +249,76 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return página de incidencias con la gravedad indicada, que puede estar vacía
      */
     Page<Incident> findBySeverity(IncidentSeverity severity, Pageable pageable);
+
+    /**
+     * Cuenta las incidencias con alguna de las gravedades indicadas y cuyo estado es distinto del indicado.
+     *
+     * @param severities gravedades que se incluyen en el recuento
+     * @param status     estado que se excluye
+     * @return número de incidencias que cumplen ambos criterios
+     */
+    long countBySeverityInAndStatusNot(Collection<IncidentSeverity> severities, IncidentStatus status);
+
+    /**
+     * Cuenta por técnico las incidencias asignadas sin iniciar y en curso.
+     *
+     * @param assigned   estado de las incidencias asignadas sin iniciar
+     * @param inProgress estado de las incidencias en curso
+     * @return una fila por técnico con incidencias en alguno de los dos estados, ordenada por ID de técnico
+     */
+    @Query("""
+            select technician.id as technicianId,
+                   technician.name as name,
+                   technician.lastName as lastName,
+                   sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,
+                   sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount
+            from Incident incident
+            join incident.assignedTechnician technician
+            where incident.status in (:assigned, :inProgress)
+            group by technician.id, technician.name, technician.lastName
+            order by technician.id
+            """)
+    List<TechnicianIncidentWorkload> findTechnicianIncidentWorkload(
+            @Param("assigned") IncidentStatus assigned,
+            @Param("inProgress") IncidentStatus inProgress
+    );
+
+    /**
+     * Identifica al técnico asignado y contiene sus recuentos de incidencias en ambos estados.
+     */
+    interface TechnicianIncidentWorkload {
+        Long getTechnicianId();
+
+        String getName();
+
+        String getLastName();
+
+        long getAssignedCount();
+
+        long getInProgressCount();
+    }
+
+    /**
+     * Contiene las fechas de comunicación y cierre de una incidencia cerrada.
+     */
+    interface IncidentClosureTimeRow {
+        Instant getCreatedAt();
+
+        Instant getClosedAt();
+    }
+
+    /**
+     * Contiene los datos de la máquina y su recuento de incidencias comunicadas, que puede ser cero.
+     */
+    interface MachineIncidentCount {
+        Long getMachineId();
+
+        String getAssetCode();
+
+        String getMachineName();
+
+        String getLocation();
+
+        long getIncidentCount();
+    }
 }

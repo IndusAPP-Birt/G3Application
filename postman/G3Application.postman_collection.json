@@ -63,6 +63,141 @@
       ]
     },
     {
+      "name": "Dashboard",
+      "item": [
+        {
+          "name": "Consultar resumen de administración",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve en data los indicadores de atención, los desgloses por estado y gravedad y la carga de trabajo por inspector y técnico.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin"
+          }
+        },
+        {
+          "name": "Consultar Mi trabajo",
+          "request": {
+            "description": "Usa el JWT de inspector o de técnico de mantenimiento. Devuelve los recuentos en data.inspector o data.technician según el rol autenticado y deja el otro bloque a null. Sin un JWT válido devuelve HTTP 401. Con el JWT de administrador devuelve HTTP 403.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/me"
+          }
+        },
+        {
+          "name": "Consultar incidencias cerradas por mes",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve doce meses consecutivos, incluido el actual, con month y closedCount. Los meses sin cierres muestran cero.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/incidents/closed-by-month"
+          }
+        },
+        {
+          "name": "Consultar actividad semanal de incidencias",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, reportedCount y closedCount para la semana laboral actual, de lunes a viernes. Para consultar otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/weekly-activity",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "weekly-activity"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar tiempo mediano de cierre de incidencias",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, closedCount y medianMinutes de las incidencias cerradas en la semana laboral actual, de lunes a viernes. Si no hubo cierres, medianMinutes es null. Para otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/closure-time",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "closure-time"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar incidencias comunicadas por máquina",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to y machines con todas las máquinas, incluidas las que tienen cero incidencias en el periodo. Ordena por recuento descendente y, en caso de empate, por ID ascendente. Por defecto consulta de lunes a viernes de la semana actual. Para otro periodo, habilita from y to en Params. Ambas fechas son inclusivas.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/incidents/by-machine",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "incidents", "by-machine"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar previsión de generación de preventivos",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve las asignaciones ya elegibles en eligibleNow y las que se vuelven elegibles durante los seis días siguientes en upcoming.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/preventives/generation-forecast"
+          }
+        },
+        {
+          "name": "Consultar preventivos completados por mes",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve doce meses consecutivos, incluido el actual, con month y completedCount. Los meses sin finalizaciones muestran cero.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/preventives/completed-by-month"
+          }
+        },
+        {
+          "name": "Consultar actividad semanal de preventivos",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve from, to, generatedCount y completedCount para la semana laboral actual, de lunes a viernes. Para consultar otro periodo, habilita from y to en Params. Ambas fechas son inclusivas. Una sola fecha o un rango invertido devuelve HTTP 400.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/preventives/weekly-activity",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "preventives", "weekly-activity"],
+              "query": [
+                {"key": "from", "value": "2026-12-12", "description": "Fecha inicial incluida (AAAA-MM-DD).", "disabled": true},
+                {"key": "to", "value": "2026-12-14", "description": "Fecha final incluida (AAAA-MM-DD).", "disabled": true}
+              ]
+            }
+          }
+        },
+        {
+          "name": "Consultar cumplimiento preventivo mensual",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve el cumplimiento por mes de vencimiento para los doce meses anteriores al actual. En Params puedes habilitar machineId, preventivePlanId o ambos. Si habilitas los dos, solo cuentan los preventivos que coinciden con ambos filtros. En los meses sin vencimientos, los recuentos son cero y onTimePercentage es null.",
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/api/dashboard/admin/preventives/compliance-by-month",
+              "host": ["{{baseUrl}}"],
+              "path": ["api", "dashboard", "admin", "preventives", "compliance-by-month"],
+              "query": [
+                {"key": "machineId", "value": "{{machineId}}", "description": "ID de la máquina, mayor que cero.", "disabled": true},
+                {"key": "preventivePlanId", "value": "{{preventivePlanId}}", "description": "ID del plan preventivo, mayor que cero.", "disabled": true}
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
       "name": "Usuarios",
       "item": [
         {"name": "Listar roles", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/users/roles"}},
@@ -232,14 +367,15 @@
         {"name": "Listar estados de incidencias", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/statuses"}},
         {"name": "Listar niveles de gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/severities"}},
         {"name": "Listar incidencias", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents?page={{page}}&size={{size}}"}},
-        {"name": "Obtener detalle de incidencia por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}"}},
-        {"name": "Obtener detalle de incidencia por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code/{{incidentCode}}"}},
-        {"name": "Obtener actuación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions/{{incidentActionId}}"}},
-        {"name": "Obtener actuación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/actions/by-code/{{incidentActionCode}}"}},
+        {"name": "Obtener detalle de incidencia por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico. Tras un rechazo, copia incidentActionCode o id de la entrada REJ para consultarla por separado."}},
+        {"name": "Obtener detalle de incidencia por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-code/{{incidentCode}}", "description": "En data.incidentActions se muestran las actuaciones de trabajo (ACT) y los rechazos (REJ) en orden cronológico."}},
+        {"name": "Obtener actuación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions/{{incidentActionId}}", "description": "Usa el ID de una actuación de trabajo o de un rechazo del historial de la incidencia. La respuesta incluye el tipo y el autor en recordedBy."}},
+        {"name": "Obtener actuación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/actions/by-code/{{incidentActionCode}}", "description": "Indica en incidentActionCode un código del historial con prefijo ACT o REJ seguido de siete dígitos. En un rechazo, type es RESOLUTION_REJECTED, workPerformed contiene el motivo y recordedBy identifica al inspector."}},
         {"name": "Listar incidencias de un preventivo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents?page={{page}}&size={{size}}"}},
         {"name": "Listar mis incidencias asignadas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/me?page={{page}}&size={{size}}"}},
         {"name": "Listar incidencias comunicadas por mí", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/reported-by-me?page={{page}}&size={{size}}"}},
         {"name": "Listar incidencias a mi cargo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/managed-by-me?page={{page}}&size={{size}}"}},
+        {"name": "Filtrar incidencias a mi cargo por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/managed-by-me?page={{page}}&size={{size}}&status=RESOLVED", "description": "Usa el token de un inspector. La respuesta incluye únicamente sus incidencias a cargo en el estado indicado. Para buscar las pendientes de revisión, usa RESOLVED. El estado se aplica antes de paginar."}},
         {"name": "Filtrar incidencias por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-status?status={{incidentStatus}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-severity?severity={{incidentSeverity}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por inspector que las comunicó", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-reporter/{{inspectorId}}?page={{page}}&size={{size}}"}},
@@ -248,8 +384,8 @@
         {"name": "Asignar o reasignar técnico de mantenimiento", "request": {"description": "Usa el JWT del inspector responsable de la incidencia. En OPEN, indica el technicianId de un técnico habilitado. Para reasignar en ASSIGNED o IN_PROGRESS, conserva incidentId y elige otro técnico habilitado. La respuesta mantiene el estado y la fecha de inicio. Repetir el PUT con el técnico vigente conserva assignedAt y evita nuevos avisos. En RESOLVED o CLOSED devuelve 409.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"maintenanceTechnicianId\": {{technicianId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/assignment"}},
         {"name": "Cambiar inspector responsable", "request": {"description": "Usa el JWT de administrador. Indica el ID de la incidencia y el ID de un inspector habilitado. El traspaso se permite hasta RESOLVED inclusive.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"inspectorId\": {{inspectorId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/responsible-inspector"}},
         {"name": "Iniciar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/start"}},
-        {"name": "Registrar actuación", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"workPerformed\": \"Se sustituye el componente deteriorado y se comprueba su funcionamiento.\"\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions"}},
-        {"name": "Resolver incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/resolve"}},
+        {"name": "Registrar actuación", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"workPerformed\": \"Se sustituye el componente deteriorado y se comprueba su funcionamiento.\"\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/actions", "description": "Usa el token del técnico asignado a una incidencia en IN_PROGRESS. La respuesta devuelve una actuación de tipo WORK_PERFORMED con un código ACT."}},
+        {"name": "Resolver incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/resolve", "description": "Usa el token del técnico asignado. Tras un rechazo, primero registra una actuación de trabajo posterior. Comprueba en el detalle que la entrada REJ sigue en el historial tras resolver la incidencia."}},
         {
           "name": "Rechazar resolución de incidencia",
           "request": {
@@ -257,7 +393,7 @@
             "header": [{"key": "Content-Type", "value": "application/json"}],
             "body": {"mode": "raw", "raw": "{\n  \"reason\": \"La válvula sigue perdiendo presión tras la reparación.\"\n}"},
             "url": "{{baseUrl}}/api/incidents/{{incidentId}}/reject-resolution",
-            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. La incidencia vuelve a IN_PROGRESS con el mismo técnico asignado."
+            "description": "Usa el token del inspector responsable de una incidencia en RESOLVED. Para probar con los datos iniciales en local, consulta primero INC0032001 con el token de Koldobika en Obtener detalle de incidencia por código funcional. Comprueba el estado y copia data.id a incidentId. Tras el rechazo, la incidencia vuelve a IN_PROGRESS con el mismo técnico. Comprueba que el código REJ de data.incidentActions coincide con el del correo al técnico y el aviso de Telegram."
           }
         },
         {"name": "Cerrar incidencia", "request": {"method": "PUT", "header": [], "url": "{{baseUrl}}/api/incidents/{{incidentId}}/close"}}

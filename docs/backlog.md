@@ -4,7 +4,8 @@
 
 | Tarea | Alcance |
 |---|---|
-| Dashboard | Preparar tres vistas: resumen de administración, mi trabajo y cumplimiento preventivo. |
+| Validar la reprogramación de preventivos | Al editar una asignación, rechazar un `nextDueDate` para el que ya exista un preventivo de esa asignación. Mostrar «Ya existe un preventivo para esta asignación con ese vencimiento». El índice único rechaza hoy el duplicado durante la generación y puede revertir toda la pasada. Cubrir el caso con una prueba de integración. |
+| Dashboard | Integrar las vistas de administración, cumplimiento preventivo y Mi trabajo en la interfaz. [Avance del dashboard](dashboard.md) |
 | Restringir el inventario y los catálogos | Reservar a administración el listado, la búsqueda y la ficha de máquinas, así como los catálogos de estados de máquinas e incidencias. Limitar el catálogo de gravedad a administradores e inspectores. Inspectores y técnicos verán los datos de la máquina vinculada desde los preventivos o las incidencias a los que tengan acceso. |
 
 ## Prioridad media
@@ -36,6 +37,6 @@
 
 | Tarea | Alcance |
 |---|---|
-| Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se avisa por correo y Telegram. Para resolverla de nuevo se exige una actuación posterior al rechazo. Solo se conserva el rechazo vigente. |
-| Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. |
+| Rechazar una resolución | El inspector responsable indica el motivo y devuelve la incidencia a `IN_PROGRESS` con el mismo técnico. Se limpia `resolvedAt` y se exige una actuación de trabajo posterior para volver a resolverla. El historial conserva el rechazo con su código `REJ`, motivo, inspector y fecha. El mismo código figura en el correo al técnico y en Telegram. |
+| Incidencias a cargo del inspector | `GET /api/incidents/managed-by-me` lista de forma paginada las incidencias cuyo responsable vigente es el inspector autenticado. Admite el filtro opcional `status`, que se aplica antes de paginar. |
 | Generación manual de preventivos | `POST /api/preventives/generate` permite al administrador generar los preventivos elegibles sin esperar al cron. Aplica las mismas reglas de generación y devuelve el recuento en `data.generatedCount`. |

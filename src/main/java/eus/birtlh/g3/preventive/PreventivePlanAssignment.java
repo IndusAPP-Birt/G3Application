@@ -1,6 +1,7 @@
 package eus.birtlh.g3.preventive;
 
 import eus.birtlh.g3.machine.Machine;
+import eus.birtlh.g3.machine.MachineStatus;
 import jakarta.persistence.*;
 import lombok.AccessLevel;
 import lombok.Getter;
@@ -137,6 +138,26 @@ public class PreventivePlanAssignment {
      */
     void advanceNextDueDate() {
         nextDueDate = nextDueDate.plusDays(intervalDays);
+    }
+
+    /**
+     * Comprueba el estado de la asignación, el plan y la máquina para generar preventivos.
+     *
+     * @return {@code true} si la asignación y el plan están activos y la máquina está en estado ACTIVE
+     */
+    public boolean isGenerationEnabled() {
+        return active
+                && preventivePlan.isActive()
+                && machine.getStatus() == MachineStatus.ACTIVE;
+    }
+
+    /**
+     * Calcula el primer día elegible restando los días de aviso al próximo vencimiento.
+     *
+     * @return primera fecha en que puede generarse el preventivo si la asignación, el plan y la máquina lo permiten
+     */
+    public LocalDate firstEligibleGenerationDate() {
+        return nextDueDate.minusDays(noticeDays);
     }
 
     /**

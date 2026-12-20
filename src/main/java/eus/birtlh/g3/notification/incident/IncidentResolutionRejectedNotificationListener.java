@@ -37,10 +37,10 @@ public class IncidentResolutionRejectedNotificationListener {
     private final TelegramNotificationService telegramNotificationService;
 
     /**
-     * Envía el correo al técnico asignado y el aviso al chat central de Telegram tras confirmar
-     * la transacción que devuelve la incidencia a {@code IN_PROGRESS}.
+     * Envía al técnico asignado y al chat central de Telegram el código REJ y el motivo del rechazo
+     * tras confirmar la transacción que devuelve la incidencia a {@code IN_PROGRESS}.
      *
-     * @param event código funcional de la incidencia, ID del técnico asignado y motivo del rechazo
+     * @param event códigos funcionales de la incidencia y del rechazo, ID del técnico asignado y motivo del rechazo
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
     public void handle(IncidentResolutionRejectedEvent event) {
@@ -58,9 +58,15 @@ public class IncidentResolutionRejectedNotificationListener {
 
         String technicianName = "%s %s".formatted(technician.getName(), technician.getLastName());
         String subject = "Resolución rechazada · Incidencia %s".formatted(event.incidentCode());
-        String emailBody = EMAIL_BODY_TEMPLATE.formatted(event.incidentCode(), event.reason());
+        String emailBody = EMAIL_BODY_TEMPLATE.formatted(
+                event.incidentCode(),
+                event.rejectionActionCode(),
+                event.reason()
+        );
+
         String telegramBody = TELEGRAM_BODY_TEMPLATE.formatted(
                 event.incidentCode(),
+                event.rejectionActionCode(),
                 technicianName,
                 event.reason()
         );

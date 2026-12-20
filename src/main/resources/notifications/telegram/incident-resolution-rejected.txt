@@ -1,7 +1,8 @@
 Resolución rechazada · Incidencia %s
+Código del rechazo: %s
 
 Estado: En progreso
-Sigue asignada al técnico: %s
+Técnico asignado: %s
 
 Motivo del rechazo:
 %s

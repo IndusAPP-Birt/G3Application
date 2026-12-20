@@ -9,7 +9,7 @@ import lombok.NoArgsConstructor;
 import java.time.Instant;
 
 /**
- * Registro inmutable de una actuación de mantenimiento, identificado por un código funcional único.
+ * Registro del trabajo de un técnico o del rechazo de una resolución, con un código funcional único.
  */
 @Entity
 @Table(
@@ -35,6 +35,10 @@ public class IncidentAction {
     @Column(name = "incident_action_code", nullable = false, updatable = false, length = 10)
     private String incidentActionCode;
 
+    @Enumerated(EnumType.STRING)
+    @Column(name = "action_type", nullable = false, updatable = false)
+    private IncidentActionType type = IncidentActionType.WORK_PERFORMED;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "incident_id", nullable = false, updatable = false)
     private Incident incident;
@@ -43,37 +47,62 @@ public class IncidentAction {
     private String workPerformed;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "performed_by_technician_id", nullable = false, updatable = false)
-    private User performedByTechnician;
+    @JoinColumn(name = "recorded_by_id", nullable = false, updatable = false)
+    private User recordedBy;
 
     @Column(name = "created_at", nullable = false, updatable = false)
     private Instant createdAt;
 
     /**
-     * Crea una actuación asociada a una incidencia.
+     * Crea una actuación de mantenimiento asociada a una incidencia.
      *
      * @param incidentActionCode    código funcional generado para la actuación
      * @param incident              incidencia sobre la que se realiza la actuación
      * @param workPerformed         trabajo realizado por el técnico
-     * @param performedByTechnician técnico que registra la actuación
+     * @param recordedBy            técnico que registra la actuación
      */
     IncidentAction(
             String incidentActionCode,
             Incident incident,
             String workPerformed,
-            User performedByTechnician
+            User recordedBy
     ) {
         this.incidentActionCode = incidentActionCode;
         this.incident = incident;
         this.workPerformed = workPerformed;
-        this.performedByTechnician = performedByTechnician;
+        this.recordedBy = recordedBy;
     }
 
     /**
-     * Registra el instante de creación al guardar la actuación por primera vez.
+     * Crea la entrada de historial de una resolución rechazada.
+     *
+     * @param incidentActionCode código funcional con prefijo REJ
+     * @param incident           incidencia cuya resolución se rechaza
+     * @param reason             motivo del rechazo
+     * @param inspector          inspector responsable que rechaza la resolución
+     * @param rejectedAt         instante en que se rechazó la resolución
+     * @return entrada de historial con el motivo, el autor y el instante del rechazo
+     */
+    static IncidentAction resolutionRejected(
+            String incidentActionCode,
+            Incident incident,
+            String reason,
+            User inspector,
+            Instant rejectedAt
+    ) {
+        IncidentAction action = new IncidentAction(incidentActionCode, incident, reason, inspector);
+        action.type = IncidentActionType.RESOLUTION_REJECTED;
+        action.createdAt = rejectedAt;
+        return action;
+    }
+
+    /**
+     * Registra el instante de creación si la entrada todavía carece de fecha.
      */
     @PrePersist
     private void onPersist() {
-        createdAt = Instant.now();
+        if (createdAt == null) {
+            createdAt = Instant.now();
+        }
     }
 }

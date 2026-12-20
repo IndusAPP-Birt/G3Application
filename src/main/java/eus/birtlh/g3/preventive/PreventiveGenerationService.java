@@ -1,7 +1,6 @@
 package eus.birtlh.g3.preventive;
 
 import eus.birtlh.g3.common.FunctionalCodeGenerator;
-import eus.birtlh.g3.machine.MachineStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
 import eus.birtlh.g3.preventive.repository.PreventiveRepository;
 import lombok.RequiredArgsConstructor;
@@ -44,8 +43,9 @@ public class PreventiveGenerationService {
     /**
      * Genera un preventivo pendiente por cada asignación elegible cuyo vencimiento ya puede atenderse.
      *
-     * <p>El vencimiento debe ser igual o anterior a la fecha de referencia más los días de aviso.
-     * La fecha de vencimiento se copia al preventivo y solo se avanza al guardar la nueva ejecución.</p>
+     * <p>La asignación y el plan deben estar activos y la máquina debe estar en estado ACTIVE.
+     * La fecha de referencia debe ser igual o posterior al primer día elegible de la asignación.
+     * El servicio copia el vencimiento al preventivo y lo avanza en la asignación tras guardar la ejecución.</p>
      *
      * @param today fecha de referencia para evaluar la planificación
      * @return número de preventivos generados
@@ -63,13 +63,11 @@ public class PreventiveGenerationService {
             );
 
             for (PreventivePlanAssignment preventivePlanAssignment : preventivePlanAssignments) {
-                if (!isEligibleForGeneration(preventivePlanAssignment)) {
+                if (!preventivePlanAssignment.isGenerationEnabled()) {
                     continue;
                 }
 
-                LocalDate generationDate = today.plusDays(preventivePlanAssignment.getNoticeDays());
-
-                if (!preventivePlanAssignment.getNextDueDate().isAfter(generationDate)) {
+                if (!preventivePlanAssignment.firstEligibleGenerationDate().isAfter(today)) {
                     String preventiveCode = functionalCodeGenerator.generate(
                             "PRV",
                             preventiveRepository::existsByPreventiveCode
@@ -92,19 +90,5 @@ public class PreventiveGenerationService {
         } while (preventivePlanAssignments.hasNext());
 
         return generatedPreventives;
-    }
-
-    /**
-     * Comprueba que la asignación y su plan estén activos y que la máquina esté en estado ACTIVE.
-     *
-     * @param preventivePlanAssignment asignación que se desea evaluar
-     * @return {@code true} si la asignación, su plan y su máquina permiten la generación
-     */
-    private boolean isEligibleForGeneration(
-            PreventivePlanAssignment preventivePlanAssignment
-    ) {
-        return preventivePlanAssignment.isActive()
-                && preventivePlanAssignment.getPreventivePlan().isActive()
-                && preventivePlanAssignment.getMachine().getStatus() == MachineStatus.ACTIVE;
     }
 }
