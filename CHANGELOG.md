@@ -2,6 +2,14 @@
 
 ## [Unreleased]
 
+### Changed
+
+- Los administradores pueden buscar usuarios por coincidencia parcial del código funcional con
+  `GET /api/users/by-code?code=7040`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/users/by-code/{userCode}`.
+- La búsqueda de máquinas por código patrimonial (`GET /api/machines/by-asset-code`)
+  requiere el rol de administrador.
+
 ## [0.6.1] - 2026-12-20
 
 ### Changed

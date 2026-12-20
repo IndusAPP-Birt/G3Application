@@ -96,7 +96,7 @@
 - `rutasDeMaquinas_aplicanLosPermisosDeCadaRol`
 - `rutasDeMaquinas_devuelvenElEstadoYElCuerpoDeErrorEsperados`
 
-Parametrizar las dos últimas pruebas por ruta, rol o caso de error. Cubrir los `GET` con los tres roles autenticados y las escrituras con el rol de administrador. Incluir `400` por cuerpos inválidos, `401` sin un JWT válido, `403` por falta de permisos, `404` por máquina inexistente y `409` por código patrimonial o número de serie en uso, según la ruta.
+Parametrizar las dos últimas pruebas por ruta, rol o caso de error. Cubrir la búsqueda por código patrimonial y las escrituras con el rol de administrador. Comprobar que inspectores y técnicos reciben `403` en la búsqueda por código patrimonial. Cubrir las demás consultas con los tres roles autenticados. Incluir `400` por cuerpos inválidos, `401` sin un JWT válido, `403` por falta de permisos, `404` por máquina inexistente y `409` por código patrimonial o número de serie en uso, según la ruta.
 
 ## `MachineFlowIntegrationTest` · Recorrido completo
 

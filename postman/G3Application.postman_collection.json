@@ -243,7 +243,7 @@
         {"name": "Listar estados de máquinas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/statuses"}},
         {"name": "Listar máquinas", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines?page={{page}}&size={{size}}"}},
         {"name": "Obtener máquina por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/{{machineId}}"}},
-        {"name": "Buscar máquinas por código patrimonial", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/by-asset-code?assetCode={{assetCodeSearchTerm}}&page={{page}}&size={{size}}"}},
+        {"name": "Buscar máquinas por código patrimonial", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/by-asset-code?assetCode={{assetCodeSearchTerm}}&page={{page}}&size={{size}}", "description": "Inicia sesión con una cuenta de administrador antes de ejecutar esta consulta."}},
         {"name": "Buscar máquinas por número de serie", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/by-serial-number?serialNumber={{serialNumberSearchTerm}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar máquinas por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/machines/by-status?status={{machineStatus}}&page={{page}}&size={{size}}"}},
         {
