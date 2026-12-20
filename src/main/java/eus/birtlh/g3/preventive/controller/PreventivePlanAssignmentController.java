@@ -41,13 +41,13 @@ public class PreventivePlanAssignmentController {
     /**
      * Obtiene una página de asignaciones de planes preventivos registradas.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de asignaciones por página
      * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Obtiene asignaciones preventivas paginadas",
-            description = "Devuelve una página de asignaciones de planes preventivos a máquinas, ordenada por ID."
+            description = "Devuelve una página de asignaciones de planes preventivos a máquinas, ordenada por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -214,13 +214,14 @@ public class PreventivePlanAssignmentController {
      * Obtiene una página de asignaciones preventivas según su estado de activación.
      *
      * @param active {@code true} para las asignaciones activas; {@code false} para las inactivas
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de asignaciones por página
      * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones preventivas por disponibilidad",
-            description = "Devuelve una página de asignaciones preventivas según estén activas o inactivas."
+            description = "Devuelve una página de asignaciones preventivas según estén activas o inactivas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -292,13 +293,14 @@ public class PreventivePlanAssignmentController {
      * Obtiene una página de asignaciones preventivas configuradas para una máquina.
      *
      * @param machineId ID de la máquina con la que filtrar
-     * @param page      número de página. La primera página es la 0.
+     * @param page      Número de página. La primera página es la 0.
      * @param size      número de asignaciones por página
      * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones preventivas por máquina",
-            description = "Devuelve una página de asignaciones preventivas configuradas para la máquina indicada."
+            description = "Devuelve una página de asignaciones preventivas configuradas para la máquina indicada. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -372,13 +374,14 @@ public class PreventivePlanAssignmentController {
      * Obtiene una página de asignaciones configuradas a partir de una plantilla preventiva.
      *
      * @param preventivePlanId ID de la plantilla con la que filtrar
-     * @param page             número de página. La primera página es la 0.
+     * @param page             Número de página. La primera página es la 0.
      * @param size             número de asignaciones por página
      * @return respuesta HTTP 200 con la página de asignaciones
      */
     @Operation(
             summary = "Filtra asignaciones por plan preventivo",
-            description = "Devuelve una página de asignaciones configuradas a partir del plan preventivo indicado."
+            description = "Devuelve una página de asignaciones configuradas a partir del plan preventivo indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(

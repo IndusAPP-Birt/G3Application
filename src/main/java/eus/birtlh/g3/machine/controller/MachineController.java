@@ -78,13 +78,13 @@ public class MachineController {
     /**
      * Obtiene una página de máquinas registradas.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas registradas
      */
     @Operation(
             summary = "Lista máquinas",
-            description = "Permite consultar las máquinas registradas por orden ascendente de ID."
+            description = "Permite consultar las máquinas registradas por ID descendente."
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -195,7 +195,7 @@ public class MachineController {
      * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
      * @param assetCode texto de búsqueda del código patrimonial
-     * @param page      número de página. La primera página es la 0.
+     * @param page      Número de página. La primera página es la 0.
      * @param size      número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
@@ -204,6 +204,7 @@ public class MachineController {
             description = """
                     Devuelve una página de máquinas cuyo código patrimonial contiene el texto indicado,
                     sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
                     """
     )
     @ApiResponses(
@@ -284,7 +285,7 @@ public class MachineController {
      * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
      * @param serialNumber texto de búsqueda del número de serie
-     * @param page         número de página. La primera página es la 0.
+     * @param page         Número de página. La primera página es la 0.
      * @param size         número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
@@ -293,6 +294,7 @@ public class MachineController {
             description = """
                     Devuelve una página de máquinas cuyo número de serie contiene el texto indicado,
                     sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
                     """
     )
     @ApiResponses(
@@ -370,13 +372,14 @@ public class MachineController {
      * Obtiene una página de máquinas según su estado operativo.
      *
      * @param status estado obligatorio con el que filtrar las máquinas
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas con el estado indicado, que puede estar vacía
      */
     @Operation(
             summary = "Filtra máquinas por estado operativo",
-            description = "Devuelve una página de máquinas con el estado operativo indicado."
+            description = "Devuelve una página de máquinas con el estado operativo indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {

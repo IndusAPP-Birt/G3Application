@@ -50,16 +50,16 @@ public class UserService {
     }
 
     /**
-     * Obtiene una página de usuarios registrados ordenados por ID ascendente.
+     * Obtiene una página de usuarios registrados, ordenada por ID descendente.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @return página de usuarios registrados. Puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getAllUsers(int page, int size) {
         Page<User> users = userRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -133,10 +133,10 @@ public class UserService {
     /**
      * Obtiene una página de usuarios cuyo correo electrónico contiene el texto indicado.
      *
-     * <p>La búsqueda ignora las diferencias entre mayúsculas y minúsculas y ordena los
-     * resultados por ID ascendente.</p>
+     * <p>La búsqueda ignora las diferencias entre mayúsculas y minúsculas.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page  número de página. La primera página es la 0.
+     * @param page  Número de página. La primera página es la 0.
      * @param size  número de usuarios por página
      * @param email término parcial con el que filtrar el correo electrónico
      * @return página de usuarios coincidentes; su contenido puede estar vacío
@@ -149,7 +149,7 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByEmailContainingIgnoreCase(
                 email.strip().toLowerCase(Locale.ROOT),
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -167,10 +167,9 @@ public class UserService {
     /**
      * Obtiene una página de usuarios según el estado de habilitación de su cuenta.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page    número de página. La primera página es la 0.
+     * @param page    Número de página. La primera página es la 0.
      * @param size    número de usuarios por página
      * @param enabled {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
      * @return página de usuarios con el estado de habilitación indicado. Puede estar vacía
@@ -183,7 +182,7 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByEnabled(
                 enabled,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -201,10 +200,9 @@ public class UserService {
     /**
      * Obtiene una página de usuarios según el rol que tienen asignado.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @param role rol con el que filtrar los usuarios
      * @return página de usuarios con el rol indicado; su contenido puede estar vacío
@@ -217,7 +215,7 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByRole(
                 role,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -236,9 +234,10 @@ public class UserService {
      * Obtiene una página de usuarios habilitados con el rol solicitado.
      *
      * <p>Los administradores pueden consultar cualquier rol. Los inspectores solo pueden
-     * consultar técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
+     * consultar técnicos de mantenimiento habilitados para asignarlos a incidencias.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page                   número de página. La primera página es la 0.
+     * @param page                   Número de página. La primera página es la 0.
      * @param size                   número de usuarios por página
      * @param role                   rol de los usuarios habilitados que se desea consultar
      * @param authenticatedUserEmail correo electrónico del usuario autenticado
@@ -262,7 +261,7 @@ public class UserService {
 
         Page<User> users = userRepository.findByRoleAndEnabledTrue(
                 role,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(

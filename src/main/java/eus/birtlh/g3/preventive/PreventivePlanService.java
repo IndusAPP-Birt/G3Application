@@ -30,17 +30,16 @@ public class PreventivePlanService {
     /**
      * Obtiene una página de plantillas preventivas.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de plantillas por página
-     * @return página de plantillas preventivas públicas, que puede estar vacía
+     * @return página de plantillas preventivas, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventivePlanResponse> getAllPreventivePlans(int page, int size) {
         Page<PreventivePlan> preventivePlans = preventivePlanRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -96,10 +95,9 @@ public class PreventivePlanService {
      * Obtiene una página de plantillas preventivas según su disponibilidad para nuevas
      * asignaciones.
      *
-     * <p>Conserva el orden ascendente por ID para que los resultados sean estables
-     * entre páginas.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de plantillas por página
      * @param active {@code true} para las plantillas activas; {@code false} para las inactivas
      * @return página de plantillas con el estado solicitado, que puede estar vacía
@@ -112,7 +110,7 @@ public class PreventivePlanService {
     ) {
         Page<PreventivePlan> preventivePlans = preventivePlanRepository.findByActive(
                 active,
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(
@@ -131,10 +129,9 @@ public class PreventivePlanService {
      * Obtiene una página de plantillas preventivas cuyo nombre contiene el texto indicado.
      *
      * <p>Se eliminan los espacios iniciales y finales del texto de búsqueda. La búsqueda no
-     * distingue entre mayúsculas y minúsculas. Los resultados se ordenan ascendentemente por ID para
-     * que sean estables entre páginas.</p>
+     * distingue entre mayúsculas y minúsculas. Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de plantillas por página
      * @param name texto parcial con el que filtrar el nombre
      * @return página de plantillas coincidentes, que puede estar vacía
@@ -147,7 +144,7 @@ public class PreventivePlanService {
     ) {
         Page<PreventivePlan> preventivePlans = preventivePlanRepository.findByNameContainingIgnoreCase(
                 name.strip(),
-                PageRequest.of(page, size, Sort.by("id").ascending())
+                PageRequest.of(page, size, Sort.by("id").descending())
         );
 
         return new PageResponse<>(

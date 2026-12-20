@@ -81,13 +81,13 @@ public class UserController {
     /**
      * Obtiene una página de usuarios registrados.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios registrados
      */
     @Operation(
             summary = "Lista usuarios",
-            description = "Permite a un administrador consultar los usuarios registrados por orden ascendente de ID."
+            description = "Permite a un administrador consultar los usuarios registrados por ID descendente."
     )
     @ApiResponses(
             value = {
@@ -303,7 +303,7 @@ public class UserController {
      * mayúsculas y minúsculas.</p>
      *
      * @param email término parcial obligatorio con el que filtrar el correo electrónico
-     * @param page  número de página. La primera página es la 0.
+     * @param page  Número de página. La primera página es la 0.
      * @param size  número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios coincidentes, que puede estar vacía
      */
@@ -312,6 +312,7 @@ public class UserController {
             description = """
                     Devuelve una página de usuarios cuyo correo electrónico contiene el texto indicado,
                     sin distinguir mayúsculas de minúsculas.
+                    Los resultados se ordenan por ID descendente.
                     """
     )
     @ApiResponses(
@@ -392,13 +393,14 @@ public class UserController {
      * Obtiene una página de usuarios según el estado de habilitación de su cuenta.
      *
      * @param enabled {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
-     * @param page    número de página. La primera página es la 0.
+     * @param page    Número de página. La primera página es la 0.
      * @param size    número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios con el estado de habilitación solicitado
      */
     @Operation(
             summary = "Filtra usuarios por estado de habilitación",
-            description = "Devuelve una página de usuarios habilitados o deshabilitados."
+            description = "Devuelve una página de usuarios habilitados o deshabilitados. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
@@ -473,13 +475,14 @@ public class UserController {
      * Obtiene una página de usuarios según el rol que tienen asignado.
      *
      * @param role rol obligatorio con el que filtrar los usuarios
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios con el rol solicitado
      */
     @Operation(
             summary = "Filtra usuarios por rol",
-            description = "La consulta incluye usuarios habilitados y deshabilitados con el rol indicado."
+            description = "La consulta incluye usuarios habilitados y deshabilitados con el rol indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
@@ -557,7 +560,7 @@ public class UserController {
      * técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
      *
      * @param role rol de los usuarios habilitados que se desea consultar
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @param jwt  token JWT validado del que se obtiene el usuario autenticado
      * @return respuesta HTTP 200 con una página de usuarios habilitados del rol solicitado
@@ -568,6 +571,7 @@ public class UserController {
                     Devuelve una página de usuarios habilitados.
                     Un administrador puede consultar cualquier rol.
                     Un inspector solo puede consultar técnicos de mantenimiento.
+                    Los resultados se ordenan por ID descendente.
                     """
     )
     @ApiResponses(

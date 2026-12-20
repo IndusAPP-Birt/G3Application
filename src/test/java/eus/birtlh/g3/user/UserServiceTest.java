@@ -48,7 +48,7 @@ class UserServiceTest {
     private static final String CORREO_ADMINISTRADOR = "admin@example.com";
     private static final String CORREO_USUARIO = "usuario@example.com";
     private static final String HASH_DE_PRUEBA = "hash-de-prueba";
-    private static final PageRequest PRIMERA_PAGINA = PageRequest.of(0, 20, Sort.by("id").ascending());
+    private static final PageRequest PRIMERA_PAGINA = PageRequest.of(0, 20, Sort.by("id").descending());
 
     @Mock
     private UserRepository userRepository;
