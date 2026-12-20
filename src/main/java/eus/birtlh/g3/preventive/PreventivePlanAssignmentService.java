@@ -84,20 +84,38 @@ public class PreventivePlanAssignmentService {
     }
 
     /**
-     * Obtiene una asignación activa o inactiva por su código funcional tras normalizarlo a mayúsculas.
+     * Obtiene una página de asignaciones preventivas cuyo código funcional contiene el texto indicado.
      *
-     * @param preventivePlanAssignmentCode código funcional de la asignación solicitada
-     * @return datos de la asignación encontrada
-     * @throws PreventivePlanAssignmentNotFoundException si no existe una asignación con el código indicado
+     * <p>Elimina los espacios iniciales y finales antes de buscar.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page                         Número de página. La primera página es la 0.
+     * @param size                         número de asignaciones por página
+     * @param preventivePlanAssignmentCode texto de búsqueda del código funcional
+     * @return página de asignaciones preventivas coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PreventivePlanAssignmentResponse getPreventivePlanAssignmentByCode(String preventivePlanAssignmentCode) {
-        PreventivePlanAssignment preventivePlanAssignment = preventivePlanAssignmentRepository.findByPreventivePlanAssignmentCode(preventivePlanAssignmentCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new PreventivePlanAssignmentNotFoundException(
-                        "No existe una asignación de plan preventivo con el código funcional " + preventivePlanAssignmentCode + "."
-                ));
+    public PageResponse<PreventivePlanAssignmentResponse> getPreventivePlanAssignmentsByCode(
+            int page,
+            int size,
+            String preventivePlanAssignmentCode
+    ) {
+        Page<PreventivePlanAssignment> preventivePlanAssignments = preventivePlanAssignmentRepository.findByPreventivePlanAssignmentCodeContainingIgnoreCase(
+                preventivePlanAssignmentCode.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
 
-        return PreventivePlanAssignmentMapper.toResponse(preventivePlanAssignment);
+        );
+
+        return new PageResponse<>(
+                preventivePlanAssignments.getContent()
+                        .stream()
+                        .map(PreventivePlanAssignmentMapper::toResponse)
+                        .toList(),
+                preventivePlanAssignments.getNumber(),
+                preventivePlanAssignments.getSize(),
+                preventivePlanAssignments.getTotalElements(),
+                preventivePlanAssignments.getTotalPages()
+        );
     }
 
     /**

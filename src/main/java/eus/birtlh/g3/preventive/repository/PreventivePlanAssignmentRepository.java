@@ -22,12 +22,14 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
     boolean existsByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
 
     /**
-     * Busca una asignación por coincidencia exacta de su código funcional.
+     * Busca asignaciones preventivas cuyo código funcional contiene el texto indicado,
+     * sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param preventivePlanAssignmentCode código funcional normalizado a mayúsculas
-     * @return asignación encontrada o un {@link Optional} vacío
+     * @param preventivePlanAssignmentCode texto que debe contener el código funcional
+     * @param pageable                     configuración de página, tamaño y orden solicitados
+     * @return página de asignaciones preventivas coincidentes, que puede estar vacía
      */
-    Optional<PreventivePlanAssignment> findByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
+    Page<PreventivePlanAssignment> findByPreventivePlanAssignmentCodeContainingIgnoreCase(String preventivePlanAssignmentCode, Pageable pageable);
 
     /**
      * Busca las asignaciones preventivas según su estado de activación y carga el plan y la máquina vinculados.

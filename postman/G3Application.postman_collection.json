@@ -16,7 +16,7 @@
     {"key": "preventivePlanId", "value": "1"},
     {"key": "preventivePlanCodeFragment", "value": "PLN00041"},
     {"key": "preventivePlanAssignmentId", "value": "1"},
-    {"key": "preventivePlanAssignmentCode", "value": "PPA0000001"},
+    {"key": "preventivePlanAssignmentCodeFragment", "value": "PPA00001"},
     {"key": "preventiveId", "value": "1"},
     {"key": "preventiveCode", "value": "PRV0000001"},
     {"key": "incidentId", "value": "1"},
@@ -308,7 +308,7 @@
       "item": [
         {"name": "Listar asignaciones", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments?page={{page}}&size={{size}}"}},
         {"name": "Obtener asignación por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/{{preventivePlanAssignmentId}}"}},
-        {"name": "Obtener asignación por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-code/{{preventivePlanAssignmentCode}}"}},
+        {"name": "Buscar asignaciones preventivas por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-code?code={{preventivePlanAssignmentCodeFragment}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar asignaciones por activación", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-status?active={{planActive}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar asignaciones por máquina", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-machine/{{machineId}}?page={{page}}&size={{size}}"}},
         {"name": "Filtrar asignaciones por plan preventivo", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plan-assignments/by-preventive-plan/{{preventivePlanId}}?page={{page}}&size={{size}}"}},
