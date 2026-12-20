@@ -19,8 +19,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.format.annotation.DateTimeFormat;
 import org.springframework.http.ResponseEntity;
@@ -235,23 +236,29 @@ public class PreventiveController {
     }
 
     /**
-     * Obtiene una ejecución preventiva por su código funcional.
+     * Obtiene una página de preventivos cuyo código funcional contiene el texto indicado.
      *
-     * @param preventiveCode código con el prefijo {@code PRV} seguido de siete dígitos
-     * @return respuesta HTTP 200 con el preventivo
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de preventivos por página
+     * @return respuesta HTTP 200 con una página de preventivos coincidentes, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene un preventivo por código funcional",
-            description = "Permite al administrador consultar una ejecución preventiva por su código en cualquier estado."
+            summary = "Busca preventivos por código funcional",
+            description = """
+                    Devuelve una página de preventivos de cualquier estado cuyo código funcional contiene
+                    el texto indicado, sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve los datos del preventivo solicitado."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código debe tener el formato PRV seguido de siete dígitos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -260,29 +267,58 @@ public class PreventiveController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe un preventivo con el código funcional indicado."
             )
     })
-    @GetMapping("/by-code/{preventiveCode}")
-    public ResponseEntity<ApiSuccessResponse<PreventiveResponse>> findPreventiveByCode(
+    @GetMapping("/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByCode(
             @Parameter(
-                    description = "Prefijo PRV en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "PRV0032001"
+                    description = "Texto de búsqueda del código funcional.",
+                    example = "PRV0032"
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)PRV\\d{7}",
-                    message = "El código debe tener el formato PRV seguido de siete dígitos."
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String preventiveCode
+            String code,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        preventiveService.getPreventiveByCode(preventiveCode),
-                        "Preventivo obtenido correctamente."
+                        preventiveService.getPreventivesByCode(page, size, code),
+                        "Preventivos obtenidos correctamente."
                 )
         );
     }

@@ -118,7 +118,7 @@ public class SecurityConfig {
                         .requestMatchers("/api/preventive-plan-assignments", "/api/preventive-plan-assignments/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers("/api/preventives/me").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/statuses").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
-                        .requestMatchers(HttpMethod.GET, "/api/preventives/by-code/*").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/preventives/by-code").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/{preventiveId:[+-]?[0-9]+}/incidents").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives", "/api/preventives/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/generate").hasAuthority("ROLE_ADMINISTRATOR")

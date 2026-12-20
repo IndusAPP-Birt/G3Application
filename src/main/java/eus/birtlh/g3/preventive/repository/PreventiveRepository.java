@@ -28,12 +28,14 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     boolean existsByPreventiveCode(String preventiveCode);
 
     /**
-     * Busca un preventivo por coincidencia exacta de su código funcional.
+     * Busca preventivos cuyo código funcional contiene el texto indicado, sin distinguir entre
+     * mayúsculas y minúsculas.
      *
-     * @param preventiveCode código funcional normalizado a mayúsculas
-     * @return preventivo encontrado o un {@link Optional} vacío
+     * @param code     texto que debe contener el código funcional
+     * @param pageable configuración de página, tamaño y orden solicitados
+     * @return página de preventivos coincidentes, que puede estar vacía
      */
-    Optional<Preventive> findByPreventiveCode(String preventiveCode);
+    Page<Preventive> findByPreventiveCodeContainingIgnoreCase(String code, Pageable pageable);
 
     /**
      * Busca un preventivo por su ID y carga la máquina. Si el preventivo ya tiene un inspector

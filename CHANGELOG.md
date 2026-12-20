@@ -15,6 +15,9 @@
 - Los administradores pueden buscar asignaciones de planes preventivos por coincidencia parcial del código funcional con
   `GET /api/preventive-plan-assignments/by-code?code=PPA00001`. La respuesta es paginada y se ordena por ID descendente.
   Esta ruta sustituye a `GET /api/preventive-plan-assignments/by-code/{preventivePlanAssignmentCode}`.
+- Los administradores pueden buscar preventivos por coincidencia parcial del código funcional con
+  `GET /api/preventives/by-code?code=PRV0032`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/preventives/by-code/{preventiveCode}`.
 
 ## [0.6.1] - 2026-12-20
 

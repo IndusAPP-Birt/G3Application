@@ -101,20 +101,38 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene un preventivo por su código funcional tras normalizarlo a mayúsculas.
+     * Obtiene una página de preventivos cuyo código funcional contiene el texto indicado.
      *
-     * @param preventiveCode código funcional de la ejecución solicitada
-     * @return datos del preventivo encontrado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el código indicado
+     * <p>Elimina los espacios iniciales y finales del texto antes de buscar.
+     * La búsqueda no distingue entre mayúsculas y minúsculas.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de preventivos por página
+     * @param preventiveCode texto de búsqueda del código funcional
+     * @return página de preventivos coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PreventiveResponse getPreventiveByCode(String preventiveCode) {
-        Preventive preventive = preventiveRepository.findByPreventiveCode(preventiveCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new PreventiveNotFoundException(
-                        "No existe un preventivo con el código funcional " + preventiveCode + "."
-                ));
+    public PageResponse<PreventiveResponse> getPreventivesByCode(
+            int page,
+            int size,
+            String preventiveCode
+    ) {
+        Page<Preventive> preventives = preventiveRepository.findByPreventiveCodeContainingIgnoreCase(
+                preventiveCode.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        return PreventiveMapper.toResponse(preventive);
+        return new PageResponse<>(
+                preventives.getContent()
+                        .stream()
+                        .map(PreventiveMapper::toResponse)
+                        .toList(),
+                preventives.getNumber(),
+                preventives.getSize(),
+                preventives.getTotalElements(),
+                preventives.getTotalPages()
+        );
     }
 
     /**
