@@ -9,6 +9,9 @@
   Esta ruta sustituye a `GET /api/users/by-code/{userCode}`.
 - La búsqueda de máquinas por código patrimonial (`GET /api/machines/by-asset-code`)
   requiere el rol de administrador.
+- Los administradores pueden buscar planes preventivos por coincidencia parcial del código funcional con
+  `GET /api/preventive-plans/by-code?code=PLN00041`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/preventive-plans/by-code/{preventivePlanCode}`.
 
 ## [0.6.1] - 2026-12-20
 

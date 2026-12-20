@@ -155,23 +155,29 @@ public class PreventivePlanController {
     }
 
     /**
-     * Obtiene una plantilla preventiva por su código funcional único.
+     * Obtiene una página de planes preventivos cuyo código funcional contiene el texto indicado.
      *
-     * @param preventivePlanCode código con el prefijo {@code PLN} seguido de siete dígitos
-     * @return respuesta HTTP 200 con la plantilla
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de planes preventivos por página
+     * @return respuesta HTTP 200 con una página de planes preventivos coincidentes, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene un plan preventivo por código funcional",
-            description = "Permite consultar un plan activo o inactivo."
+            summary = "Busca planes preventivos por código funcional",
+            description = """
+                    Devuelve una página de planes preventivos cuyo código funcional contiene el texto indicado,
+                    sin distinguir entre mayúsculas y minúsculas.
+                    Incluye planes activos e inactivos y ordena los resultados por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve los datos del plan preventivo solicitado."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código debe tener el formato PLN seguido de siete dígitos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -180,29 +186,58 @@ public class PreventivePlanController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe un plan preventivo con el código funcional indicado."
             )
     })
-    @GetMapping("/by-code/{preventivePlanCode}")
-    public ResponseEntity<ApiSuccessResponse<PreventivePlanResponse>> findPreventivePlanByCode(
+    @GetMapping("/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanResponse>>> findPreventivePlansByCode(
             @Parameter(
-                    description = "Prefijo PLN en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "PLN0000001"
+                    description = "Texto de búsqueda del código funcional.",
+                    example = "PLN00041"
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)PLN\\d{7}",
-                    message = "El código debe tener el formato PLN seguido de siete dígitos."
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String preventivePlanCode
+            String code,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de planes preventivos por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        preventivePlanService.getPreventivePlanByCode(preventivePlanCode),
-                        "Plan preventivo obtenido correctamente."
+                        preventivePlanService.getPreventivePlansByCode(page, size, code),
+                        "Planes preventivos obtenidos correctamente."
                 )
         );
     }

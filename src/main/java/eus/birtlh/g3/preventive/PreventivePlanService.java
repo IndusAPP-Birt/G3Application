@@ -73,22 +73,37 @@ public class PreventivePlanService {
     }
 
     /**
-     * Obtiene una plantilla por su código funcional tras normalizarlo a mayúsculas.
+     * Obtiene una página de planes preventivos cuyo código funcional contiene el texto indicado.
      *
-     * @param preventivePlanCode código funcional de la plantilla solicitada
-     * @return datos del plan encontrado
-     * @throws PreventivePlanNotFoundException si no existe una plantilla con el código indicado
+     * <p>La búsqueda usa el texto recibido sin distinguir entre mayúsculas y minúsculas.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page               Número de página. La primera página es la 0.
+     * @param size               número de planes preventivos por página
+     * @param preventivePlanCode texto de búsqueda del código funcional
+     * @return página de planes preventivos coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PreventivePlanResponse getPreventivePlanByCode(
+    public PageResponse<PreventivePlanResponse> getPreventivePlansByCode(
+            int page,
+            int size,
             String preventivePlanCode
     ) {
-        PreventivePlan preventivePlan = preventivePlanRepository.findByPreventivePlanCode(preventivePlanCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new PreventivePlanNotFoundException(
-                        "No existe un plan preventivo con el código funcional " + preventivePlanCode + "."
-                ));
+        Page<PreventivePlan> preventivePlans = preventivePlanRepository.findByPreventivePlanCodeContainingIgnoreCase(
+                preventivePlanCode,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        return PreventivePlanMapper.toResponse(preventivePlan);
+        return new PageResponse<>(
+                preventivePlans.getContent()
+                        .stream()
+                        .map(PreventivePlanMapper::toResponse)
+                        .toList(),
+                preventivePlans.getNumber(),
+                preventivePlans.getSize(),
+                preventivePlans.getTotalElements(),
+                preventivePlans.getTotalPages()
+        );
     }
 
     /**

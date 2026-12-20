@@ -14,7 +14,7 @@
     {"key": "technicianId", "value": "9"},
     {"key": "machineId", "value": "1"},
     {"key": "preventivePlanId", "value": "1"},
-    {"key": "preventivePlanCode", "value": "PLN0000001"},
+    {"key": "preventivePlanCodeFragment", "value": "PLN00041"},
     {"key": "preventivePlanAssignmentId", "value": "1"},
     {"key": "preventivePlanAssignmentCode", "value": "PPA0000001"},
     {"key": "preventiveId", "value": "1"},
@@ -280,7 +280,7 @@
       "item": [
         {"name": "Listar planes", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans?page={{page}}&size={{size}}"}},
         {"name": "Obtener plan por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans/{{preventivePlanId}}"}},
-        {"name": "Obtener plan por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans/by-code/{{preventivePlanCode}}"}},
+        {"name": "Buscar planes preventivos por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans/by-code?code={{preventivePlanCodeFragment}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar planes por activación", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans/by-status?active={{planActive}}&page={{page}}&size={{size}}"}},
         {"name": "Buscar planes por nombre", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventive-plans/by-name?name={{planNameSearchTerm}}&page={{page}}&size={{size}}"}},
         {
