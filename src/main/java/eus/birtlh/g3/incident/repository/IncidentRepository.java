@@ -137,6 +137,21 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByReportedByInspectorEmail(String inspectorEmail, Pageable pageable);
 
     /**
+     * Busca incidencias comunicadas por el inspector indicado cuyo código funcional contiene
+     * el texto de búsqueda, sin distinguir entre mayúsculas y minúsculas.
+     *
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param code           texto que debe contener el código funcional
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByReportedByInspectorEmailAndIncidentCodeContainingIgnoreCase(
+            String inspectorEmail,
+            String code,
+            Pageable pageable
+    );
+
+    /**
      * Busca las incidencias cuyo inspector responsable vigente tiene el correo indicado.
      *
      * @param responsibleInspectorEmail correo electrónico del inspector responsable
@@ -156,6 +171,38 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByResponsibleInspectorEmailAndStatus(
             String responsibleInspectorEmail,
             IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
+     * Busca incidencias a cargo del inspector indicado cuyo código funcional contiene
+     * el texto de búsqueda, sin distinguir entre mayúsculas y minúsculas.
+     *
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param code           texto que debe contener el código funcional
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(
+            String inspectorEmail,
+            String code,
+            Pageable pageable
+    );
+
+    /**
+     * Busca incidencias a cargo del inspector indicado que tienen el estado solicitado y cuyo código
+     * funcional contiene el texto de búsqueda, sin distinguir entre mayúsculas y minúsculas.
+     *
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param status         estado por el que filtrar
+     * @param code           texto que debe contener el código funcional
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByResponsibleInspectorEmailAndStatusAndIncidentCodeContainingIgnoreCase(
+            String inspectorEmail,
+            IncidentStatus status,
+            String code,
             Pageable pageable
     );
 

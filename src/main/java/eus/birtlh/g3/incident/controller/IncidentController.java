@@ -592,17 +592,22 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una página de incidencias comunicadas por el inspector autenticado.
+     * Obtiene una página de incidencias comunicadas por el inspector autenticado, con un filtro opcional por código funcional.
      *
-     * @param page número de página. La primera página es la 0.
+     * @param page Número de página. La primera página es la 0.
      * @param size número de incidencias por página
+     * @param code texto de búsqueda del código funcional, si se quiere filtrar
      * @param jwt  token JWT del inspector autenticado
-     * @return respuesta HTTP 200 con la página de incidencias
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Obtiene las incidencias comunicadas por el inspector autenticado",
-            description = "Devuelve una página de incidencias comunicadas por el inspector autenticado. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    Devuelve una página de incidencias comunicadas por el inspector autenticado,
+                    incluidas las transferidas a otro responsable.
+                    Admite un filtro opcional por coincidencia parcial del código funcional.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -611,7 +616,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los parámetros de paginación no son válidos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -656,6 +661,21 @@ public class IncidentController {
             )
             int size,
 
+            @Parameter(
+                    description = "Texto de búsqueda opcional del código funcional. Si se indica, debe contener algún carácter distinto de un espacio en blanco y tener como máximo 10 caracteres.",
+                    example = "INC00"
+            )
+            @RequestParam(name = "code", required = false)
+            @Pattern(
+                    regexp = "(?s).*\\P{javaWhitespace}.*",
+                    message = "El texto de búsqueda del código funcional no puede estar vacío ni en blanco."
+            )
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
+            )
+            String code,
+
             @AuthenticationPrincipal
             Jwt jwt
     ) {
@@ -664,7 +684,8 @@ public class IncidentController {
                         incidentService.getIncidentsByReportedByInspectorEmail(
                                 page,
                                 size,
-                                jwt.getSubject()
+                                jwt.getSubject(),
+                                code
                         ),
                         "Incidencias obtenidas correctamente."
                 )
@@ -672,19 +693,22 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una página de incidencias a cargo del inspector autenticado con un filtro opcional por estado.
+     * Obtiene una página de incidencias a cargo del inspector autenticado, con filtros opcionales por estado y código funcional.
      *
-     * @param page   número de página. La primera página es la 0.
+     * @param page   Número de página. La primera página es la 0.
      * @param size   número de incidencias por página
      * @param status estado por el que filtrar, o nulo para consultar todos los estados
+     * @param code   texto de búsqueda del código funcional, si se quiere filtrar
      * @param jwt    JWT del inspector autenticado
-     * @return respuesta HTTP 200 con la página de incidencias
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Obtiene las incidencias a cargo del inspector autenticado",
-            description = "Consulta las incidencias cuyo responsable vigente es el inspector autenticado. "
-                    + "El filtro de estado se aplica antes de paginar. Si se omite, se incluyen todos los estados. "
-                    + "Las incidencias se ordenan por ID descendente."
+            description = """
+                    Devuelve una página de incidencias a cargo del inspector autenticado.
+                    Los filtros opcionales de estado y código funcional se combinan antes de paginar.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
@@ -693,7 +717,7 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El estado indicado o los parámetros de paginación no son válidos."
+                    description = "El estado, el texto de búsqueda o los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -745,6 +769,21 @@ public class IncidentController {
             @RequestParam(name = "status", required = false)
             IncidentStatus status,
 
+            @Parameter(
+                    description = "Texto de búsqueda opcional del código funcional. Si se indica, debe contener algún carácter distinto de un espacio en blanco y tener como máximo 10 caracteres.",
+                    example = "INC0032"
+            )
+            @RequestParam(name = "code", required = false)
+            @Pattern(
+                    regexp = "(?s).*\\P{javaWhitespace}.*",
+                    message = "El texto de búsqueda del código funcional no puede estar vacío ni en blanco."
+            )
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
+            )
+            String code,
+
             @AuthenticationPrincipal
             Jwt jwt
     ) {
@@ -754,7 +793,8 @@ public class IncidentController {
                                 page,
                                 size,
                                 jwt.getSubject(),
-                                status
+                                status,
+                                code
                         ),
                         "Incidencias obtenidas correctamente."
                 )

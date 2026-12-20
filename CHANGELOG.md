@@ -24,6 +24,9 @@
   `GET /api/incidents/by-code`. Esta ruta sustituye a `GET /api/incidents/by-code/{incidentCode}`.
 - Los técnicos pueden filtrar sus incidencias asignadas por código funcional con el parámetro opcional
   `code` en `GET /api/incidents/me`.
+- Los inspectores pueden buscar por coincidencia parcial del código funcional en las incidencias
+  que comunicaron o que tienen a su cargo. En las incidencias a su cargo, el filtro `code` se puede
+  combinar con `status`.
 
 ## [0.6.1] - 2026-12-20
 
