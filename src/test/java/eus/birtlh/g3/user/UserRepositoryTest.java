@@ -10,6 +10,7 @@ import org.springframework.dao.DataIntegrityViolationException;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Pageable;
+import org.springframework.data.domain.Sort;
 import org.springframework.test.context.ActiveProfiles;
 
 import java.time.Instant;
@@ -98,6 +99,22 @@ class UserRepositoryTest {
         assertThat(userRepository.findByEmailContainingIgnoreCase("GARCIA", Pageable.unpaged()).getContent())
                 .extracting(User::getId)
                 .containsExactlyInAnyOrder(ane.getId(), iker.getId());
+    }
+
+    @Test
+    @DisplayName("La búsqueda por código admite fragmentos en minúsculas y pagina por ID descendente")
+    void buscarPorCodigo_devuelveCoincidenciasParcialesPaginadas() {
+        User ane = guardarUsuario("USR0000001", "ane@example.com", ROLE_INSPECTOR, true);
+        User iker = guardarUsuario("USR0000002", "iker@example.com", ROLE_INSPECTOR, true);
+        guardarUsuario("USR1234567", "leire@example.com", ROLE_INSPECTOR, true);
+        PageRequest solicitud = PageRequest.of(0, 1, Sort.by("id").descending());
+
+        Page<User> primera = userRepository.findByUserCodeContainingIgnoreCase("usr000", solicitud);
+        Page<User> segunda = userRepository.findByUserCodeContainingIgnoreCase("usr000", solicitud.next());
+
+        assertThat(primera.getTotalElements()).isEqualTo(2);
+        assertThat(primera.getContent()).extracting(User::getId).containsExactly(iker.getId());
+        assertThat(segunda.getContent()).extracting(User::getId).containsExactly(ane.getId());
     }
 
     @Test

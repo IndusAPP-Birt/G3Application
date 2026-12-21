@@ -22,6 +22,7 @@ import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.data.domain.Page;
 import org.springframework.data.domain.PageImpl;
 import org.springframework.data.domain.PageRequest;
 import org.springframework.data.domain.Sort;
@@ -105,12 +106,20 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("La consulta por código admite el prefijo en minúsculas")
-    void obtenerUsuarioPorCodigo_admiteElPrefijoEnMinusculas() {
+    @DisplayName("La búsqueda por código recorta el fragmento y conserva los datos de paginación")
+    void buscarUsuariosPorCodigo_recortaElFragmentoYConservaLaPaginacion() {
         User user = usuarioConId(2L, CORREO_USUARIO, ROLE_INSPECTOR);
-        when(userRepository.findByUserCode("USR0000002")).thenReturn(Optional.of(user));
+        PageRequest solicitud = PageRequest.of(1, 1, Sort.by("id").descending());
+        when(userRepository.findByUserCodeContainingIgnoreCase("usr000", solicitud))
+                .thenReturn(new PageImpl<>(List.of(user), solicitud, 2));
 
-        assertThat(userService.getUserByCode("usr0000002")).isEqualTo(UserMapper.toResponse(user));
+        PageResponse<UserResponse> pagina = userService.getUsersByCode(1, 1, " usr000 ");
+
+        assertThat(pagina.content()).containsExactly(UserMapper.toResponse(user));
+        assertThat(pagina.page()).isEqualTo(1);
+        assertThat(pagina.size()).isEqualTo(1);
+        assertThat(pagina.totalElements()).isEqualTo(2);
+        assertThat(pagina.totalPages()).isEqualTo(2);
     }
 
     @Test
@@ -122,11 +131,15 @@ class UserServiceTest {
     }
 
     @Test
-    @DisplayName("La consulta por código falla si el usuario no existe")
-    void obtenerUsuarioPorCodigo_fallaSiElUsuarioNoExiste() {
-        assertThatThrownBy(() -> userService.getUserByCode("USR0000099"))
-                .isInstanceOf(UserNotFoundException.class)
-                .hasMessage("No existe un usuario con el código funcional USR0000099.");
+    @DisplayName("La búsqueda por código devuelve una página vacía si no hay coincidencias")
+    void buscarUsuariosPorCodigo_devuelveUnaPaginaVaciaSinCoincidencias() {
+        when(userRepository.findByUserCodeContainingIgnoreCase("9999", PRIMERA_PAGINA))
+                .thenReturn(Page.empty(PRIMERA_PAGINA));
+
+        PageResponse<UserResponse> pagina = userService.getUsersByCode(0, 20, "9999");
+
+        assertThat(pagina.content()).isEmpty();
+        assertThat(pagina.totalElements()).isZero();
     }
 
     @Test

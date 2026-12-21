@@ -185,14 +185,34 @@ class UserControllerTest {
     }
 
     @Test
-    @DisplayName("La consulta por código funcional acepta el prefijo en minúsculas")
-    void consultarUsuarioPorCodigo_devuelveElPerfilSolicitado() throws Exception {
-        when(userService.getUserByCode("usr0000001")).thenReturn(INSPECTOR);
+    @DisplayName("La búsqueda por fragmento de código funcional devuelve una página de usuarios")
+    void buscarUsuariosPorCodigo_devuelveLaPaginaSolicitada() throws Exception {
+        when(userService.getUsersByCode(1, 1, "usr000"))
+                .thenReturn(new PageResponse<>(List.of(INSPECTOR), 1, 1, 2, 2));
 
-        mockMvc.perform(como(get(USERS + "/by-code/usr0000001"), ROLE_ADMINISTRATOR))
+        mockMvc.perform(como(get(USERS + "/by-code")
+                .param("code", "usr000")
+                .param("page", "1")
+                .param("size", "1"), ROLE_ADMINISTRATOR))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value(1))
-                .andExpect(jsonPath("$.data.userCode").value("USR0000001"));
+                .andExpect(jsonPath("$.message").value("Usuarios obtenidos correctamente."))
+                .andExpect(jsonPath("$.data.page").value(1))
+                .andExpect(jsonPath("$.data.size").value(1))
+                .andExpect(jsonPath("$.data.totalElements").value(2))
+                .andExpect(jsonPath("$.data.totalPages").value(2))
+                .andExpect(jsonPath("$.data.content[0].id").value(1))
+                .andExpect(jsonPath("$.data.content[0].userCode").value("USR0000001"));
+    }
+
+    @Test
+    @DisplayName("La búsqueda por código funcional devuelve 200 con una página vacía si no hay coincidencias")
+    void buscarUsuariosPorCodigo_devuelveUnaPaginaVaciaSinCoincidencias() throws Exception {
+        when(userService.getUsersByCode(0, 20, "9999")).thenReturn(pagina());
+
+        mockMvc.perform(como(get(USERS + "/by-code").param("code", "9999"), ROLE_ADMINISTRATOR))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.content").isEmpty())
+                .andExpect(jsonPath("$.data.totalElements").value(0));
     }
 
     @ParameterizedTest(name = "ID {0}")
@@ -204,14 +224,16 @@ class UserControllerTest {
         verifyNoInteractions(userService);
     }
 
-    @ParameterizedTest(name = "Código {0}")
-    @ValueSource(strings = {"USR123", "USR12345678", "USR123456X", "PRV0000001"})
-    @DisplayName("La consulta rechaza códigos funcionales con formato inválido")
-    void consultarUsuarioPorCodigo_rechazaUnCodigoInvalido(String codigo) throws Exception {
-        mockMvc.perform(como(get(USERS + "/by-code/{code}", codigo), ROLE_ADMINISTRATOR))
+    @ParameterizedTest
+    @CsvSource({
+            "'', El texto de búsqueda del código funcional es obligatorio.",
+            "USR12345678, El texto de búsqueda del código funcional no puede superar los 10 caracteres."
+    })
+    @DisplayName("La búsqueda por código rechaza un fragmento vacío o demasiado largo")
+    void buscarUsuariosPorCodigo_rechazaUnFragmentoInvalido(String codigo, String mensaje) throws Exception {
+        mockMvc.perform(como(get(USERS + "/by-code").param("code", codigo), ROLE_ADMINISTRATOR))
                 .andExpect(status().isBadRequest())
-                .andExpect(jsonPath("$.errors.userCode[0]")
-                        .value("El código funcional debe tener el prefijo USR seguido de siete dígitos."));
+                .andExpect(jsonPath("$.errors.code[0]").value(mensaje));
         verifyNoInteractions(userService);
     }
 
@@ -401,7 +423,8 @@ class UserControllerTest {
                 consulta("/roles", servicio -> when(servicio.getAllRoles()).thenReturn(ROLES)),
                 consulta("", servicio -> when(servicio.getAllUsers(0, 20)).thenReturn(pagina(INSPECTOR))),
                 consulta("/1", servicio -> when(servicio.getUserById(1L)).thenReturn(INSPECTOR)),
-                consulta("/by-code/USR0000001", servicio -> when(servicio.getUserByCode("USR0000001")).thenReturn(INSPECTOR)),
+                consulta("/by-code?code=0001", servicio -> when(servicio.getUsersByCode(0, 20, "0001"))
+                        .thenReturn(pagina(INSPECTOR))),
                 consulta("/me", servicio -> when(servicio.getAuthenticatedUser(CORREO_AUTENTICADO)).thenReturn(INSPECTOR),
                         ROLE_INSPECTOR, ROLE_MAINTENANCE_TECHNICIAN),
                 consulta("/by-email?email=ane", servicio -> when(servicio.getUsersByEmail(0, 20, "ane"))
@@ -428,6 +451,11 @@ class UserControllerTest {
                 error("JWT inválido", get(USERS), 401, JWT_INVALIDO, null),
                 error("Correo omitido", get(USERS + "/by-email"), 400,
                         "La solicitud contiene parámetros inválidos.", "email"),
+                error("Código omitido", get(USERS + "/by-code"), 400,
+                        "La solicitud contiene parámetros inválidos.", "code"),
+                error("Página inválida en búsqueda por código",
+                        get(USERS + "/by-code").param("code", "0001").param("page", "-1"), 400,
+                        "La solicitud contiene parámetros inválidos.", "page"),
                 error("Estado inválido", get(USERS + "/by-status").param("enabled", "desconocido"), 400,
                         "El parámetro 'enabled' tiene un formato inválido.", null),
                 error("Rol inválido", get(USERS + "/by-role").param("role", "ROLE_DESCONOCIDO"), 400,
@@ -445,10 +473,6 @@ class UserControllerTest {
                         "El cuerpo de la solicitud no tiene un formato válido.", null),
                 errorDeServicio("ID inexistente", get(USERS + "/99"), 404, USUARIO_NO_ENCONTRADO,
                         servicio -> when(servicio.getUserById(99L)).thenThrow(new UserNotFoundException(USUARIO_NO_ENCONTRADO))),
-                errorDeServicio("Código inexistente", get(USERS + "/by-code/USR0000099"), 404,
-                        "No existe un usuario con el código funcional USR0000099.",
-                        servicio -> when(servicio.getUserByCode("USR0000099"))
-                                .thenThrow(new UserNotFoundException("No existe un usuario con el código funcional USR0000099."))),
                 errorDeServicio("Perfil propio inexistente", get(USERS + "/me"), 404, CUENTA_NO_ENCONTRADA,
                         servicio -> when(servicio.getAuthenticatedUser(CORREO_AUTENTICADO))
                                 .thenThrow(new UserNotFoundException(CUENTA_NO_ENCONTRADA))),

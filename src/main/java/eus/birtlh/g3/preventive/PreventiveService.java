@@ -101,20 +101,38 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene un preventivo por su código funcional tras normalizarlo a mayúsculas.
+     * Obtiene una página de preventivos cuyo código funcional contiene el texto indicado.
      *
-     * @param preventiveCode código funcional de la ejecución solicitada
-     * @return datos del preventivo encontrado
-     * @throws PreventiveNotFoundException si no existe un preventivo con el código indicado
+     * <p>Elimina los espacios iniciales y finales del texto antes de buscar.
+     * La búsqueda no distingue entre mayúsculas y minúsculas.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de preventivos por página
+     * @param preventiveCode texto de búsqueda del código funcional
+     * @return página de preventivos coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PreventiveResponse getPreventiveByCode(String preventiveCode) {
-        Preventive preventive = preventiveRepository.findByPreventiveCode(preventiveCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new PreventiveNotFoundException(
-                        "No existe un preventivo con el código funcional " + preventiveCode + "."
-                ));
+    public PageResponse<PreventiveResponse> getPreventivesByCode(
+            int page,
+            int size,
+            String preventiveCode
+    ) {
+        Page<Preventive> preventives = preventiveRepository.findByPreventiveCodeContainingIgnoreCase(
+                preventiveCode.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        return PreventiveMapper.toResponse(preventive);
+        return new PageResponse<>(
+                preventives.getContent()
+                        .stream()
+                        .map(PreventiveMapper::toResponse)
+                        .toList(),
+                preventives.getNumber(),
+                preventives.getSize(),
+                preventives.getTotalElements(),
+                preventives.getTotalPages()
+        );
     }
 
     /**
@@ -262,25 +280,31 @@ public class PreventiveService {
     }
 
     /**
-     * Obtiene una página de preventivos asignados al inspector autenticado.
+     * Obtiene una página de preventivos asignados al inspector indicado.
      *
-     * <p>Filtra por el correo electrónico del inspector asignado. El controlador obtiene
-     * ese correo del sujeto del JWT. Los resultados se ordenan por ID descendente.</p>
+     * <p>Si se proporciona un fragmento del código funcional, elimina sus espacios iniciales y finales
+     * antes de buscar. Los resultados se ordenan por ID descendente.</p>
      *
      * @param page           Número de página. La primera página es la 0.
      * @param size           número de preventivos por página
-     * @param inspectorEmail correo electrónico del inspector autenticado
-     * @return página de preventivos asignados al inspector autenticado, que puede estar vacía
+     * @param inspectorEmail correo electrónico del inspector autenticado, obtenido del sujeto del JWT
+     * @param code           texto de búsqueda del código funcional, o {@code null} para consultar todos
+     *                       los preventivos asignados
+     * @return página de preventivos asignados al inspector que cumplen el filtro, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<PreventiveResponse> getPreventivesByAuthenticatedAssignedInspector(
             int page,
             int size,
-            String inspectorEmail
+            String inspectorEmail,
+            String code
     ) {
-        Page<Preventive> preventives = preventiveRepository.findByAssignedInspectorEmail(
-                inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").descending())
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Page<Preventive> preventives = code == null
+                ? preventiveRepository.findByAssignedInspectorEmail(inspectorEmail, pageRequest)
+                : preventiveRepository.findByAssignedInspectorEmailAndPreventiveCodeContainingIgnoreCase(
+                inspectorEmail, code.strip(), pageRequest
         );
 
         return new PageResponse<>(
@@ -288,6 +312,36 @@ public class PreventiveService {
                         .stream()
                         .map(PreventiveMapper::toResponse)
                         .toList(),
+                preventives.getNumber(),
+                preventives.getSize(),
+                preventives.getTotalElements(),
+                preventives.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene una página de preventivos asignados al inspector indicado con el estado solicitado.
+     *
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de preventivos por página
+     * @param inspectorEmail correo electrónico del inspector asignado
+     * @param status         estado por el que filtrar
+     * @return página de preventivos coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<PreventiveResponse> getAssignedPreventivesByStatus(
+            int page, int size, String inspectorEmail, PreventiveStatus status
+    ) {
+        Page<PreventiveResponse> preventives = preventiveRepository.findByAssignedInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(PreventiveMapper::toResponse);
+
+        return new PageResponse<>(
+                preventives.getContent(),
                 preventives.getNumber(),
                 preventives.getSize(),
                 preventives.getTotalElements(),

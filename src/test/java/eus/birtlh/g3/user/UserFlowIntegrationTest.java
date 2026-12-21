@@ -93,9 +93,10 @@ class UserFlowIntegrationTest {
         mockMvc.perform(conToken(get(USERS + "/{id}", id), tokenAdministrador))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.userCode").value(codigo));
-        mockMvc.perform(conToken(get(USERS + "/by-code/{code}", codigo), tokenAdministrador))
+        mockMvc.perform(conToken(get(USERS + "/by-code").param("code", codigo.substring(3)), tokenAdministrador))
                 .andExpect(status().isOk())
-                .andExpect(jsonPath("$.data.id").value((int) id));
+                .andExpect(jsonPath("$.data.content[0].id").value((int) id))
+                .andExpect(jsonPath("$.data.content[0].userCode").value(codigo));
 
         String correoActualizado = "actualizado.flujo@example.com";
         UpdateUserRequest actualizacion = new UpdateUserRequest(

@@ -169,7 +169,7 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El ID debe ser un número entero mayor que cero."
+                            description = "El ID debe ser mayor que cero y tener formato de número entero."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -204,24 +204,30 @@ public class UserController {
     }
 
     /**
-     * Obtiene un usuario por su código funcional único.
+     * Obtiene una página de usuarios cuyo código funcional contiene el texto indicado.
      *
-     * @param userCode código funcional con el formato {@code USR} seguido de siete dígitos
-     * @return respuesta HTTP 200 con el perfil del usuario encontrado
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de usuarios por página
+     * @return respuesta HTTP 200 con una página de usuarios coincidentes, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene un usuario por código funcional",
-            description = "La búsqueda admite el prefijo USR en mayúsculas o minúsculas."
+            summary = "Busca usuarios por código funcional",
+            description = """
+                    Devuelve una página de usuarios cuyo código funcional contiene el texto indicado,
+                    sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve el perfil del usuario encontrado."
+                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El código funcional debe tener el prefijo USR seguido de siete dígitos."
+                            description = "Los parámetros de búsqueda o paginación no son válidos."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -230,30 +236,59 @@ public class UserController {
                     @ApiResponse(
                             responseCode = "403",
                             description = "La operación requiere el rol de administrador."
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "No existe un usuario con el código funcional indicado."
                     )
             }
     )
-    @GetMapping("/by-code/{userCode}")
-    public ResponseEntity<ApiSuccessResponse<UserResponse>> findByUserCode(
+    @GetMapping("/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findUsersByCode(
             @Parameter(
-                    description = "Código funcional único del usuario.",
-                    example = "USR0000001"
+                    description = "Texto de búsqueda del código funcional.",
+                    example = "7040"
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)USR\\d{7}",
-                    message = "El código funcional debe tener el prefijo USR seguido de siete dígitos."
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String userCode
+            String code,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de usuarios por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUserByCode(userCode),
-                        "Usuario obtenido correctamente."
+                        userService.getUsersByCode(page, size, code),
+                        "Usuarios obtenidos correctamente."
                 )
         );
     }
@@ -302,7 +337,7 @@ public class UserController {
      * <p>La búsqueda admite fragmentos del correo electrónico e ignora las diferencias entre
      * mayúsculas y minúsculas.</p>
      *
-     * @param email término parcial obligatorio con el que filtrar el correo electrónico
+     * @param email texto de búsqueda del correo electrónico
      * @param page  Número de página. La primera página es la 0.
      * @param size  número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios coincidentes, que puede estar vacía
@@ -311,7 +346,7 @@ public class UserController {
             summary = "Busca usuarios por correo electrónico",
             description = """
                     Devuelve una página de usuarios cuyo correo electrónico contiene el texto indicado,
-                    sin distinguir mayúsculas de minúsculas.
+                    sin distinguir entre mayúsculas y minúsculas.
                     Los resultados se ordenan por ID descendente.
                     """
     )
@@ -338,8 +373,8 @@ public class UserController {
     @GetMapping("/by-email")
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findUsersByEmail(
             @Parameter(
-                    description = "Texto parcial que debe contener el correo electrónico.",
-                    example = "birtlh"
+                    description = "Texto de búsqueda del correo electrónico.",
+                    example = "birt.eus"
             )
             @RequestParam("email")
             @NotBlank(message = "El texto de búsqueda del correo electrónico es obligatorio.")
@@ -783,7 +818,7 @@ public class UserController {
     /**
      * Restablece la contraseña del usuario indicado.
      *
-     * @param id      identificador positivo del usuario
+     * @param id      ID del usuario cuya contraseña se restablece
      * @param request solicitud que contiene la nueva contraseña
      * @return respuesta HTTP 200 con el perfil actualizado del usuario
      */
@@ -799,7 +834,7 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El identificador o la nueva contraseña no son válidos."
+                            description = "El ID o la nueva contraseña no son válidos."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -811,7 +846,7 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "404",
-                            description = "No existe un usuario con el identificador indicado."
+                            description = "No existe un usuario con el ID indicado."
                     )
             }
     )

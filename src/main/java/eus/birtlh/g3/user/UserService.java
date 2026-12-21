@@ -92,25 +92,36 @@ public class UserService {
     }
 
     /**
-     * Obtiene un usuario por su código funcional único.
+     * Obtiene una página de usuarios cuyo código funcional contiene el texto indicado.
      *
-     * <p>Normaliza el código a mayúsculas antes de consultar el repositorio para admitir el
-     * formato recibido sin distinguir mayúsculas de minúsculas.</p>
+     * <p>Elimina los espacios iniciales y finales antes de buscar.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param userCode código funcional del usuario solicitado
-     * @return perfil del usuario encontrado
-     * @throws UserNotFoundException si no existe un usuario con el código indicado
+     * @param page     Número de página. La primera página es la 0.
+     * @param size     número de usuarios por página
+     * @param userCode texto de búsqueda del código funcional
+     * @return página de usuarios coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public UserResponse getUserByCode(
+    public PageResponse<UserResponse> getUsersByCode(
+            int page,
+            int size,
             String userCode
     ) {
-        User user = userRepository.findByUserCode(userCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new UserNotFoundException(
-                        "No existe un usuario con el código funcional " + userCode + "."
-                ));
+        Page<User> users = userRepository.findByUserCodeContainingIgnoreCase(
+                userCode.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        return UserMapper.toResponse(user);
+        return new PageResponse<>(
+                users.getContent().stream()
+                        .map(UserMapper::toResponse)
+                        .toList(),
+                users.getNumber(),
+                users.getSize(),
+                users.getTotalElements(),
+                users.getTotalPages()
+        );
     }
 
     /**

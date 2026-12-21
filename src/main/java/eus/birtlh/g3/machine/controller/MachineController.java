@@ -220,6 +220,10 @@ public class MachineController {
                     @ApiResponse(
                             responseCode = "401",
                             description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
                     )
             }
     )
@@ -227,7 +231,7 @@ public class MachineController {
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findMachinesByAssetCode(
             @Parameter(
                     description = "Texto de búsqueda del código patrimonial.",
-                    example = "MAQ-00"
+                    example = "MAQ-43"
             )
             @RequestParam("assetCode")
             @NotBlank(message = "El texto de búsqueda del código patrimonial es obligatorio.")

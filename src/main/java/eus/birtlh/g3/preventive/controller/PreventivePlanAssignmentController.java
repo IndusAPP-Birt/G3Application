@@ -17,8 +17,9 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
-import jakarta.validation.constraints.Pattern;
+import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -157,23 +158,29 @@ public class PreventivePlanAssignmentController {
     }
 
     /**
-     * Obtiene una asignación de plan preventivo por su código funcional.
+     * Obtiene una página de asignaciones preventivas cuyo código funcional contiene el texto indicado.
      *
-     * @param preventivePlanAssignmentCode código con el prefijo {@code PPA} seguido de siete dígitos
-     * @return respuesta HTTP 200 con la asignación
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de asignaciones por página
+     * @return respuesta HTTP 200 con una página de asignaciones coincidentes, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene una asignación preventiva por código funcional",
-            description = "Permite al administrador consultar una asignación activa o inactiva por su código funcional."
+            summary = "Busca asignaciones preventivas por código funcional",
+            description = """
+                    Devuelve una página de asignaciones activas e inactivas cuyo código funcional contiene
+                    el texto indicado, sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve los datos de la asignación solicitada."
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código debe tener el formato PPA seguido de siete dígitos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -182,30 +189,58 @@ public class PreventivePlanAssignmentController {
             @ApiResponse(
                     responseCode = "403",
                     description = "La operación requiere el rol de administrador."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe una asignación preventiva con el código funcional indicado."
             )
     })
-    @GetMapping("/by-code/{preventivePlanAssignmentCode}")
-    public ResponseEntity<ApiSuccessResponse<PreventivePlanAssignmentResponse>> findPreventivePlanAssignmentByCode(
+    @GetMapping("/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<PreventivePlanAssignmentResponse>>> findPreventivePlanAssignmentsByCode(
             @Parameter(
-                    description = "Prefijo PPA en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "PPA0000001"
+                    description = "Texto de búsqueda del código funcional.",
+                    example = "PPA00001"
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)PPA\\d{7}",
-                    message = "El código debe tener el formato PPA seguido de siete dígitos."
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String preventivePlanAssignmentCode
+            String code,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(
+                    name = "page",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE,
+                    message = "La página debe ser {value} o mayor."
+            )
+            int page,
+
+            @Parameter(
+                    description = "Número de asignaciones por página.",
+                    example = "20"
+            )
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
+            @Min(
+                    value = PaginationConstants.MIN_PAGE_SIZE,
+                    message = "El tamaño de página debe ser {value} o mayor."
+            )
+            @Max(
+                    value = PaginationConstants.MAX_PAGE_SIZE,
+                    message = "El tamaño de página no puede superar {value}."
+            )
+            int size
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        preventivePlanAssignmentService.getPreventivePlanAssignmentByCode(preventivePlanAssignmentCode),
-                        "Asignación de plan preventivo obtenida correctamente."
-
+                        preventivePlanAssignmentService.getPreventivePlanAssignmentsByCode(page, size, code),
+                        "Asignaciones preventivas obtenidas correctamente."
                 )
         );
     }

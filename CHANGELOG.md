@@ -2,6 +2,39 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
+### Changed
+
+- Los administradores pueden buscar usuarios por coincidencia parcial del código funcional con
+  `GET /api/users/by-code?code=7040`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/users/by-code/{userCode}`.
+- La búsqueda de máquinas por código patrimonial (`GET /api/machines/by-asset-code`)
+  requiere el rol de administrador.
+- Los administradores pueden buscar planes preventivos por coincidencia parcial del código funcional con
+  `GET /api/preventive-plans/by-code?code=PLN00041`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/preventive-plans/by-code/{preventivePlanCode}`.
+- Los administradores pueden buscar asignaciones de planes preventivos por coincidencia parcial del código funcional con
+  `GET /api/preventive-plan-assignments/by-code?code=PPA00001`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/preventive-plan-assignments/by-code/{preventivePlanAssignmentCode}`.
+- Los administradores pueden buscar preventivos por coincidencia parcial del código funcional con
+  `GET /api/preventives/by-code?code=PRV0032`. La respuesta es paginada y se ordena por ID descendente.
+  Esta ruta sustituye a `GET /api/preventives/by-code/{preventiveCode}`.
+- Los inspectores pueden buscar sus preventivos asignados por código funcional con
+  `GET /api/preventives/me/by-code` o filtrarlos por estado con `GET /api/preventives/me/by-status`.
+- Los administradores pueden buscar incidencias por coincidencia parcial del código funcional mediante
+  `GET /api/incidents/by-code`. Esta ruta sustituye a `GET /api/incidents/by-code/{incidentCode}`.
+- Los técnicos pueden buscar sus incidencias asignadas por código funcional con
+  `GET /api/incidents/me/by-code` o filtrarlas por estado con `GET /api/incidents/me/by-status`.
+- Los inspectores pueden buscar por código funcional o filtrar por estado las incidencias que
+  comunicaron y las que tienen a su cargo. Las rutas `reported-by-me` y `managed-by-me` ofrecen
+  `/by-code` y `/by-status` por separado. El filtro de estado de `managed-by-me` pasa a
+  `GET /api/incidents/managed-by-me/by-status`.
+- La búsqueda parcial y paginada de actuaciones de trabajo (`ACT`) y rechazos (`REJ`) mediante
+  `GET /api/incidents/actions/by-code?code=ACT` sustituye a
+  `GET /api/incidents/actions/by-code/{incidentActionCode}`. Los resultados se ordenan por ID
+  descendente y se limitan a las incidencias que puede consultar el usuario.
+
 ## [0.6.1] - 2026-12-20
 
 ### Changed

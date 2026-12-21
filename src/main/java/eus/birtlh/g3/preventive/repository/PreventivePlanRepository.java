@@ -21,12 +21,14 @@ public interface PreventivePlanRepository extends JpaRepository<PreventivePlan, 
     boolean existsByPreventivePlanCode(String preventivePlanCode);
 
     /**
-     * Busca una plantilla por coincidencia exacta de su código funcional.
+     * Busca planes preventivos cuyo código funcional contiene el texto indicado, sin distinguir entre
+     * mayúsculas y minúsculas.
      *
-     * @param preventivePlanCode código funcional normalizado a mayúsculas
-     * @return plantilla encontrada o un {@link Optional} vacío
+     * @param preventivePlanCode texto que debe contener el código funcional
+     * @param pageable           configuración de página, tamaño y orden solicitados
+     * @return página de planes preventivos coincidentes, que puede estar vacía
      */
-    Optional<PreventivePlan> findByPreventivePlanCode(String preventivePlanCode);
+    Page<PreventivePlan> findByPreventivePlanCodeContainingIgnoreCase(String preventivePlanCode, Pageable pageable);
 
     /**
      * Busca plantillas preventivas según su disponibilidad para nuevas asignaciones.

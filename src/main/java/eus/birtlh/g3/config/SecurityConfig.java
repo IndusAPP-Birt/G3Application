@@ -110,28 +110,45 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.GET, "/api/users/me").authenticated()
                         .requestMatchers(HttpMethod.GET, "/api/users/active-by-role").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers("/api/users", "/api/users/**").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/machines/by-asset-code").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/machines", "/api/machines/**").authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/machines").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/machines/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers("/api/preventive-plans", "/api/preventive-plans/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers("/api/preventive-plan-assignments", "/api/preventive-plan-assignments/**").hasAuthority("ROLE_ADMINISTRATOR")
-                        .requestMatchers("/api/preventives/me").hasAuthority("ROLE_INSPECTOR")
+                        .requestMatchers(
+                                "/api/preventives/me",
+                                "/api/preventives/me/by-code",
+                                "/api/preventives/me/by-status"
+                        ).hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/statuses").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
-                        .requestMatchers(HttpMethod.GET, "/api/preventives/by-code/*").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/preventives/by-code").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/{preventiveId:[+-]?[0-9]+}/incidents").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives", "/api/preventives/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/generate").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/preventives/*/assignment").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/preventives/*/start", "/api/preventives/*/work-performed", "/api/preventives/*/completion").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/severities", "/api/incidents/statuses").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents").hasAuthority("ROLE_ADMINISTRATOR")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents/me").hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents/reported-by-me", "/api/incidents/managed-by-me").hasAuthority("ROLE_INSPECTOR")
+                        .requestMatchers(HttpMethod.GET, "/api/incidents", "/api/incidents/by-code").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/incidents/me",
+                                "/api/incidents/me/by-code",
+                                "/api/incidents/me/by-status"
+                        ).hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/incidents/reported-by-me",
+                                "/api/incidents/reported-by-me/by-code",
+                                "/api/incidents/reported-by-me/by-status",
+                                "/api/incidents/managed-by-me",
+                                "/api/incidents/managed-by-me/by-code",
+                                "/api/incidents/managed-by-me/by-status"
+                        ).hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-reporter/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-technician/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-status", "/api/incidents/by-severity").hasAuthority("ROLE_ADMINISTRATOR")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents/by-code/*").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents/*/actions/*", "/api/incidents/actions/by-code/*").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
+                        .requestMatchers(HttpMethod.GET, "/api/incidents/*/actions/*", "/api/incidents/actions/by-code").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/*").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/*/incidents").hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.PUT, "/api/incidents/*/responsible-inspector").hasAuthority("ROLE_ADMINISTRATOR")

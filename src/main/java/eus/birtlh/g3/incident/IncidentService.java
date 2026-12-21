@@ -37,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Gestiona las consultas y el ciclo de trabajo de las incidencias de mantenimiento.
@@ -133,35 +132,32 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su código funcional.
+     * Obtiene una página de incidencias cuyo código funcional contiene el texto indicado.
      *
-     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
-     * está disponible para administración, para el inspector que comunicó la incidencia,
-     * para el inspector responsable y para el técnico actualmente asignado.</p>
+     * <p>Elimina los espacios iniciales y finales antes de buscar.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param incidentCode           código funcional de la incidencia solicitada
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de detalle de la incidencia encontrada
-     * @throws IncidentNotFoundException     si no existe una incidencia con el código indicado
-     * @throws UserNotFoundException         si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de incidencias por página
+     * @param code texto de búsqueda del código funcional
+     * @return página de incidencias coincidentes, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public IncidentDetailResponse getIncidentByCode(
-            String incidentCode,
-            String authenticatedUserEmail
-    ) {
-        Incident incident = incidentRepository.findByIncidentCode(incidentCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new IncidentNotFoundException(
-                        "No existe una incidencia con el código funcional " + incidentCode + "."
-                ));
+    public PageResponse<IncidentResponse> getIncidentsByCode(int page, int size, String code) {
+        Page<Incident> incidents = incidentRepository.findByIncidentCodeContainingIgnoreCase(
+                code.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        validateUserCanViewIncident(incident, authenticatedUserEmail);
-
-        List<IncidentAction> actions =
-                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(incident.getId());
-
-        return IncidentMapper.toDetailResponse(incident, actions);
+        return new PageResponse<>(
+                incidents.getContent().stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
     }
 
     /**
@@ -199,29 +195,60 @@ public class IncidentService {
     }
 
     /**
-     * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
-     * del usuario sobre la incidencia a la que pertenece.
+     * Busca actuaciones de trabajo y rechazos por coincidencia parcial del código funcional.
      *
-     * @param incidentActionCode     código funcional con prefijo ACT o REJ
+     * <p>Recorta los espacios de los extremos del texto y busca sin distinguir entre mayúsculas
+     * y minúsculas. Aplica la visibilidad según el rol antes de paginar y calcular el total.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page                   Número de página. La primera página es la 0.
+     * @param size                   número de resultados por página
+     * @param code                   texto de búsqueda del código funcional
      * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de la actuación encontrada
-     * @throws IncidentActionNotFoundException si no existe una actuación con ese código
-     * @throws UserNotFoundException           si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
+     * @return página de coincidencias accesibles, que puede estar vacía
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el rol del usuario no permite buscar actuaciones
      */
     @Transactional(readOnly = true)
-    public IncidentActionResponse getIncidentActionByCode(
-            String incidentActionCode,
+    public PageResponse<IncidentActionResponse> getIncidentActionsByCode(
+            int page,
+            int size,
+            String code,
             String authenticatedUserEmail
     ) {
-        IncidentAction incidentAction = incidentActionRepository.findByIncidentActionCode(incidentActionCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new IncidentActionNotFoundException(
-                        "No existe una actuación con el código funcional " + incidentActionCode + "."
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
                 ));
 
-        validateUserCanViewIncident(incidentAction.getIncident(), authenticatedUserEmail);
+        String fragment = code.strip();
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
 
-        return IncidentActionMapper.toResponse(incidentAction);
+        Role role = authenticatedUser.getRole();
+        Page<IncidentAction> actions;
+        if (role == Role.ROLE_ADMINISTRATOR) {
+            actions = incidentActionRepository.findByIncidentActionCodeContainingIgnoreCase(fragment, pageRequest);
+        } else if (role == Role.ROLE_INSPECTOR) {
+            actions = incidentActionRepository.findVisibleToInspectorByCode(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else if (role == Role.ROLE_MAINTENANCE_TECHNICIAN) {
+            actions = incidentActionRepository.findByIncidentAssignedTechnicianIdAndIncidentActionCodeContainingIgnoreCase(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else {
+            throw new IncidentAccessDeniedException("El usuario autenticado no puede buscar actuaciones.");
+        }
+
+        return new PageResponse<>(
+                actions.getContent().stream()
+                        .map(IncidentActionMapper::toResponse)
+                        .toList(),
+                actions.getNumber(),
+                actions.getSize(),
+                actions.getTotalElements(),
+                actions.getTotalPages()
+        );
     }
 
     /**
@@ -267,32 +294,67 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene una página de incidencias asignadas a un técnico de mantenimiento.
+     * Obtiene una página de incidencias asignadas al técnico indicado.
      *
-     * <p>El correo recibido identifica al técnico autenticado y se utiliza para limitar el
-     * resultado a su propia bandeja de trabajo.</p>
+     * <p>Si se proporciona un fragmento del código funcional, elimina sus espacios iniciales y finales
+     * antes de buscar. Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page            número de página. La primera página es la 0.
+     * @param page            Número de página. La primera página es la 0.
      * @param size            número de incidencias por página
-     * @param technicianEmail correo electrónico del técnico asignado
-     * @return página de incidencias asignadas al técnico, que puede estar vacía
+     * @param technicianEmail correo electrónico del técnico autenticado, obtenido del sujeto del JWT
+     * @param code            texto de búsqueda del código funcional, o {@code null} para consultar todas
+     *                        las incidencias asignadas
+     * @return página de incidencias asignadas al técnico que cumplen el filtro, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianEmail(
             int page,
             int size,
-            String technicianEmail
+            String technicianEmail,
+            String code
     ) {
-        Page<Incident> incidents = incidentRepository.findByAssignedTechnicianEmail(
-                technicianEmail,
-                PageRequest.of(page, size, Sort.by("id").descending())
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Page<Incident> incidents = code == null
+                ? incidentRepository.findByAssignedTechnicianEmail(technicianEmail, pageRequest)
+                : incidentRepository.findByAssignedTechnicianEmailAndIncidentCodeContainingIgnoreCase(
+                technicianEmail, code.strip(), pageRequest
         );
 
         return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
+                incidents.getContent().stream()
                         .map(IncidentMapper::toResponse)
                         .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene una página de incidencias asignadas al técnico indicado con el estado solicitado.
+     *
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page            Número de página. La primera página es la 0.
+     * @param size            número de incidencias por página
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param status          estado por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getAssignedIncidentsByStatus(
+            int page, int size, String technicianEmail, IncidentStatus status
+    ) {
+        Page<IncidentResponse> incidents = incidentRepository.findByAssignedTechnicianEmailAndStatus(
+                technicianEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
                 incidents.getNumber(),
                 incidents.getSize(),
                 incidents.getTotalElements(),
@@ -337,23 +399,29 @@ public class IncidentService {
      * Obtiene una página de incidencias comunicadas por un inspector.
      *
      * <p>El correo recibido identifica al inspector autenticado y limita el resultado a las
-     * incidencias que ha comunicado, incluidas las resueltas pendientes de validación y cierre.</p>
+     * incidencias que ha comunicado, incluidas las transferidas a otro responsable.
+     * Elimina los espacios iniciales y finales del fragmento antes de buscar.</p>
      *
-     * @param page           número de página. La primera página es la 0.
+     * @param page           Número de página. La primera página es la 0.
      * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param code           texto de búsqueda del código funcional, o {@code null} para listar sin ese filtro
      * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByReportedByInspectorEmail(
             int page,
             int size,
-            String inspectorEmail
+            String inspectorEmail,
+            String code
     ) {
-        Page<Incident> incidents = incidentRepository.findByReportedByInspectorEmail(
-                inspectorEmail,
-                PageRequest.of(page, size, Sort.by("id").descending())
-        );
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Page<Incident> incidents = code == null
+                ? incidentRepository.findByReportedByInspectorEmail(inspectorEmail, pageRequest)
+                : incidentRepository.findByReportedByInspectorEmailAndIncidentCodeContainingIgnoreCase(
+                        inspectorEmail, code.strip(), pageRequest
+                );
 
         return new PageResponse<>(
                 incidents.getContent()
@@ -368,12 +436,42 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene una página de incidencias a cargo del inspector indicado, ordenada por ID descendente.
+     * Obtiene una página de incidencias comunicadas por el inspector indicado con el estado solicitado.
      *
-     * @param page           número de página. La primera página es la 0.
+     * <p>Incluye las incidencias transferidas a otro responsable. Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param status         estado por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getReportedIncidentsByStatus(
+            int page, int size, String inspectorEmail, IncidentStatus status
+    ) {
+        Page<IncidentResponse> incidents = incidentRepository.findByReportedByInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene una página de incidencias a cargo del inspector indicado.
+     *
+     * @param page           Número de página. La primera página es la 0.
      * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector responsable
-     * @return página de incidencias de cualquier estado, que puede estar vacía
+     * @return página de incidencias ordenada por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
@@ -381,31 +479,56 @@ public class IncidentService {
             int size,
             String inspectorEmail
     ) {
-        return getIncidentsByResponsibleInspectorEmail(page, size, inspectorEmail, null);
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmail(
+                inspectorEmail,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
     }
 
     /**
-     * Obtiene las incidencias a cargo del inspector indicado y aplica el filtro de estado antes de paginar.
+     * Busca incidencias a cargo del inspector indicado por coincidencia parcial del código funcional.
      *
-     * @param page           número de página. La primera página es la 0.
+     * @param page           Número de página. La primera página es la 0.
      * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector responsable
-     * @param status         estado por el que filtrar, o nulo para consultar todos los estados
-     * @return página de incidencias ordenada por ID descendente, que puede estar vacía
+     * @param code           texto de búsqueda, al que se le recortan los espacios iniciales y finales
+     * @return página de incidencias coincidentes ordenada por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
-            int page,
-            int size,
-            String inspectorEmail,
-            IncidentStatus status
+    public PageResponse<IncidentResponse> getManagedIncidentsByCode(
+            int page, int size, String inspectorEmail, String code
     ) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(
+                inspectorEmail,
+                code.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
 
-        Page<Incident> incidents = status == null
-                ? incidentRepository.findByResponsibleInspectorEmail(inspectorEmail, pageRequest)
-                : incidentRepository.findByResponsibleInspectorEmailAndStatus(inspectorEmail, status, pageRequest);
+    /**
+     * Obtiene una página de incidencias a cargo del inspector indicado con el estado solicitado.
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param status         estado por el que filtrar
+     * @return página de incidencias coincidentes ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getManagedIncidentsByStatus(
+            int page, int size, String inspectorEmail, IncidentStatus status
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
 
+    private PageResponse<IncidentResponse> toIncidentPageResponse(Page<Incident> incidents) {
         return new PageResponse<>(
                 incidents.getContent()
                         .stream()
