@@ -35,9 +35,9 @@ public class AuthService {
      * @param clientIp dirección IP del cliente
      * @return token de acceso JWT, su tipo y su validez en segundos
      * @throws LoginTemporarilyBlockedException si la combinación de correo electrónico e IP está bloqueada
-     * @throws AuthenticationException si las credenciales no son válidas o el usuario está
-     *                                 deshabilitado
-     * @throws JwtEncodingException    si no es posible generar el token para una autenticación válida
+     * @throws AuthenticationException          si las credenciales no son válidas o el usuario está
+     *                                          deshabilitado
+     * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
     public AuthResponse login(LoginRequest request, String clientIp) {
         loginProtectionService.blockedUntil(request.email(), clientIp)
@@ -52,7 +52,11 @@ public class AuthService {
                             request.password()
                     )
             );
-            UserPrincipal principal = (UserPrincipal) authentication.getPrincipal();
+
+            if (!(authentication.getPrincipal() instanceof UserPrincipal principal)) {
+                throw new IllegalStateException("La autenticación no devolvió un usuario válido.");
+            }
+
             String accessToken = jwtService.generateAccessToken(principal);
 
             AuthResponse response = new AuthResponse(
@@ -60,7 +64,9 @@ public class AuthService {
                     "Bearer",
                     jwtProperties.accessTokenTtl().toSeconds()
             );
+
             loginProtectionService.registerSuccess(request.email(), clientIp);
+
             return response;
         } catch (AuthenticationException exception) {
             loginProtectionService.registerFailure(request.email(), clientIp);

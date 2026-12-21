@@ -5,9 +5,9 @@ import eus.birtlh.g3.auth.dto.LoginRequest;
 import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.auth.service.AuthService;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -122,7 +122,6 @@ public class AuthController {
             return cloudflareClientIp;
         }
 
-        String remoteAddress = request.getRemoteAddr();
-        return remoteAddress;
+        return request.getRemoteAddr();
     }
 }

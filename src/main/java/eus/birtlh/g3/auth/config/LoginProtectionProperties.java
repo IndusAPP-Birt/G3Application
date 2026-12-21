@@ -17,18 +17,28 @@ import java.time.Duration;
  *                          que puede conservar la caché de cada instancia
  */
 @Validated
-@ConfigurationProperties(prefix = "security.login-protection")
+@ConfigurationProperties(
+        prefix = "security.login-protection"
+)
 public record LoginProtectionProperties(
-        @Positive(message = "El límite de intentos fallidos debe ser mayor que cero.")
+        @Positive(
+                message = "El límite de intentos fallidos debe ser mayor que cero."
+        )
         int maxFailedAttempts,
 
-        @NotNull(message = "La ventana de recuento de intentos fallidos es obligatoria.")
+        @NotNull(
+                message = "La ventana de recuento de intentos fallidos es obligatoria."
+        )
         Duration failureWindow,
 
-        @NotNull(message = "La duración del bloqueo temporal es obligatoria.")
+        @NotNull(
+                message = "La duración del bloqueo temporal es obligatoria."
+        )
         Duration blockDuration,
 
-        @Positive(message = "El tamaño máximo de la caché debe ser mayor que cero.")
+        @Positive(
+                message = "El tamaño máximo de la caché debe ser mayor que cero."
+        )
         long cacheMaximumSize
 ) {
 }
