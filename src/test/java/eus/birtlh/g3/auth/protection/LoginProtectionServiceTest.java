@@ -8,6 +8,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
@@ -107,11 +109,13 @@ class LoginProtectionServiceTest {
         assertThat(servicio.blockedUntil(CORREO, IP)).contains(evento.blockedUntil());
     }
 
-    @Test
-    @DisplayName("Un fallo durante un bloqueo vigente dentro de la misma ventana conserva la fecha de desbloqueo")
-    void registrarFallo_duranteUnBloqueoVigenteEnLaMismaVentana_conservaSuFechaYOmiteOtroEvento() {
+    @ParameterizedTest(name = "Ventana de recuento vencida = {0}")
+    @ValueSource(booleans = {false, true})
+    @DisplayName("Un fallo conserva el bloqueo vigente aunque haya vencido la ventana de recuento")
+    void registrarFallo_duranteUnBloqueoVigente_conservaSuFechaYOmiteOtroEvento(boolean ventanaVencida) {
         Instant ahora = Instant.now();
-        LoginAttempt bloqueado = new LoginAttempt(3, ahora.minusSeconds(30), ahora.plusSeconds(90));
+        Instant inicioVentana = ventanaVencida ? ahora.minus(VENTANA).minusSeconds(1) : ahora.minusSeconds(30);
+        LoginAttempt bloqueado = new LoginAttempt(3, inicioVentana, ahora.plusSeconds(90));
         cache.put(CLAVE, bloqueado);
 
         servicio.registerFailure(CORREO, IP);

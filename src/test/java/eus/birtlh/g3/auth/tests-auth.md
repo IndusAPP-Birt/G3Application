@@ -1,6 +1,6 @@
 # Tests del módulo de autenticación
 
-**40 métodos propuestos**. Los métodos parametrizados pueden cubrir varios casos.
+**41 métodos en el plan**. Los métodos parametrizados pueden cubrir varios casos.
 
 ## DTO y validación
 
@@ -20,12 +20,15 @@ Para los límites de longitud de las contraseñas nuevas, consultar el [plan de 
 
 - `iniciarSesion_autenticaConElCorreoNormalizadoYLaContrasenaRecibida`
 - `iniciarSesion_emiteElTokenParaElPrincipalAutenticadoYDevuelveSuValidezEnSegundos`
-- `iniciarSesion_siSeRechazanLasCredenciales_noEmiteUnToken`
-- `iniciarSesion_siFallaLaEmisionDelToken_propagaElError`
+- `iniciarSesion_correctoLimpiaElRecuentoDelCorreoYLaIp`
+- `iniciarSesion_conBloqueoVigente_noAutenticaNiActualizaLosIntentos`
+- `iniciarSesion_siSeRechazanLasCredenciales_registraElFalloYNoEmiteUnToken`
+- `iniciarSesion_siFallaLaEmisionDelToken_propagaElErrorYConservaElRecuento`
 
-Comprobar el uso del principal devuelto por el gestor de autenticación y el tipo `Bearer`
-en la respuesta. Parametrizar los rechazos de credenciales para cuenta inexistente,
-contraseña incorrecta y cuenta deshabilitada.
+Comprobar el bloqueo antes de autenticar, el uso del principal devuelto por Spring Security
+y el tipo `Bearer` en la respuesta. Verificar que se limpia el recuento después de emitir
+el token. Parametrizar los rechazos de credenciales para cuenta inexistente, contraseña
+incorrecta y cuenta deshabilitada. Si falla la emisión del token, el recuento se conserva.
 
 ## Protección de intentos de inicio de sesión
 
@@ -35,14 +38,15 @@ contraseña incorrecta y cuenta deshabilitada.
 - `registrarFallo_acumulaLosIntentosDelCorreoNormalizadoYLaIp`
 - `registrarFallo_mantieneRecuentosIndependientesPorCorreoEIp`
 - `registrarFallo_alAlcanzarElLimite_bloqueaYPublicaElEventoConSusDatos`
-- `registrarFallo_duranteUnBloqueoVigenteEnLaMismaVentana_conservaSuFechaYOmiteOtroEvento`
+- `registrarFallo_duranteUnBloqueoVigente_conservaSuFechaYOmiteOtroEvento`
 - `registrarFallo_trasVencerLaVentanaIniciaUnNuevoRecuento`
 - `registrarFallo_trasVencerElBloqueoIniciaUnNuevoRecuento`
 - `registrarExito_eliminaSoloLosIntentosDeLaCombinacionAutenticada`
 
 Preparar entradas de caché con fechas pasadas o futuras para probar la ventana y el bloqueo
-sin esperas. Para cada nuevo bloqueo, comprobar que el evento contiene el correo normalizado,
-la IP, la fecha de activación y la fecha de desbloqueo.
+sin esperas. Comprobar que un bloqueo vigente conserva su fecha de fin con la ventana de
+recuento vigente o vencida. Para cada nuevo bloqueo, comprobar que el evento contiene
+el correo normalizado, la IP, la fecha de activación y la fecha de desbloqueo.
 
 ### `LoginProtectionConfigurationTest`
 
@@ -79,20 +83,19 @@ autoridad con el mismo código que figura en el token.
 ## `AuthControllerTest` · API
 
 - `iniciarSesion_sinTokenDevuelveElTokenElTipoYLaValidez`
-- `iniciarSesion_rechazaUnCuerpoInvalidoAntesDeAutenticarORegistrarIntentos`
+- `iniciarSesion_rechazaUnCuerpoInvalidoSinInvocarElServicio`
 - `iniciarSesion_usaLaIpDeCloudflareCuandoLaCabeceraContieneTexto`
 - `iniciarSesion_usaLaDireccionRemotaSiLaCabeceraFaltaOEstaEnBlanco`
-- `iniciarSesion_correctoLimpiaElRecuentoDelCorreoYLaIp`
-- `iniciarSesion_conCredencialesInvalidasRegistraElFalloYDevuelveUn401Generico`
-- `iniciarSesion_conBloqueoVigenteDevuelve429YRetryAfterSinAutenticar`
-- `iniciarSesion_siFallaLaEmisionDelTokenDevuelve500YConservaElRecuento`
+- `iniciarSesion_conCredencialesInvalidasDevuelveUn401Generico`
+- `iniciarSesion_conBloqueoDevuelve429YRetryAfter`
+- `iniciarSesion_siFallaLaEmisionDelTokenDevuelve500`
 
 En `POST /api/auth/login`, comprobar `400` para campos inválidos o JSON ilegible y
 `401` con «Credenciales no válidas.» cualquiera que sea el motivo del rechazo de credenciales.
 Para el `429`, comprobar el cuerpo JSON y que `Retry-After` contiene segundos enteros,
 redondeados hacia arriba con un mínimo de uno. Usar fechas controladas o márgenes que
-eviten depender del tiempo que tarde la petición. Comprobar que el bloqueo se consulta
-antes de autenticar y que un fallo al emitir el token no se contabiliza como credencial incorrecta.
+eviten depender del tiempo que tarde la petición. Ante un fallo de emisión, comprobar
+el HTTP 500 con un mensaje genérico.
 
 ## `AuthFlowIntegrationTest` · Recorrido completo
 

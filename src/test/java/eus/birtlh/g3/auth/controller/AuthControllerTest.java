@@ -3,7 +3,7 @@ package eus.birtlh.g3.auth.controller;
 import eus.birtlh.g3.auth.config.JwtRolesConverter;
 import eus.birtlh.g3.auth.dto.AuthResponse;
 import eus.birtlh.g3.auth.dto.LoginRequest;
-import eus.birtlh.g3.auth.protection.LoginProtectionService;
+import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.auth.security.RestAccessDeniedHandler;
 import eus.birtlh.g3.auth.security.RestAuthenticationEntryPoint;
 import eus.birtlh.g3.auth.service.AuthService;
@@ -16,7 +16,6 @@ import org.junit.jupiter.params.provider.Arguments;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
-import org.mockito.InOrder;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
 import org.springframework.context.annotation.Import;
@@ -37,16 +36,12 @@ import org.springframework.test.web.servlet.request.MockHttpServletRequestBuilde
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.Optional;
 import java.util.stream.Stream;
 
 import static org.assertj.core.api.Assertions.assertThat;
 import static org.junit.jupiter.params.provider.Arguments.arguments;
-import static org.mockito.Mockito.inOrder;
-import static org.mockito.Mockito.never;
 import static org.mockito.Mockito.verify;
 import static org.mockito.Mockito.verifyNoInteractions;
-import static org.mockito.Mockito.verifyNoMoreInteractions;
 import static org.mockito.Mockito.when;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.post;
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.content;
@@ -74,8 +69,6 @@ class AuthControllerTest {
     @MockitoBean
     private AuthService authService;
     @MockitoBean
-    private LoginProtectionService loginProtectionService;
-    @MockitoBean
     private JwtDecoder jwtDecoder;
     @MockitoBean
     private UserSecurityDetailsService userSecurityDetailsService;
@@ -83,7 +76,7 @@ class AuthControllerTest {
     @Test
     @DisplayName("El login es público y devuelve el token, su tipo y su validez")
     void iniciarSesion_sinTokenDevuelveElTokenElTipoYLaValidez() throws Exception {
-        when(authService.login(SOLICITUD)).thenReturn(TOKEN);
+        when(authService.login(SOLICITUD, IP_REMOTA)).thenReturn(TOKEN);
 
         mockMvc.perform(login(JSON_VALIDO))
                 .andExpect(status().isOk())
@@ -98,8 +91,8 @@ class AuthControllerTest {
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("cuerposInvalidos")
-    @DisplayName("Un cuerpo inválido devuelve 400 sin consultar ni actualizar los intentos")
-    void iniciarSesion_rechazaUnCuerpoInvalidoAntesDeAutenticarORegistrarIntentos(
+    @DisplayName("Un cuerpo inválido devuelve 400 sin llamar al servicio de inicio de sesión")
+    void iniciarSesion_rechazaUnCuerpoInvalidoSinInvocarElServicio(
             String caso, String cuerpo, String campo, String mensaje
     ) throws Exception {
         ResultActions resultado = mockMvc.perform(login(cuerpo))
@@ -110,20 +103,18 @@ class AuthControllerTest {
         } else {
             resultado.andExpect(jsonPath("$.errors." + campo).isArray());
         }
-        verifyNoInteractions(authService, loginProtectionService);
+        verifyNoInteractions(authService);
     }
 
     @Test
     @DisplayName("El controlador utiliza la IP proporcionada por Cloudflare cuando la cabecera contiene texto")
     void iniciarSesion_usaLaIpDeCloudflareCuandoLaCabeceraContieneTexto() throws Exception {
-        when(authService.login(SOLICITUD)).thenReturn(TOKEN);
+        when(authService.login(SOLICITUD, IP_CLOUDFLARE)).thenReturn(TOKEN);
 
         mockMvc.perform(login(JSON_VALIDO).header("CF-Connecting-IP", IP_CLOUDFLARE))
                 .andExpect(status().isOk());
 
-        verify(loginProtectionService).blockedUntil(CORREO, IP_CLOUDFLARE);
-        verify(loginProtectionService).registerSuccess(CORREO, IP_CLOUDFLARE);
-        verify(loginProtectionService, never()).blockedUntil(CORREO, IP_REMOTA);
+        verify(authService).login(SOLICITUD, IP_CLOUDFLARE);
     }
 
     @ParameterizedTest
@@ -131,7 +122,7 @@ class AuthControllerTest {
     @ValueSource(strings = "   ")
     @DisplayName("El controlador utiliza la dirección remota si la cabecera no aporta una IP")
     void iniciarSesion_usaLaDireccionRemotaSiLaCabeceraFaltaOEstaEnBlanco(String cabeceraIp) throws Exception {
-        when(authService.login(SOLICITUD)).thenReturn(TOKEN);
+        when(authService.login(SOLICITUD, IP_REMOTA)).thenReturn(TOKEN);
         MockHttpServletRequestBuilder peticion = login(JSON_VALIDO);
         if (cabeceraIp != null) {
             peticion.header("CF-Connecting-IP", cabeceraIp);
@@ -139,50 +130,30 @@ class AuthControllerTest {
 
         mockMvc.perform(peticion).andExpect(status().isOk());
 
-        verify(loginProtectionService).blockedUntil(CORREO, IP_REMOTA);
-        verify(loginProtectionService).registerSuccess(CORREO, IP_REMOTA);
-    }
-
-    @Test
-    @DisplayName("El controlador comprueba el bloqueo antes de autenticar y reinicia el recuento tras el éxito")
-    void iniciarSesion_correctoLimpiaElRecuentoDelCorreoYLaIp() throws Exception {
-        when(authService.login(SOLICITUD)).thenReturn(TOKEN);
-
-        mockMvc.perform(login(JSON_VALIDO)).andExpect(status().isOk());
-
-        InOrder orden = inOrder(loginProtectionService, authService);
-        orden.verify(loginProtectionService).blockedUntil(CORREO, IP_REMOTA);
-        orden.verify(authService).login(SOLICITUD);
-        orden.verify(loginProtectionService).registerSuccess(CORREO, IP_REMOTA);
-        verifyNoMoreInteractions(loginProtectionService);
+        verify(authService).login(SOLICITUD, IP_REMOTA);
     }
 
     @ParameterizedTest(name = "{0}")
     @MethodSource("rechazosDeCredenciales")
-    @DisplayName("El rechazo registra un intento fallido y devuelve el mismo mensaje para todas las causas")
-    void iniciarSesion_conCredencialesInvalidasRegistraElFalloYDevuelveUn401Generico(
+    @DisplayName("El rechazo de credenciales devuelve un 401 genérico para todas las causas")
+    void iniciarSesion_conCredencialesInvalidasDevuelveUn401Generico(
             String caso, AuthenticationException error
     ) throws Exception {
-        when(authService.login(SOLICITUD)).thenThrow(error);
+        when(authService.login(SOLICITUD, IP_REMOTA)).thenThrow(error);
 
         mockMvc.perform(login(JSON_VALIDO))
                 .andExpect(status().isUnauthorized())
                 .andExpect(jsonPath("$.message").value("Credenciales no válidas."))
                 .andExpect(jsonPath("$.errors").isEmpty())
                 .andExpect(jsonPath("$.data.accessToken").doesNotHaveJsonPath());
-        InOrder orden = inOrder(loginProtectionService, authService);
-        orden.verify(loginProtectionService).blockedUntil(CORREO, IP_REMOTA);
-        orden.verify(authService).login(SOLICITUD);
-        orden.verify(loginProtectionService).registerFailure(CORREO, IP_REMOTA);
-        verifyNoMoreInteractions(loginProtectionService);
     }
 
     @ParameterizedTest(name = "El bloqueo vence durante la respuesta: {0}")
     @ValueSource(booleans = {false, true})
-    @DisplayName("El bloqueo devuelve 429 y Retry-After sin comprobar las credenciales")
-    void iniciarSesion_conBloqueoVigenteDevuelve429YRetryAfterSinAutenticar(boolean vencidoAlResponder) throws Exception {
+    @DisplayName("Un bloqueo notificado por el servicio devuelve 429 y Retry-After")
+    void iniciarSesion_conBloqueoDevuelve429YRetryAfter(boolean vencidoAlResponder) throws Exception {
         Instant fin = vencidoAlResponder ? Instant.EPOCH : Instant.now().plusMillis(30_500);
-        when(loginProtectionService.blockedUntil(CORREO, IP_REMOTA)).thenReturn(Optional.of(fin));
+        when(authService.login(SOLICITUD, IP_REMOTA)).thenThrow(new LoginTemporarilyBlockedException(fin));
         Instant antes = Instant.now();
 
         MvcResult resultado = mockMvc.perform(login(JSON_VALIDO))
@@ -195,22 +166,17 @@ class AuthControllerTest {
         Instant despues = Instant.now();
         long segundos = Long.parseLong(resultado.getResponse().getHeader(HttpHeaders.RETRY_AFTER));
         assertThat(segundos).isBetween(segundosRestantes(despues, fin), segundosRestantes(antes, fin));
-        verify(loginProtectionService).blockedUntil(CORREO, IP_REMOTA);
-        verifyNoMoreInteractions(loginProtectionService);
-        verifyNoInteractions(authService);
     }
 
     @Test
-    @DisplayName("Un error de emisión devuelve 500 sin registrar éxito ni fallo de credenciales")
-    void iniciarSesion_siFallaLaEmisionDelTokenDevuelve500YConservaElRecuento() throws Exception {
-        when(authService.login(SOLICITUD)).thenThrow(new JwtEncodingException("Detalle interno de prueba"));
+    @DisplayName("Un error de emisión devuelve un 500 genérico")
+    void iniciarSesion_siFallaLaEmisionDelTokenDevuelve500() throws Exception {
+        when(authService.login(SOLICITUD, IP_REMOTA)).thenThrow(new JwtEncodingException("Detalle interno de prueba"));
 
         mockMvc.perform(login(JSON_VALIDO))
                 .andExpect(status().isInternalServerError())
                 .andExpect(jsonPath("$.message").value("Error interno del servidor."))
                 .andExpect(jsonPath("$.errors").isEmpty());
-        verify(loginProtectionService).blockedUntil(CORREO, IP_REMOTA);
-        verifyNoMoreInteractions(loginProtectionService);
     }
 
     private static Stream<Arguments> cuerposInvalidos() {

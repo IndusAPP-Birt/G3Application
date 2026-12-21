@@ -2,6 +2,11 @@
 
 ## [Unreleased]
 
+### Fixed
+
+- El bloqueo temporal de inicio de sesión se mantiene hasta su vencimiento aunque termine la
+  ventana de recuento de intentos fallidos.
+
 ## [0.7.0] - 2026-12-21
 
 ### Changed
