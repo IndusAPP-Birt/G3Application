@@ -218,23 +218,6 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     );
 
     /**
-     * Busca incidencias a cargo del inspector indicado que tienen el estado solicitado y cuyo código
-     * funcional contiene el texto de búsqueda, sin distinguir entre mayúsculas y minúsculas.
-     *
-     * @param inspectorEmail correo electrónico del inspector responsable
-     * @param status         estado por el que filtrar
-     * @param code           texto que debe contener el código funcional
-     * @param pageable       configuración de página, tamaño y orden solicitados
-     * @return página de incidencias coincidentes, que puede estar vacía
-     */
-    Page<Incident> findByResponsibleInspectorEmailAndStatusAndIncidentCodeContainingIgnoreCase(
-            String inspectorEmail,
-            IncidentStatus status,
-            String code,
-            Pageable pageable
-    );
-
-    /**
      * Cuenta las incidencias a cargo del inspector responsable con el estado indicado.
      *
      * @param email  correo electrónico del inspector responsable actual

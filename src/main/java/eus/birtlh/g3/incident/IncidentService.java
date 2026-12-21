@@ -438,44 +438,67 @@ public class IncidentService {
     /**
      * Obtiene una página de incidencias a cargo del inspector indicado.
      *
-     * <p>Elimina los espacios iniciales y finales del fragmento antes de buscar.
-     * Cuando se indican el estado y el fragmento, aplica ambos filtros antes de paginar.</p>
-     *
      * @param page           Número de página. La primera página es la 0.
      * @param size           número de incidencias por página
      * @param inspectorEmail correo electrónico del inspector responsable
-     * @param status         estado por el que filtrar, o nulo para consultar todos los estados
-     * @param code           texto de búsqueda del código funcional, o {@code null} para listar sin ese filtro
      * @return página de incidencias ordenada por ID descendente, que puede estar vacía
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getIncidentsByResponsibleInspectorEmail(
             int page,
             int size,
-            String inspectorEmail,
-            IncidentStatus status,
-            String code
+            String inspectorEmail
     ) {
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
-        Page<Incident> incidents;
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmail(
+                inspectorEmail,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
 
-        if (code == null) {
-            incidents = status == null
-                    ? incidentRepository.findByResponsibleInspectorEmail(inspectorEmail, pageRequest)
-                    : incidentRepository.findByResponsibleInspectorEmailAndStatus(
-                            inspectorEmail, status, pageRequest
-                    );
-        } else {
-            String fragment = code.strip();
-            incidents = status == null
-                    ? incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(
-                            inspectorEmail, fragment, pageRequest
-                    )
-                    : incidentRepository.findByResponsibleInspectorEmailAndStatusAndIncidentCodeContainingIgnoreCase(
-                            inspectorEmail, status, fragment, pageRequest
-                    );
-        }
+    /**
+     * Busca incidencias a cargo del inspector indicado por coincidencia parcial del código funcional.
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param code           texto de búsqueda, al que se le recortan los espacios iniciales y finales
+     * @return página de incidencias coincidentes ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getManagedIncidentsByCode(
+            int page, int size, String inspectorEmail, String code
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(
+                inspectorEmail,
+                code.strip(),
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
 
+    /**
+     * Obtiene una página de incidencias a cargo del inspector indicado con el estado solicitado.
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable
+     * @param status         estado por el que filtrar
+     * @return página de incidencias coincidentes ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getManagedIncidentsByStatus(
+            int page, int size, String inspectorEmail, IncidentStatus status
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
+
+    private PageResponse<IncidentResponse> toIncidentPageResponse(Page<Incident> incidents) {
         return new PageResponse<>(
                 incidents.getContent()
                         .stream()

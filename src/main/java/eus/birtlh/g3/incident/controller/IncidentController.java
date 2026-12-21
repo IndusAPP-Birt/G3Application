@@ -1028,7 +1028,7 @@ public class IncidentController {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
                         incidentService.getIncidentsByResponsibleInspectorEmail(
-                                page, size, jwt.getSubject(), null, null
+                                page, size, jwt.getSubject()
                         ),
                         "Incidencias obtenidas correctamente."
                 )
@@ -1106,8 +1106,8 @@ public class IncidentController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentsByResponsibleInspectorEmail(
-                                page, size, jwt.getSubject(), null, code
+                        incidentService.getManagedIncidentsByCode(
+                                page, size, jwt.getSubject(), code
                         ),
                         "Incidencias obtenidas correctamente."
                 )
@@ -1178,8 +1178,8 @@ public class IncidentController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentsByResponsibleInspectorEmail(
-                                page, size, jwt.getSubject(), status, null
+                        incidentService.getManagedIncidentsByStatus(
+                                page, size, jwt.getSubject(), status
                         ),
                         "Incidencias obtenidas correctamente."
                 )
