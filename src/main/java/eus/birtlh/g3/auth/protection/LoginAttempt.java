@@ -14,4 +14,13 @@ public record LoginAttempt(
         Instant windowStartedAt,
         Instant blockedUntil
 ) {
+    /**
+     * Comprueba si el bloqueo sigue vigente en el instante indicado.
+     *
+     * @param now instante en el que se comprueba el bloqueo
+     * @return {@code true} si el bloqueo termina después de ese instante
+     */
+    public boolean isBlockedAt(Instant now) {
+        return blockedUntil != null && blockedUntil.isAfter(now);
+    }
 }

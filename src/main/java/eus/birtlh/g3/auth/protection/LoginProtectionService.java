@@ -38,11 +38,7 @@ public class LoginProtectionService {
                 loginAttemptKey(email, ipAddress)
         );
 
-        if (
-                attempt == null
-                        || attempt.blockedUntil() == null
-                        || !attempt.blockedUntil().isAfter(Instant.now())
-        ) {
+        if (attempt == null || !attempt.isBlockedAt(Instant.now())) {
             return Optional.empty();
         }
 
@@ -78,9 +74,7 @@ public class LoginProtectionService {
         AtomicReference<LoginTemporarilyBlockedEvent> blockedEvent = new AtomicReference<>();
 
         loginAttemptsCache.asMap().compute(key, (ignored, currentAttempt) -> {
-            boolean wasBlocked = currentAttempt != null
-                    && currentAttempt.blockedUntil() != null
-                    && currentAttempt.blockedUntil().isAfter(now);
+            boolean wasBlocked = currentAttempt != null && currentAttempt.isBlockedAt(now);
 
             LoginAttempt updatedAttempt;
 
@@ -91,10 +85,7 @@ public class LoginProtectionService {
                                     properties.failureWindow()
                             )
                     )
-                            || (
-                            currentAttempt.blockedUntil() != null
-                                    && !currentAttempt.blockedUntil().isAfter(now)
-                    )
+                            || (currentAttempt.blockedUntil() != null && !wasBlocked)
             ) {
                 updatedAttempt = failedAttempt(1, now, now);
             } else if (wasBlocked) {
