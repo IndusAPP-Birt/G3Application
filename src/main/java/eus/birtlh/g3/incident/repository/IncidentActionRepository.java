@@ -2,7 +2,11 @@ package eus.birtlh.g3.incident.repository;
 
 import eus.birtlh.g3.incident.IncidentAction;
 import eus.birtlh.g3.incident.IncidentActionType;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+import org.springframework.data.repository.query.Param;
 
 import java.time.Instant;
 import java.util.List;
@@ -45,12 +49,54 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     boolean existsByIncidentActionCode(String incidentActionCode);
 
     /**
-     * Busca una actuación por coincidencia exacta de su código funcional.
+     * Busca actuaciones y rechazos de cualquier incidencia cuyo código funcional contiene el
+     * texto indicado, sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param incidentActionCode código funcional normalizado a mayúsculas
-     * @return actuación encontrada o un {@link Optional} vacío
+     * @param code     texto de búsqueda del código funcional
+     * @param pageable paginación y orden de la consulta
+     * @return página de coincidencias
      */
-    Optional<IncidentAction> findByIncidentActionCode(String incidentActionCode);
+    Page<IncidentAction> findByIncidentActionCodeContainingIgnoreCase(String code, Pageable pageable);
+
+    /**
+     * Busca actuaciones y rechazos de incidencias que el inspector comunicó o tiene a su cargo.
+     * La coincidencia parcial del código funcional no distingue entre mayúsculas y minúsculas.
+     *
+     * @param inspectorId ID del inspector
+     * @param code        texto de búsqueda del código funcional
+     * @param pageable    paginación y orden de la consulta
+     * @return página de coincidencias accesibles para el inspector
+     */
+    @Query("""
+            select incidentAction
+            from IncidentAction incidentAction
+            join incidentAction.incident incident
+            where (
+                incident.reportedByInspector.id = :inspectorId
+                or incident.responsibleInspector.id = :inspectorId
+            )
+            and locate(lower(:code), lower(incidentAction.incidentActionCode)) > 0
+            """)
+    Page<IncidentAction> findVisibleToInspectorByCode(
+            @Param("inspectorId") Long inspectorId,
+            @Param("code") String code,
+            Pageable pageable
+    );
+
+    /**
+     * Busca actuaciones y rechazos de incidencias asignadas al técnico.
+     * La coincidencia parcial del código funcional no distingue entre mayúsculas y minúsculas.
+     *
+     * @param technicianId ID del técnico asignado
+     * @param code         texto de búsqueda del código funcional
+     * @param pageable     paginación y orden de la consulta
+     * @return página de coincidencias accesibles para el técnico
+     */
+    Page<IncidentAction> findByIncidentAssignedTechnicianIdAndIncidentActionCodeContainingIgnoreCase(
+            Long technicianId,
+            String code,
+            Pageable pageable
+    );
 
     /**
      * Busca una actuación dentro de la incidencia indicada.

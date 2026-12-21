@@ -37,7 +37,6 @@ import org.springframework.transaction.annotation.Transactional;
 import java.time.Instant;
 import java.util.Arrays;
 import java.util.List;
-import java.util.Locale;
 
 /**
  * Gestiona las consultas y el ciclo de trabajo de las incidencias de mantenimiento.
@@ -196,29 +195,60 @@ public class IncidentService {
     }
 
     /**
-     * Normaliza el código a mayúsculas, busca la actuación y comprueba el permiso de lectura
-     * del usuario sobre la incidencia a la que pertenece.
+     * Busca actuaciones de trabajo y rechazos por coincidencia parcial del código funcional.
      *
-     * @param incidentActionCode     código funcional con prefijo ACT o REJ
+     * <p>Recorta los espacios de los extremos del texto y busca sin distinguir entre mayúsculas
+     * y minúsculas. Aplica la visibilidad según el rol antes de paginar y calcular el total.
+     * Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page                   Número de página. La primera página es la 0.
+     * @param size                   número de resultados por página
+     * @param code                   texto de búsqueda del código funcional
      * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de la actuación encontrada
-     * @throws IncidentActionNotFoundException si no existe una actuación con ese código
-     * @throws UserNotFoundException           si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
+     * @return página de coincidencias accesibles, que puede estar vacía
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el rol del usuario no permite buscar actuaciones
      */
     @Transactional(readOnly = true)
-    public IncidentActionResponse getIncidentActionByCode(
-            String incidentActionCode,
+    public PageResponse<IncidentActionResponse> getIncidentActionsByCode(
+            int page,
+            int size,
+            String code,
             String authenticatedUserEmail
     ) {
-        IncidentAction incidentAction = incidentActionRepository.findByIncidentActionCode(incidentActionCode.toUpperCase(Locale.ROOT))
-                .orElseThrow(() -> new IncidentActionNotFoundException(
-                        "No existe una actuación con el código funcional " + incidentActionCode + "."
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
                 ));
 
-        validateUserCanViewIncident(incidentAction.getIncident(), authenticatedUserEmail);
+        String fragment = code.strip();
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
 
-        return IncidentActionMapper.toResponse(incidentAction);
+        Role role = authenticatedUser.getRole();
+        Page<IncidentAction> actions;
+        if (role == Role.ROLE_ADMINISTRATOR) {
+            actions = incidentActionRepository.findByIncidentActionCodeContainingIgnoreCase(fragment, pageRequest);
+        } else if (role == Role.ROLE_INSPECTOR) {
+            actions = incidentActionRepository.findVisibleToInspectorByCode(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else if (role == Role.ROLE_MAINTENANCE_TECHNICIAN) {
+            actions = incidentActionRepository.findByIncidentAssignedTechnicianIdAndIncidentActionCodeContainingIgnoreCase(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else {
+            throw new IncidentAccessDeniedException("El usuario autenticado no puede buscar actuaciones.");
+        }
+
+        return new PageResponse<>(
+                actions.getContent().stream()
+                        .map(IncidentActionMapper::toResponse)
+                        .toList(),
+                actions.getNumber(),
+                actions.getSize(),
+                actions.getTotalElements(),
+                actions.getTotalPages()
+        );
     }
 
     /**

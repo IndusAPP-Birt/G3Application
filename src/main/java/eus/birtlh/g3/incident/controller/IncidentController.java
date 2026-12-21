@@ -31,7 +31,7 @@ import java.util.List;
  */
 @Tag(
         name = "Incidencias",
-        description = "Consulta y gestión del ciclo de trabajo de las incidencias de mantenimiento."
+        description = "Consulta y gestión de incidencias de mantenimiento y búsqueda de sus actuaciones de trabajo y rechazos."
 )
 @RestController
 @RequestMapping("/api/incidents")
@@ -366,25 +366,31 @@ public class IncidentController {
     }
 
     /**
-     * Obtiene una actuación de trabajo o un rechazo por su código funcional con los permisos de lectura de su incidencia.
+     * Busca actuaciones de trabajo y rechazos por coincidencia parcial del código funcional.
      *
-     * @param incidentActionCode código con el prefijo {@code ACT} o {@code REJ} seguido de siete dígitos
-     * @param jwt                token JWT del usuario autenticado
-     * @return respuesta HTTP 200 con la actuación solicitada
+     * @param code texto de búsqueda del código funcional
+     * @param page Número de página. La primera página es la 0.
+     * @param size número de resultados por página
+     * @param jwt  token cuyo sujeto identifica al usuario autenticado
+     * @return respuesta HTTP 200 con una página de coincidencias accesibles, que puede estar vacía
      */
     @Operation(
-            summary = "Obtiene una actuación por código funcional",
-            description = "Consulta una actuación de trabajo o un rechazo por su código funcional. Disponible para administración, " +
-                    "el inspector que comunicó la incidencia, el responsable vigente y el técnico asignado."
+            summary = "Busca actuaciones y rechazos por código funcional",
+            description = """
+                    Busca por código funcional completo o parcial, sin distinguir entre mayúsculas y minúsculas.
+                    El administrador puede consultar todas las incidencias. El inspector puede consultar
+                    las que comunicó o tiene a su cargo. El técnico puede consultar las que tiene asignadas.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve la entrada solicitada con su tipo, autor y fecha de registro."
+                    description = "Devuelve una página de actuaciones de trabajo y rechazos accesibles. Si no hay coincidencias, la página está vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "El código debe tener el formato ACT o REJ seguido de siete dígitos."
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -392,33 +398,42 @@ public class IncidentController {
             ),
             @ApiResponse(
                     responseCode = "403",
-                    description = "El usuario autenticado no puede consultar esta incidencia."
+                    description = "La operación requiere el rol de administrador, inspector o técnico de mantenimiento."
             ),
             @ApiResponse(
                     responseCode = "404",
-                    description = "No existe la actuación indicada o el usuario autenticado."
+                    description = "No existe el usuario identificado por el JWT."
             )
     })
-    @GetMapping("/actions/by-code/{incidentActionCode}")
-    public ResponseEntity<ApiSuccessResponse<IncidentActionResponse>> findIncidentActionByCode(
-            @Parameter(
-                    description = "Prefijo ACT o REJ en mayúsculas o minúsculas seguido de siete dígitos.",
-                    example = "ACT0320011"
+    @GetMapping("/actions/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentActionResponse>>> findIncidentActionsByCode(
+            @Parameter(description = "Código funcional completo o parcial de una actuación de trabajo o un rechazo.", example = "ACT")
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            @PathVariable
-            @Pattern(
-                    regexp = "(?i)(ACT|REJ)\\d{7}",
-                    message = "El código debe tener el formato ACT o REJ seguido de siete dígitos."
-            )
-            String incidentActionCode,
+            String code,
+
+            @Parameter(description = "Número de página. La primera página es la 0.", example = "0")
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(description = "Número de resultados por página.", example = "20")
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
 
             @AuthenticationPrincipal
             Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentActionByCode(incidentActionCode, jwt.getSubject()),
-                        "Actuación obtenida correctamente."
+                        incidentService.getIncidentActionsByCode(page, size, code, jwt.getSubject()),
+                        "Actuaciones obtenidas correctamente."
                 )
         );
     }

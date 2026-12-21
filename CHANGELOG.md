@@ -28,6 +28,10 @@
   comunicaron y las que tienen a su cargo. Las rutas `reported-by-me` y `managed-by-me` ofrecen
   `/by-code` y `/by-status` por separado. El filtro de estado de `managed-by-me` pasa a
   `GET /api/incidents/managed-by-me/by-status`.
+- La búsqueda parcial y paginada de actuaciones de trabajo (`ACT`) y rechazos (`REJ`) mediante
+  `GET /api/incidents/actions/by-code?code=ACT` sustituye a
+  `GET /api/incidents/actions/by-code/{incidentActionCode}`. Los resultados se ordenan por ID
+  descendente y se limitan a las incidencias que puede consultar el usuario.
 
 ## [0.6.1] - 2026-12-20
 
