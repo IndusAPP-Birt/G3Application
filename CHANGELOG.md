@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.7.0] - 2026-12-21
+
 ### Changed
 
 - Los administradores pueden buscar usuarios por coincidencia parcial del código funcional con
