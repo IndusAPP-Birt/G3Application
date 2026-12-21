@@ -303,6 +303,36 @@ public class IncidentService {
     }
 
     /**
+     * Obtiene una página de incidencias asignadas al técnico indicado con el estado solicitado.
+     *
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page            Número de página. La primera página es la 0.
+     * @param size            número de incidencias por página
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param status          estado por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getAssignedIncidentsByStatus(
+            int page, int size, String technicianEmail, IncidentStatus status
+    ) {
+        Page<IncidentResponse> incidents = incidentRepository.findByAssignedTechnicianEmailAndStatus(
+                technicianEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
      * <p>Los resultados se ordenan por ID descendente.</p>
@@ -368,6 +398,36 @@ public class IncidentService {
                         .stream()
                         .map(IncidentMapper::toResponse)
                         .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene una página de incidencias comunicadas por el inspector indicado con el estado solicitado.
+     *
+     * <p>Incluye las incidencias transferidas a otro responsable. Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param status         estado por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getReportedIncidentsByStatus(
+            int page, int size, String inspectorEmail, IncidentStatus status
+    ) {
+        Page<IncidentResponse> incidents = incidentRepository.findByReportedByInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
                 incidents.getNumber(),
                 incidents.getSize(),
                 incidents.getTotalElements(),

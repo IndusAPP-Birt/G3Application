@@ -562,31 +562,28 @@ public class PreventiveController {
     }
 
     /**
-     * Obtiene una página de preventivos asignados al inspector autenticado, con un filtro opcional por código funcional.
+     * Obtiene una página de preventivos asignados al inspector autenticado.
      *
-     * @param code texto de búsqueda del código funcional, si se quiere filtrar
      * @param page Número de página. La primera página es la 0.
      * @param size número de preventivos por página
      * @param jwt  token cuyo sujeto identifica al inspector autenticado
-     * @return respuesta HTTP 200 con una página de preventivos coincidentes, que puede estar vacía
+     * @return respuesta HTTP 200 con una página de preventivos asignados, que puede estar vacía
      */
     @Operation(
             summary = "Obtiene los preventivos del inspector autenticado",
             description = """
                     Devuelve los preventivos asignados al inspector autenticado.
-                    Si se indica un fragmento del código funcional, filtra las coincidencias
-                    sin distinguir entre mayúsculas y minúsculas.
                     Los resultados se ordenan por ID descendente.
                     """
     )
     @ApiResponses(value = {
             @ApiResponse(
                     responseCode = "200",
-                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                    description = "Devuelve una página de preventivos asignados, que puede estar vacía."
             ),
             @ApiResponse(
                     responseCode = "400",
-                    description = "Los parámetros de búsqueda o paginación no son válidos."
+                    description = "Los parámetros de paginación no son válidos."
             ),
             @ApiResponse(
                     responseCode = "401",
@@ -599,21 +596,6 @@ public class PreventiveController {
     })
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findPreventivesByAuthenticatedAssignedInspector(
-            @Parameter(
-                    description = "Texto de búsqueda opcional del código funcional. Si se indica, debe contener algún carácter distinto de un espacio en blanco y tener como máximo 10 caracteres.",
-                    example = "PRV00"
-            )
-            @RequestParam(name = "code", required = false)
-            @Pattern(
-                    regexp = "(?s).*\\P{javaWhitespace}.*",
-                    message = "El texto de búsqueda del código funcional no puede estar vacío ni en blanco."
-            )
-            @Size(
-                    max = 10,
-                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
-            )
-            String code,
-
             @Parameter(
                     description = "Número de página. La primera página es la 0.",
                     example = "0"
@@ -655,8 +637,157 @@ public class PreventiveController {
                                 page,
                                 size,
                                 jwt.getSubject(),
-                                code
+                                null
                         ),
+                        "Preventivos obtenidos correctamente."
+                )
+        );
+    }
+
+    /**
+     * Busca preventivos asignados al inspector autenticado por código funcional.
+     *
+     * @param code   texto de búsqueda del código funcional
+     * @param page   Número de página. La primera página es la 0.
+     * @param size   número de preventivos por página
+     * @param jwt    token cuyo sujeto identifica al inspector autenticado
+     * @return respuesta HTTP 200 con una página de preventivos coincidentes, que puede estar vacía
+     */
+    @Operation(
+            summary = "Busca preventivos asignados al inspector autenticado por código funcional",
+            description = """
+                    Devuelve preventivos asignados al inspector autenticado.
+                    Busca por coincidencia parcial del código funcional sin distinguir entre mayúsculas y minúsculas.
+                    Los resultados se ordenan por ID descendente.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Los parámetros de búsqueda o paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
+    @GetMapping("/me/by-code")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findMyPreventivesByCode(
+            @Parameter(
+                    description = "Texto de búsqueda del código funcional. Debe contener entre 1 y 10 caracteres y no estar en blanco.",
+                    example = "PRV00"
+            )
+            @RequestParam("code")
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @Size(
+                    max = 10,
+                    message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
+            )
+            String code,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
+
+            @AuthenticationPrincipal
+            Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        preventiveService.getPreventivesByAuthenticatedAssignedInspector(
+                                page, size, jwt.getSubject(), code
+                        ),
+                        "Preventivos obtenidos correctamente."
+                )
+        );
+    }
+
+    /**
+     * Filtra preventivos asignados al inspector autenticado por estado.
+     *
+     * @param status estado por el que filtrar
+     * @param page   Número de página. La primera página es la 0.
+     * @param size   número de preventivos por página
+     * @param jwt    token cuyo sujeto identifica al inspector autenticado
+     * @return respuesta HTTP 200 con una página de preventivos coincidentes, que puede estar vacía
+     */
+    @Operation(
+            summary = "Filtra preventivos asignados al inspector autenticado por estado",
+            description = """
+                    Devuelve preventivos asignados al inspector autenticado.
+                    Incluye solo los registros en el estado indicado.
+                    Los resultados se ordenan por ID descendente.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El estado indicado o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
+    @GetMapping("/me/by-status")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<PreventiveResponse>>> findMyPreventivesByStatus(
+            @Parameter(
+                    description = "Estado por el que se filtran los preventivos.",
+                    example = "IN_PROGRESS"
+            )
+            @RequestParam("status") PreventiveStatus status,
+
+            @Parameter(
+                    description = "Número de página. La primera página es la 0.",
+                    example = "0"
+            )
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(
+                    description = "Número de preventivos por página.",
+                    example = "20"
+            )
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
+
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        preventiveService.getAssignedPreventivesByStatus(page, size, jwt.getSubject(), status),
                         "Preventivos obtenidos correctamente."
                 )
         );

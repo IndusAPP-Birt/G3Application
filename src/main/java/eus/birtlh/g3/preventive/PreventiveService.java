@@ -320,6 +320,36 @@ public class PreventiveService {
     }
 
     /**
+     * Obtiene una página de preventivos asignados al inspector indicado con el estado solicitado.
+     *
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page           Número de página. La primera página es la 0.
+     * @param size           número de preventivos por página
+     * @param inspectorEmail correo electrónico del inspector asignado
+     * @param status         estado por el que filtrar
+     * @return página de preventivos coincidentes, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<PreventiveResponse> getAssignedPreventivesByStatus(
+            int page, int size, String inspectorEmail, PreventiveStatus status
+    ) {
+        Page<PreventiveResponse> preventives = preventiveRepository.findByAssignedInspectorEmailAndStatus(
+                inspectorEmail,
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        ).map(PreventiveMapper::toResponse);
+
+        return new PageResponse<>(
+                preventives.getContent(),
+                preventives.getNumber(),
+                preventives.getSize(),
+                preventives.getTotalElements(),
+                preventives.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de preventivos asignados por el administrador autenticado.
      *
      * <p>Filtra por el correo electrónico del administrador que realizó la asignación.

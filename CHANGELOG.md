@@ -18,15 +18,16 @@
 - Los administradores pueden buscar preventivos por coincidencia parcial del código funcional con
   `GET /api/preventives/by-code?code=PRV0032`. La respuesta es paginada y se ordena por ID descendente.
   Esta ruta sustituye a `GET /api/preventives/by-code/{preventiveCode}`.
-- Los inspectores pueden filtrar sus preventivos asignados por coincidencia parcial del código funcional
-  mediante el parámetro opcional `code` en `GET /api/preventives/me`.
+- Los inspectores pueden buscar sus preventivos asignados por código funcional con
+  `GET /api/preventives/me/by-code` o filtrarlos por estado con `GET /api/preventives/me/by-status`.
 - Los administradores pueden buscar incidencias por coincidencia parcial del código funcional mediante
   `GET /api/incidents/by-code`. Esta ruta sustituye a `GET /api/incidents/by-code/{incidentCode}`.
-- Los técnicos pueden filtrar sus incidencias asignadas por código funcional con el parámetro opcional
-  `code` en `GET /api/incidents/me`.
-- Los inspectores pueden buscar por coincidencia parcial del código funcional en las incidencias
-  que comunicaron o que tienen a su cargo. En las incidencias a su cargo, el filtro `code` se puede
-  combinar con `status`.
+- Los técnicos pueden buscar sus incidencias asignadas por código funcional con
+  `GET /api/incidents/me/by-code` o filtrarlas por estado con `GET /api/incidents/me/by-status`.
+- Los inspectores pueden buscar por código funcional o filtrar por estado las incidencias que
+  comunicaron y las que tienen a su cargo. Las rutas `reported-by-me` y `managed-by-me` ofrecen
+  `/by-code` y `/by-status` por separado. El filtro de estado de `managed-by-me` pasa a
+  `GET /api/incidents/managed-by-me/by-status`.
 
 ## [0.6.1] - 2026-12-20
 

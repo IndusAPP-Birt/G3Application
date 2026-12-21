@@ -69,6 +69,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByAssignedTechnicianEmail(String technicianEmail, Pageable pageable);
 
     /**
+     * Busca incidencias asignadas al técnico indicado que tienen el estado solicitado.
+     *
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param status          estado por el que filtrar
+     * @param pageable        configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByAssignedTechnicianEmailAndStatus(
+            String technicianEmail,
+            IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
      * Busca incidencias asignadas al técnico indicado cuyo código funcional contiene el texto de búsqueda,
      * sin distinguir entre mayúsculas y minúsculas.
      *
@@ -135,6 +149,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @return página de incidencias comunicadas por el inspector, que puede estar vacía
      */
     Page<Incident> findByReportedByInspectorEmail(String inspectorEmail, Pageable pageable);
+
+    /**
+     * Busca incidencias comunicadas por el inspector indicado que tienen el estado solicitado.
+     *
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param status         estado por el que filtrar
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByReportedByInspectorEmailAndStatus(
+            String inspectorEmail,
+            IncidentStatus status,
+            Pageable pageable
+    );
 
     /**
      * Busca incidencias comunicadas por el inspector indicado cuyo código funcional contiene

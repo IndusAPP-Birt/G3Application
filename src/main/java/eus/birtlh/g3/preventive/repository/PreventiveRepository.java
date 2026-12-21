@@ -139,6 +139,20 @@ public interface PreventiveRepository extends JpaRepository<Preventive, Long> {
     Page<Preventive> findByAssignedInspectorEmail(String email, Pageable pageable);
 
     /**
+     * Busca preventivos asignados al inspector indicado que tienen el estado solicitado.
+     *
+     * @param inspectorEmail correo electrónico del inspector asignado
+     * @param status         estado por el que filtrar
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de preventivos coincidentes, que puede estar vacía
+     */
+    Page<Preventive> findByAssignedInspectorEmailAndStatus(
+            String inspectorEmail,
+            PreventiveStatus status,
+            Pageable pageable
+    );
+
+    /**
      * Busca preventivos asignados al inspector indicado cuyo código funcional contiene el texto recibido,
      * sin distinguir entre mayúsculas y minúsculas.
      *
