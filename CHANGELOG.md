@@ -2,6 +2,8 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
 ### Added
 
 - Los administradores pueden consultar las máquinas agrupadas por su ubicación actual y los
