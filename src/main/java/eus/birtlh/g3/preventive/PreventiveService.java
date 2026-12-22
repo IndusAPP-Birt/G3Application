@@ -169,6 +169,31 @@ public class PreventiveService {
     }
 
     /**
+     * Obtiene los preventivos generados para la máquina indicada.
+     *
+     * @param page      Número de página. La primera página es la 0.
+     * @param size      número de preventivos por página
+     * @param machineId ID de la máquina
+     * @return página ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<PreventiveResponse> getPreventivesByMachineId(int page, int size, long machineId) {
+        Page<PreventiveResponse> preventives = preventiveRepository
+                .findByPreventivePlanAssignmentMachineId(
+                        machineId, PageRequest.of(page, size, Sort.by("id").descending())
+                )
+                .map(PreventiveMapper::toResponse);
+
+        return new PageResponse<>(
+                preventives.getContent(),
+                preventives.getNumber(),
+                preventives.getSize(),
+                preventives.getTotalElements(),
+                preventives.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de preventivos según su estado.
      *
      * <p>Los resultados se ordenan por ID descendente.</p>

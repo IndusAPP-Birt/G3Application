@@ -20,6 +20,8 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   La actividad semanal de incidencias está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
   El tiempo mediano de cierre de incidencias está disponible en `GET /api/dashboard/admin/incidents/closure-time`.
   El recuento de incidencias comunicadas para todas las máquinas está disponible en `GET /api/dashboard/admin/incidents/by-machine`.
+  Los totales históricos de preventivos e incidencias por máquina y ubicación están disponibles en `GET /api/dashboard/admin/by-location`.
+  El detalle paginado de cada máquina se consulta en `GET /api/preventives/by-machine/{machineId}` y `GET /api/incidents/by-machine/{machineId}`.
   La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
   La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
   La actividad semanal de preventivos está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.

@@ -75,6 +75,15 @@
           }
         },
         {
+          "name": "Consultar máquinas por ubicación",
+          "request": {
+            "description": "Usa el JWT de administrador. Devuelve las máquinas agrupadas por ubicación actual con sus totales históricos de preventivos e incidencias. Las máquinas sin ubicación aparecen al final con location igual a null.",
+            "method": "GET",
+            "header": [],
+            "url": "{{baseUrl}}/api/dashboard/admin/by-location"
+          }
+        },
+        {
           "name": "Consultar Mi trabajo",
           "request": {
             "description": "Usa el JWT de inspector o de técnico de mantenimiento. Devuelve los recuentos en data.inspector o data.technician según el rol autenticado y deja el otro bloque a null. Sin un JWT válido devuelve HTTP 401. Con el JWT de administrador devuelve HTTP 403.",
@@ -333,6 +342,7 @@
         {"name": "Obtener preventivo por ID", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/{{preventiveId}}"}},
         {"name": "Buscar preventivos por código funcional", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-code?code={{preventiveCodeFragment}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar preventivos por plan", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-plan/{{preventivePlanId}}?page={{page}}&size={{size}}"}},
+        {"name": "Listar preventivos de una máquina", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-machine/{{machineId}}?page={{page}}&size={{size}}", "description": "Usa el JWT de administrador. Envía en machineId el ID de la máquina devuelto por el dashboard. Los resultados se ordenan por ID descendente."}},
         {"name": "Filtrar preventivos por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-status?status={{preventiveStatus}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar preventivos por inspector asignado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/by-inspector/{{inspectorId}}?page={{page}}&size={{size}}"}},
         {"name": "Listar mis preventivos asignados", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/preventives/me?page={{page}}&size={{size}}"}},
@@ -386,6 +396,7 @@
         {"name": "Filtrar incidencias por estado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-status?status={{incidentStatus}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por gravedad", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-severity?severity={{incidentSeverity}}&page={{page}}&size={{size}}"}},
         {"name": "Filtrar incidencias por inspector que las comunicó", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-reporter/{{inspectorId}}?page={{page}}&size={{size}}"}},
+        {"name": "Listar incidencias de una máquina", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-machine/{{machineId}}?page={{page}}&size={{size}}", "description": "Usa el JWT de administrador. Envía en machineId el ID de la máquina devuelto por el dashboard. Los resultados se ordenan por ID descendente."}},
         {"name": "Filtrar incidencias por técnico asignado", "request": {"method": "GET", "header": [], "url": "{{baseUrl}}/api/incidents/by-technician/{{technicianId}}?page={{page}}&size={{size}}"}},
         {"name": "Comunicar incidencia en un preventivo", "request": {"method": "POST", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"description\": \"Se detecta una fuga en la válvula de presión.\",\n  \"severity\": \"HIGH\"\n}"}, "url": "{{baseUrl}}/api/preventives/{{preventiveId}}/incidents"}},
         {"name": "Asignar o reasignar técnico de mantenimiento", "request": {"description": "Usa el JWT del inspector responsable de la incidencia. En OPEN, indica el technicianId de un técnico habilitado. Para reasignar en ASSIGNED o IN_PROGRESS, conserva incidentId y elige otro técnico habilitado. La respuesta mantiene el estado y la fecha de inicio. Repetir el PUT con el técnico vigente conserva assignedAt y evita nuevos avisos. En RESOLVED o CLOSED devuelve 409.", "method": "PUT", "header": [{"key": "Content-Type", "value": "application/json"}], "body": {"mode": "raw", "raw": "{\n  \"maintenanceTechnicianId\": {{technicianId}}\n}"}, "url": "{{baseUrl}}/api/incidents/{{incidentId}}/assignment"}},

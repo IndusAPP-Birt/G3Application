@@ -294,6 +294,31 @@ public class IncidentService {
     }
 
     /**
+     * Obtiene las incidencias comunicadas en los preventivos de la máquina indicada.
+     *
+     * @param page      Número de página. La primera página es la 0.
+     * @param size      número de incidencias por página
+     * @param machineId ID de la máquina
+     * @return página ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByMachineId(int page, int size, long machineId) {
+        Page<IncidentResponse> incidents = incidentRepository
+                .findByPreventivePreventivePlanAssignmentMachineId(
+                        machineId, PageRequest.of(page, size, Sort.by("id").descending())
+                )
+                .map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias asignadas al técnico indicado.
      *
      * <p>Si se proporciona un fragmento del código funcional, elimina sus espacios iniciales y finales

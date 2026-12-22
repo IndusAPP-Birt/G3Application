@@ -1287,6 +1287,62 @@ public class IncidentController {
     }
 
     /**
+     * Lista incidencias por ID de máquina.
+     *
+     * @param machineId ID de la máquina
+     * @param page      Número de página. La primera página es la 0.
+     * @param size      número de incidencias por página
+     * @return respuesta HTTP 200 con una página de incidencias ordenada por ID descendente
+     */
+    @Operation(
+            summary = "Lista incidencias por máquina",
+            description = "Disponible para administradores. Ordena los resultados por ID descendente."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve una página de incidencias de la máquina. La página puede estar vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "El ID de la máquina o los parámetros de paginación son inválidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador."
+            )
+    })
+    @GetMapping("/by-machine/{machineId}")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findIncidentsByMachineId(
+            @Parameter(description = "ID de la máquina.", example = "1")
+            @PathVariable
+            @Positive(message = "El ID debe ser mayor que cero.")
+            Long machineId,
+
+            @Parameter(description = "Número de página. La primera página es la 0.", example = "0")
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(description = "Número de incidencias por página.", example = "20")
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getIncidentsByMachineId(page, size, machineId),
+                        "Incidencias obtenidas correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias filtradas por estado.
      *
      * @param status estado por el que se filtran las incidencias

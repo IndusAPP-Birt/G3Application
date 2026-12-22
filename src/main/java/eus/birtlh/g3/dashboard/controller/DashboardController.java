@@ -28,9 +28,9 @@ import java.time.LocalDate;
 import java.util.List;
 
 /**
- * Expone el resumen de administración y los recuentos del trabajo asignado a cada usuario.
+ * Expone los indicadores de mantenimiento, la actividad por máquina y el trabajo asignado a cada usuario.
  */
-@Tag(name = "Dashboard", description = "Consulta de indicadores de mantenimiento y del trabajo asignado.")
+@Tag(name = "Dashboard", description = "Consulta de indicadores de mantenimiento, actividad por máquina y trabajo asignado.")
 @RestController
 @RequestMapping("/api/dashboard")
 @RequiredArgsConstructor
@@ -361,6 +361,47 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(activity, "Recuento de incidencias por máquina obtenido correctamente.")
+        );
+    }
+
+    /**
+     * Consulta las máquinas agrupadas por su ubicación actual.
+     *
+     * @return respuesta HTTP 200 con las máquinas de cada ubicación y sus totales de preventivos e incidencias
+     */
+    @Operation(
+            summary = "Consulta las máquinas por ubicación",
+            description = "Disponible para administradores. Incluye todas las máquinas y sus totales históricos "
+                    + "de preventivos e incidencias. Las máquinas sin ubicación aparecen al final con location igual a null."
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve las máquinas agrupadas por ubicación con sus totales de preventivos e incidencias."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de administrador.",
+                    content = @Content(
+                            mediaType = MediaType.APPLICATION_JSON_VALUE,
+                            schema = @Schema(implementation = ApiErrorResponse.class)
+                    )
+            )
+    })
+    @GetMapping("/admin/by-location")
+    public ResponseEntity<ApiSuccessResponse<List<LocationMachinesResponse>>> getMachinesByLocation() {
+        List<LocationMachinesResponse> locations = dashboardService.getMachinesByLocation();
+
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(locations, "Máquinas agrupadas por ubicación obtenidas correctamente.")
         );
     }
 

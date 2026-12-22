@@ -60,6 +60,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findAllByPreventiveId(Long preventiveId, Pageable pageable);
 
     /**
+     * Busca las incidencias comunicadas en los preventivos de una máquina.
+     *
+     * @param machineId ID de la máquina con la que filtrar
+     * @param pageable  configuración de página, tamaño y orden solicitados
+     * @return página de incidencias de la máquina, que puede estar vacía
+     */
+    Page<Incident> findByPreventivePreventivePlanAssignmentMachineId(Long machineId, Pageable pageable);
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico de mantenimiento.
      *
      * @param technicianEmail correo electrónico del técnico asignado
