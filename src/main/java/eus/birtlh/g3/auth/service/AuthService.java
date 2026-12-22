@@ -7,6 +7,7 @@ import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.auth.protection.LoginProtectionService;
 import eus.birtlh.g3.user.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -39,7 +40,7 @@ public class AuthService {
      *                                          deshabilitado
      * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
-    public AuthResponse login(LoginRequest request, String clientIp) {
+    public AuthResponse login(@NonNull LoginRequest request, String clientIp) {
         loginProtectionService.blockedUntil(request.email(), clientIp)
                 .ifPresent(blockedUntil -> {
                     throw new LoginTemporarilyBlockedException(blockedUntil);
