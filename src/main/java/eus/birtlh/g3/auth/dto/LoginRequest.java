@@ -28,11 +28,16 @@ public record LoginRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 maxLength = UserValidationConstraints.MAX_EMAIL_LENGTH
         )
-        @NotBlank(message = "La dirección de correo electrónico es obligatoria.")
+        @NotBlank(
+                message = "La dirección de correo electrónico es obligatoria."
+        )
         @Size(
                 max = UserValidationConstraints.MAX_EMAIL_LENGTH,
-                message = "La dirección de correo electrónico no puede superar los {max} caracteres.")
-        @Email(message = "La dirección de correo electrónico debe tener un formato válido.")
+                message = "La dirección de correo electrónico no puede superar los {max} caracteres."
+        )
+        @Email(
+                message = "La dirección de correo electrónico debe tener un formato válido."
+        )
         String email,
 
         @Schema(
@@ -41,7 +46,9 @@ public record LoginRequest(
                 accessMode = Schema.AccessMode.WRITE_ONLY,
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotBlank(message = "La contraseña es obligatoria.")
+        @NotBlank(
+                message = "La contraseña es obligatoria."
+        )
         String password
 ) {
     public LoginRequest {

@@ -15,16 +15,23 @@ import java.time.Duration;
  * @param accessTokenTtl duración de validez del token de acceso
  */
 @Validated
-@ConfigurationProperties(prefix = "security.jwt")
+@ConfigurationProperties(
+        prefix = "security.jwt"
+)
 public record JwtProperties(
-        @NotBlank(message = "La clave de firma JWT es obligatoria.")
+        @NotBlank(
+                message = "La clave de firma JWT es obligatoria."
+        )
         String signingKey,
 
-        @NotBlank(message = "El emisor JWT es obligatorio.")
+        @NotBlank(
+                message = "El emisor JWT es obligatorio."
+        )
         String issuer,
 
-        @NotNull(message = "La duración de validez del token de acceso es obligatoria.")
+        @NotNull(
+                message = "La duración de validez del token de acceso es obligatoria."
+        )
         Duration accessTokenTtl
 ) {
-
 }

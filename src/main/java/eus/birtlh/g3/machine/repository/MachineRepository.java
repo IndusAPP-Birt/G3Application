@@ -5,6 +5,9 @@ import eus.birtlh.g3.machine.MachineStatus;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
 
 /**
  * Repositorio de máquinas.
@@ -73,4 +76,43 @@ public interface MachineRepository extends JpaRepository<Machine, Long> {
      * @return {@code true} si el número de serie pertenece a otra máquina o {@code false} en caso contrario
      */
     boolean existsBySerialNumberAndIdNot(String serialNumber, Long id);
+
+    /**
+     * Cuenta los preventivos y las incidencias asociados a cada máquina.
+     *
+     * @return una fila por máquina, incluidas las que tienen ambos recuentos a cero, ordenada por ID ascendente
+     */
+    @Query("""
+            select machine.id as machineId,
+                   machine.assetCode as assetCode,
+                   machine.name as machineName,
+                   machine.location as location,
+                   count(distinct preventive.id) as preventiveCount,
+                   count(incident.id) as incidentCount
+            from Machine machine
+            left join PreventivePlanAssignment assignment on assignment.machine = machine
+            left join Preventive preventive on preventive.preventivePlanAssignment = assignment
+            left join Incident incident on incident.preventive = preventive
+            group by machine.id, machine.assetCode, machine.name, machine.location
+            order by machine.id asc
+            """)
+    List<MachineMaintenanceCount> findMaintenanceCountsByMachine();
+
+    /**
+     * Identifica una máquina, su ubicación actual y sus totales históricos de mantenimiento.
+     */
+    interface MachineMaintenanceCount {
+
+        Long getMachineId();
+
+        String getAssetCode();
+
+        String getMachineName();
+
+        String getLocation();
+
+        long getPreventiveCount();
+
+        long getIncidentCount();
+    }
 }

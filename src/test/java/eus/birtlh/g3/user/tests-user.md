@@ -1,6 +1,6 @@
 # Tests del módulo de usuarios
 
-**70 métodos**. Los métodos paramétrizados pueden cubrir varios casos.
+**72 métodos**. Los métodos parametrizados pueden cubrir varios casos.
 
 ## `UserTest` · Entidad
 
@@ -16,6 +16,7 @@
 - `guardarUsuario_rechazaUnCorreoDuplicado`
 - `guardarUsuario_rechazaUnCodigoFuncionalDuplicado`
 - `buscarPorCorreo_encuentraCoincidenciasParcialesSinDistinguirMayusculas`
+- `buscarPorCodigo_devuelveCoincidenciasParcialesPaginadas`
 - `buscarPorEstado_devuelveSoloUsuariosConLaHabilitacionSolicitada`
 - `buscarPorRol_incluyeUsuariosHabilitadosYDeshabilitados`
 - `buscarPaginaDeHabilitadosPorRol_devuelveSoloLosUsuariosQueCumplenAmbosFiltros`
@@ -49,9 +50,9 @@
 
 - `crearUsuario_generaElCodigoFuncionalYGuardaElHashDeLaContrasena`
 - `crearUsuario_rechazaElCorreoDuplicadoSinGuardar`
-- `obtenerUsuarioPorCodigo_admiteElPrefijoEnMinusculas`
+- `buscarUsuariosPorCodigo_recortaElFragmentoYConservaLaPaginacion`
 - `obtenerUsuarioPorId_fallaSiElUsuarioNoExiste`
-- `obtenerUsuarioPorCodigo_fallaSiElUsuarioNoExiste`
+- `buscarUsuariosPorCodigo_devuelveUnaPaginaVaciaSinCoincidencias`
 - `obtenerUsuarioAutenticado_fallaSiElSujetoDelJwtNoIdentificaUnaCuenta`
 - `consultarHabilitadosPorRol_comoAdministrador_admiteCualquierRol`
 - `consultarHabilitadosPorRol_comoInspector_admiteConsultarTecnicos`
@@ -80,9 +81,10 @@
 - `listarUsuarios_rechazaLosParametrosDePaginacionInvalidos`
 - `listarUsuarios_devuelveUnaPaginaVaciaCuandoLaPaginaNoTieneResultados`
 - `consultarUsuarioPorId_devuelveElPerfilSolicitado`
-- `consultarUsuarioPorCodigo_devuelveElPerfilSolicitado`
+- `buscarUsuariosPorCodigo_devuelveLaPaginaSolicitada`
+- `buscarUsuariosPorCodigo_devuelveUnaPaginaVaciaSinCoincidencias`
 - `consultarUsuarioPorId_rechazaUnIdInvalido`
-- `consultarUsuarioPorCodigo_rechazaUnCodigoInvalido`
+- `buscarUsuariosPorCodigo_rechazaUnFragmentoInvalido`
 - `consultarMiPerfil_devuelveElPerfilPropioParaCualquierRolAutenticado`
 - `buscarUsuariosPorCorreo_devuelveCoincidenciasOUnaPaginaVacia`
 - `filtrarUsuariosPorEstado_devuelveSoloElEstadoDeHabilitacionSolicitado`
@@ -96,9 +98,15 @@
 - `rutasDeUsuarios_devuelvenElEstadoYElCuerpoDeErrorEsperados`
 
 Parametrizar las dos últimas pruebas por ruta, rol o caso de error, según corresponda.
+En `GET /api/users/by-code`, comprobar el acceso exclusivo del administrador y el HTTP 400 cuando
+se omite el parámetro `code`, está vacío, solo contiene espacios o supera los 10 caracteres.
+Comprobar también el HTTP 400 con `page=-1`, `size=0` y `size=101`.
 
 ## `UserFlowIntegrationTest` · Recorrido completo
 
 - `administrador_creaConsultaActualizaYRestableceLaContrasenaDeUnUsuario`
 - `iniciarSesion_despuesDeRestablecerLaContrasena_aceptaLaNuevaYRechazaLaAnterior`
 - `iniciarSesion_rechazaUnaCuentaDeshabilitada`
+
+En el recorrido de alta, buscar al usuario por un fragmento y por el código completo con
+`GET /api/users/by-code`. Comprobar que ambas búsquedas devuelven al usuario creado en `data.content`.

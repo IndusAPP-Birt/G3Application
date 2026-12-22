@@ -2,6 +2,26 @@
 
 ## [Unreleased]
 
+## [0.8.0] - 2026-12-22
+
+### Added
+
+- Los administradores pueden consultar las máquinas agrupadas por su ubicación actual y los
+  totales históricos de preventivos e incidencias de cada máquina en `GET /api/dashboard/admin/by-location`.
+- Los administradores pueden consultar los preventivos y las incidencias de una máquina en
+  `GET /api/preventives/by-machine/{machineId}` y `GET /api/incidents/by-machine/{machineId}`.
+  Ambos listados son paginados y se ordenan por ID descendente.
+- Los técnicos pueden filtrar por gravedad sus incidencias asignadas con
+  `GET /api/incidents/me/by-severity`. Los inspectores pueden filtrar las que comunicaron con
+  `GET /api/incidents/reported-by-me/by-severity` y las que tienen a su cargo con
+  `GET /api/incidents/managed-by-me/by-severity`. Las tres rutas usan `severity` y devuelven
+  resultados paginados por ID descendente.
+
+### Fixed
+
+- El bloqueo temporal de inicio de sesión se mantiene hasta su vencimiento aunque termine la
+  ventana de recuento de intentos fallidos.
+
 ## [0.7.0] - 2026-12-21
 
 ### Changed

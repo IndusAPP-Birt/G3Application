@@ -3,12 +3,11 @@ package eus.birtlh.g3.auth.controller;
 import eus.birtlh.g3.auth.dto.AuthResponse;
 import eus.birtlh.g3.auth.dto.LoginRequest;
 import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
-import eus.birtlh.g3.auth.protection.LoginProtectionService;
 import eus.birtlh.g3.auth.service.AuthService;
 import eus.birtlh.g3.common.dto.ApiSuccessResponse;
+import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.headers.Header;
 import io.swagger.v3.oas.annotations.media.Schema;
-import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.security.SecurityRequirements;
@@ -36,20 +35,19 @@ import org.springframework.web.bind.annotation.RestController;
 public class AuthController {
 
     private final AuthService authService;
-    private final LoginProtectionService loginProtectionService;
 
     /**
      * Inicia sesión con correo electrónico y contraseña.
      *
-     * <p>Comprueba el bloqueo por combinación de correo electrónico y dirección IP antes
-     * de autenticar las credenciales.</p>
+     * <p>El servicio comprueba si hay un bloqueo vigente para la combinación de correo electrónico y dirección IP.</p>
      *
      * @param request            correo electrónico y contraseña del usuario
      * @param httpServletRequest petición HTTP de la que se obtiene la dirección IP del cliente
      * @return respuesta HTTP 200 con el token de acceso, su tipo y su validez en segundos
      * @throws LoginTemporarilyBlockedException                             si la combinación de correo electrónico y dirección IP
      *                                                                      está bloqueada
-     * @throws AuthenticationException                                      si se rechazan las credenciales
+     * @throws AuthenticationException                                      si las credenciales no son válidas o la cuenta
+     *                                                                      está deshabilitada
      * @throws org.springframework.security.oauth2.jwt.JwtEncodingException si falla la generación del token
      */
     @Operation(
@@ -73,7 +71,7 @@ public class AuthController {
                     ),
                     @ApiResponse(
                             responseCode = "401",
-                            description = "Credenciales no válidas."
+                            description = "La autenticación se ha rechazado por credenciales no válidas o porque la cuenta está deshabilitada."
                     ),
                     @ApiResponse(
                             responseCode = "429",
@@ -83,6 +81,10 @@ public class AuthController {
                                     description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
                                     schema = @Schema(type = "integer", format = "int64", example = "900")
                             )
+                    ),
+                    @ApiResponse(
+                            responseCode = "500",
+                            description = "No se ha podido generar el token de acceso."
                     )
             }
     )
@@ -94,27 +96,11 @@ public class AuthController {
             HttpServletRequest httpServletRequest
     ) {
         String clientIp = resolveClientIp(httpServletRequest);
+        AuthResponse response = authService.login(request, clientIp);
 
-        loginProtectionService.blockedUntil(request.email(), clientIp)
-                .ifPresent(blockedUntil -> {
-                    throw new LoginTemporarilyBlockedException(blockedUntil);
-                });
-
-        try {
-            AuthResponse authResponse = authService.login(request);
-
-            loginProtectionService.registerSuccess(request.email(), clientIp);
-
-            return ResponseEntity.ok(
-                    ApiSuccessResponse.success(
-                            authResponse,
-                            "Inicio de sesión correcto."
-                    )
-            );
-        } catch (AuthenticationException exception) {
-            loginProtectionService.registerFailure(request.email(), clientIp);
-            throw exception;
-        }
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(response, "Inicio de sesión correcto.")
+        );
     }
 
     /**
@@ -136,7 +122,6 @@ public class AuthController {
             return cloudflareClientIp;
         }
 
-        String remoteAddress = request.getRemoteAddr();
-        return remoteAddress;
+        return request.getRemoteAddr();
     }
 }

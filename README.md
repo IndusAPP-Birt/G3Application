@@ -4,7 +4,7 @@ API REST para la gestión del mantenimiento industrial: planificación de revisi
 
 Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de aplicaciones web** (CFGS DAW, BirtLH).
 
-**Estado:** en desarrollo · **Versión:** `0.7.0`
+**Estado:** en desarrollo · **Versión:** `0.8.0`
 
 ## Funcionalidades
 
@@ -20,6 +20,8 @@ Proyecto del Grupo 3 del módulo **1C - Proyecto intermodular de desarrollo de a
   La actividad semanal de incidencias está disponible en `GET /api/dashboard/admin/incidents/weekly-activity`.
   El tiempo mediano de cierre de incidencias está disponible en `GET /api/dashboard/admin/incidents/closure-time`.
   El recuento de incidencias comunicadas para todas las máquinas está disponible en `GET /api/dashboard/admin/incidents/by-machine`.
+  Los totales históricos de preventivos e incidencias por máquina y ubicación están disponibles en `GET /api/dashboard/admin/by-location`.
+  El detalle paginado de cada máquina se consulta en `GET /api/preventives/by-machine/{machineId}` y `GET /api/incidents/by-machine/{machineId}`.
   La previsión semanal de generación de preventivos está disponible en `GET /api/dashboard/admin/preventives/generation-forecast`.
   La serie de preventivos completados por mes está disponible en `GET /api/dashboard/admin/preventives/completed-by-month`.
   La actividad semanal de preventivos está disponible en `GET /api/dashboard/admin/preventives/weekly-activity`.
@@ -118,7 +120,7 @@ No versionar credenciales, claves ni tokens reales.
 También puede ejecutarse el JAR generado:
 
 ```bash
-java -jar target/g3-0.7.0.jar --spring.profiles.active=dev
+java -jar target/g3-0.8.0.jar --spring.profiles.active=dev
 ```
 
 Desde IntelliJ IDEA, importar `pom.xml`, seleccionar JDK 21 y configurar las variables de entorno de `eus.birtlh.g3.G3Application`. Generar los metadatos de construcción con `./mvnw generate-resources` antes de ejecutar directamente desde el IDE.
@@ -165,8 +167,8 @@ La petición `OPTIONS /api/auth/login` debe devolver un estado `2xx` y la cabece
 Para ejecutar Docker localmente, tras preparar `.env`:
 
 ```bash
-docker build -t g3:0.7.0 .
-docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.7.0
+docker build -t g3:0.8.0 .
+docker run --rm --name g3 -p 8080:8080 -e PORT=8080 -e SPRING_PROFILES_ACTIVE=dev --env-file .env g3:0.8.0
 ```
 
 La construcción Docker omite las pruebas. La infraestructura de testing está preparada, pero las pruebas automatizadas están pendientes de implementación.

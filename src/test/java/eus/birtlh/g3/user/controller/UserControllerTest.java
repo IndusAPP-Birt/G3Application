@@ -227,9 +227,10 @@ class UserControllerTest {
     @ParameterizedTest
     @CsvSource({
             "'', El texto de búsqueda del código funcional es obligatorio.",
+            "'   ', El texto de búsqueda del código funcional es obligatorio.",
             "USR12345678, El texto de búsqueda del código funcional no puede superar los 10 caracteres."
     })
-    @DisplayName("La búsqueda por código rechaza un fragmento vacío o demasiado largo")
+    @DisplayName("La búsqueda por código rechaza un fragmento en blanco o demasiado largo")
     void buscarUsuariosPorCodigo_rechazaUnFragmentoInvalido(String codigo, String mensaje) throws Exception {
         mockMvc.perform(como(get(USERS + "/by-code").param("code", codigo), ROLE_ADMINISTRATOR))
                 .andExpect(status().isBadRequest())
@@ -456,6 +457,12 @@ class UserControllerTest {
                 error("Página inválida en búsqueda por código",
                         get(USERS + "/by-code").param("code", "0001").param("page", "-1"), 400,
                         "La solicitud contiene parámetros inválidos.", "page"),
+                error("Tamaño inferior al mínimo en búsqueda por código",
+                        get(USERS + "/by-code").param("code", "0001").param("size", "0"), 400,
+                        "La solicitud contiene parámetros inválidos.", "size"),
+                error("Tamaño superior al máximo en búsqueda por código",
+                        get(USERS + "/by-code").param("code", "0001").param("size", "101"), 400,
+                        "La solicitud contiene parámetros inválidos.", "size"),
                 error("Estado inválido", get(USERS + "/by-status").param("enabled", "desconocido"), 400,
                         "El parámetro 'enabled' tiene un formato inválido.", null),
                 error("Rol inválido", get(USERS + "/by-role").param("role", "ROLE_DESCONOCIDO"), 400,

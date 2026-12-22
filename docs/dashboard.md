@@ -7,6 +7,7 @@ Todos son `GET` y requieren un JWT válido. Las rutas bajo `/api/dashboard/admin
 | Ruta | Qué devuelve |
 |---|---|
 | `/api/dashboard/admin` | Pendientes de atención, desgloses por estado y gravedad, y carga de trabajo por persona. |
+| `/api/dashboard/admin/by-location` | Máquinas agrupadas por su ubicación actual, con los totales históricos de preventivos e incidencias por máquina. |
 | `/api/dashboard/me` | Mi trabajo. Recuentos de preventivos e incidencias para el inspector o de incidencias asignadas para el técnico. |
 | `/api/dashboard/admin/incidents/closed-by-month` | Incidencias cerradas por mes en los últimos 12 meses, incluido el actual. |
 | `/api/dashboard/admin/incidents/weekly-activity` | Incidencias comunicadas y cerradas en la semana laboral actual o en el rango solicitado. |
@@ -124,6 +125,48 @@ Se incluyen todas las máquinas del inventario. La lista se ordena de mayor a me
 }
 ```
 
+### Máquinas por ubicación
+
+Se incluyen todas las máquinas, aunque tengan ambos recuentos a cero. La respuesta
+cuenta los preventivos generados y las incidencias comunicadas en cualquier fecha y estado.
+Si se cambia la ubicación de una máquina, la consulta muestra su historial en la nueva ubicación.
+
+Los grupos se ordenan por ubicación y las máquinas de cada grupo por código patrimonial.
+Las máquinas con ubicación nula, vacía o en blanco aparecen en un único grupo al final,
+con `location: null`.
+
+```json
+[
+  {
+    "location": "Nave 1",
+    "machines": [
+      {"id": 12, "assetCode": "BOM-001", "name": "Bomba hidráulica", "preventiveCount": 8, "incidentCount": 3}
+    ]
+  },
+  {
+    "location": null,
+    "machines": [
+      {"id": 21, "assetCode": "MOT-004", "name": "Motor de reserva", "preventiveCount": 0, "incidentCount": 0}
+    ]
+  }
+]
+```
+
+#### Detalle por máquina
+
+Las dos consultas de detalle requieren el rol de administrador. Usan el `id` de la
+máquina devuelto en el resumen.
+
+| Ruta | Qué devuelve |
+|---|---|
+| `GET /api/preventives/by-machine/{machineId}` | Preventivos generados para la máquina. |
+| `GET /api/incidents/by-machine/{machineId}` | Incidencias comunicadas en los preventivos de la máquina. |
+
+Las páginas se ordenan por ID descendente. `page` empieza en 0 y `size` admite
+valores entre 1 y 100. Por defecto se devuelve la primera página con hasta 20
+resultados. Sin coincidencias, la API devuelve `200` con una página vacía.
+El `totalElements` de cada listado corresponde a su recuento en el resumen.
+
 ### Previsión de generación de preventivos
 
 `eligibleFrom` es el vencimiento menos los días de aviso. La previsión usa el próximo vencimiento de cada asignación activa con plan y máquina activos. `eligibleNow` incluye las que ya pueden generar su próximo preventivo, incluidas las de hoy. `upcoming` abarca de mañana a `to`, incluido. Ambas listas se ordenan por fecha de elegibilidad.
@@ -180,4 +223,4 @@ Completar un preventivo el día de su vencimiento o antes cuenta como hacerlo a 
 
 ## Pendiente de implementar
 
-Integrar las vistas de administración, cumplimiento preventivo y Mi trabajo en la interfaz.
+Integrar las vistas de administración, máquinas por ubicación, cumplimiento preventivo y Mi trabajo en la interfaz.

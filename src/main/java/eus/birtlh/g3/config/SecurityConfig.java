@@ -99,6 +99,7 @@ public class SecurityConfig {
                         .requestMatchers(HttpMethod.POST, "/api/auth/login").permitAll()
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/me").hasAnyAuthority("ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/by-location").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/incidents/closed-by-month").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/incidents/weekly-activity").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/dashboard/admin/preventives/generation-forecast").hasAuthority("ROLE_ADMINISTRATOR")
@@ -123,6 +124,11 @@ public class SecurityConfig {
                         ).hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/statuses").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/by-code").hasAuthority("ROLE_ADMINISTRATOR")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/preventives/by-machine/*",
+                                "/api/incidents/by-machine/*"
+                        ).hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/{preventiveId:[+-]?[0-9]+}/incidents").hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives", "/api/preventives/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/generate").hasAuthority("ROLE_ADMINISTRATOR")
@@ -134,16 +140,19 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/incidents/me",
                                 "/api/incidents/me/by-code",
-                                "/api/incidents/me/by-status"
+                                "/api/incidents/me/by-status",
+                                "/api/incidents/me/by-severity"
                         ).hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/incidents/reported-by-me",
                                 "/api/incidents/reported-by-me/by-code",
                                 "/api/incidents/reported-by-me/by-status",
+                                "/api/incidents/reported-by-me/by-severity",
                                 "/api/incidents/managed-by-me",
                                 "/api/incidents/managed-by-me/by-code",
-                                "/api/incidents/managed-by-me/by-status"
+                                "/api/incidents/managed-by-me/by-status",
+                                "/api/incidents/managed-by-me/by-severity"
                         ).hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-reporter/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-technician/**").hasAuthority("ROLE_ADMINISTRATOR")

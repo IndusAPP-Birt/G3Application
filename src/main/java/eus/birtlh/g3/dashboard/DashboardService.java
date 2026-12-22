@@ -5,6 +5,7 @@ import eus.birtlh.g3.dashboard.exception.InvalidDashboardDateRangeException;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.IncidentStatus;
 import eus.birtlh.g3.incident.repository.IncidentRepository;
+import eus.birtlh.g3.machine.repository.MachineRepository;
 import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import eus.birtlh.g3.preventive.repository.PreventivePlanAssignmentRepository;
@@ -23,10 +24,7 @@ import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.time.*;
 import java.time.temporal.TemporalAdjusters;
-import java.util.ArrayList;
-import java.util.Comparator;
-import java.util.EnumSet;
-import java.util.List;
+import java.util.*;
 import java.util.function.BiFunction;
 import java.util.function.ToLongBiFunction;
 
@@ -42,6 +40,7 @@ public class DashboardService {
     private final PreventiveRepository preventiveRepository;
     private final IncidentRepository incidentRepository;
     private final PreventivePlanAssignmentRepository preventivePlanAssignmentRepository;
+    private final MachineRepository machineRepository;
 
     @Value("${preventive.generation.zone}")
     private String preventiveZone;
@@ -274,6 +273,47 @@ public class DashboardService {
         );
 
         return new WeeklyIncidentActivityResponse(period.from(), period.to(), reportedCount, closedCount);
+    }
+
+    /**
+     * Agrupa todas las máquinas por su ubicación actual y ordena cada grupo por código patrimonial.
+     *
+     * @return grupos ordenados por ubicación con los totales históricos de cada máquina.
+     *         El grupo sin ubicación se representa con {@code null} y aparece al final.
+     */
+    @Transactional(readOnly = true)
+    public List<LocationMachinesResponse> getMachinesByLocation() {
+        Map<String, List<MachineMaintenanceSummaryResponse>> machinesByLocation =
+                new TreeMap<>(Comparator.nullsLast(Comparator.naturalOrder()));
+
+        for (var row : machineRepository.findMaintenanceCountsByMachine()) {
+            String location = row.getLocation();
+
+            if (location == null || location.isBlank()) {
+                location = null;
+            } else {
+                location = location.strip();
+            }
+
+            var machine = new MachineMaintenanceSummaryResponse(
+                    row.getMachineId(),
+                    row.getAssetCode(),
+                    row.getMachineName(),
+                    row.getPreventiveCount(),
+                    row.getIncidentCount()
+            );
+
+            machinesByLocation.computeIfAbsent(location, key -> new ArrayList<>()).add(machine);
+        }
+
+        return machinesByLocation.entrySet().stream()
+                .map(entry -> new LocationMachinesResponse(
+                        entry.getKey(),
+                        entry.getValue().stream()
+                                .sorted(Comparator.comparing(MachineMaintenanceSummaryResponse::assetCode))
+                                .toList()
+                ))
+                .toList();
     }
 
     /**

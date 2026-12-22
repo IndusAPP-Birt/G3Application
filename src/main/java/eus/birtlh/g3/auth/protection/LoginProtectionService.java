@@ -38,11 +38,7 @@ public class LoginProtectionService {
                 loginAttemptKey(email, ipAddress)
         );
 
-        if (
-                attempt == null
-                        || attempt.blockedUntil() == null
-                        || !attempt.blockedUntil().isAfter(Instant.now())
-        ) {
+        if (attempt == null || !attempt.isBlockedAt(Instant.now())) {
             return Optional.empty();
         }
 
@@ -67,7 +63,8 @@ public class LoginProtectionService {
      * Registra un intento fallido y activa el bloqueo si se alcanza el límite configurado.
      *
      * <p>El recuento se actualiza de forma atómica por combinación de correo electrónico y
-     * dirección IP. Cuando se activa un nuevo bloqueo, publica su evento.</p>
+     * dirección IP. Conserva el bloqueo vigente aunque haya vencido la ventana de recuento.
+     * Cuando se activa un nuevo bloqueo, publica su evento.</p>
      *
      * @param email     correo electrónico recibido en el inicio de sesión
      * @param ipAddress dirección IP del cliente
@@ -78,9 +75,9 @@ public class LoginProtectionService {
         AtomicReference<LoginTemporarilyBlockedEvent> blockedEvent = new AtomicReference<>();
 
         loginAttemptsCache.asMap().compute(key, (ignored, currentAttempt) -> {
-            boolean wasBlocked = currentAttempt != null
-                    && currentAttempt.blockedUntil() != null
-                    && currentAttempt.blockedUntil().isAfter(now);
+            if (currentAttempt != null && currentAttempt.isBlockedAt(now)) {
+                return currentAttempt;
+            }
 
             LoginAttempt updatedAttempt;
 
@@ -91,14 +88,9 @@ public class LoginProtectionService {
                                     properties.failureWindow()
                             )
                     )
-                            || (
-                            currentAttempt.blockedUntil() != null
-                                    && !currentAttempt.blockedUntil().isAfter(now)
-                    )
+                            || currentAttempt.blockedUntil() != null
             ) {
                 updatedAttempt = failedAttempt(1, now, now);
-            } else if (wasBlocked) {
-                updatedAttempt = currentAttempt;
             } else {
                 updatedAttempt = failedAttempt(
                         currentAttempt.failedAttempts() + 1,
@@ -107,7 +99,7 @@ public class LoginProtectionService {
                 );
             }
 
-            if (!wasBlocked && updatedAttempt.blockedUntil() != null) {
+            if (updatedAttempt.blockedUntil() != null) {
                 blockedEvent.set(
                         new LoginTemporarilyBlockedEvent(
                                 key.email(),

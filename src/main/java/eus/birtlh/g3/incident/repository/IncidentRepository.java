@@ -60,6 +60,15 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findAllByPreventiveId(Long preventiveId, Pageable pageable);
 
     /**
+     * Busca las incidencias comunicadas en los preventivos de una máquina.
+     *
+     * @param machineId ID de la máquina con la que filtrar
+     * @param pageable  configuración de página, tamaño y orden solicitados
+     * @return página de incidencias de la máquina, que puede estar vacía
+     */
+    Page<Incident> findByPreventivePreventivePlanAssignmentMachineId(Long machineId, Pageable pageable);
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico de mantenimiento.
      *
      * @param technicianEmail correo electrónico del técnico asignado
@@ -79,6 +88,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByAssignedTechnicianEmailAndStatus(
             String technicianEmail,
             IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
+     * Busca las incidencias asignadas al técnico indicado con el nivel de gravedad solicitado.
+     *
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param severity        nivel de gravedad por el que filtrar
+     * @param pageable        configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByAssignedTechnicianEmailAndSeverity(
+            String technicianEmail,
+            IncidentSeverity severity,
             Pageable pageable
     );
 
@@ -165,6 +188,21 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     );
 
     /**
+     * Busca las incidencias que comunicó el inspector indicado con el nivel de gravedad solicitado,
+     * incluidas las transferidas a otro responsable.
+     *
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param severity       nivel de gravedad por el que filtrar
+     * @param pageable       configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByReportedByInspectorEmailAndSeverity(
+            String inspectorEmail,
+            IncidentSeverity severity,
+            Pageable pageable
+    );
+
+    /**
      * Busca incidencias comunicadas por el inspector indicado cuyo código funcional contiene
      * el texto de búsqueda, sin distinguir entre mayúsculas y minúsculas.
      *
@@ -199,6 +237,20 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
     Page<Incident> findByResponsibleInspectorEmailAndStatus(
             String responsibleInspectorEmail,
             IncidentStatus status,
+            Pageable pageable
+    );
+
+    /**
+     * Busca las incidencias a cargo del inspector responsable vigente con el nivel de gravedad solicitado.
+     *
+     * @param responsibleInspectorEmail correo electrónico del inspector responsable vigente
+     * @param severity                  nivel de gravedad por el que filtrar
+     * @param pageable                  configuración de página, tamaño y orden solicitados
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    Page<Incident> findByResponsibleInspectorEmailAndSeverity(
+            String responsibleInspectorEmail,
+            IncidentSeverity severity,
             Pageable pageable
     );
 
