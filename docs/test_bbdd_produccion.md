@@ -43,23 +43,29 @@ la misma versión principal que el servidor o posterior.
 ```bash
 brew install libpq
 G3_NEON_SCHEMA_FILE=$(mktemp -t g3-neon-schema)
-PGSSLMODE=require "$(brew --prefix libpq)/bin/pg_dump" \
-  -h 'HOST' -U 'USUARIO' -d 'BASE_DE_DATOS' -W \
-  --schema=public --schema-only --no-owner --no-privileges --file="$G3_NEON_SCHEMA_FILE"
-printf '%s\n' "$G3_NEON_SCHEMA_FILE"
+PGSSLMODE=require PGCHANNELBINDING=require "$(brew --prefix libpq)/bin/pg_dump" \
+  -h 'HOST_DIRECTO_DE_NEON' \
+  -p 5432 -U 'USUARIO' -d 'neondb' -W \
+  --schema=public --schema-only --no-owner --no-privileges \
+  --file="$G3_NEON_SCHEMA_FILE"
+wc -c "$G3_NEON_SCHEMA_FILE"
 ```
 
-En `HOST` va el nombre del servidor sin `jdbc:postgresql://`. Si la conexión usa
-otro esquema, sustituir `public` por el que corresponda. Si solo se dispone del
-árbol de tablas de IntelliJ, también se pueden comparar las columnas desde ahí.
+En `HOST_DIRECTO_DE_NEON` va solo el nombre del servidor, sin `-pooler`. El
+puerto, la base y las opciones TLS se pasan por separado. `pg_dump` debe terminar
+sin errores y `wc -c` debe mostrar un tamaño mayor que cero. Si la conexión usa
+otro esquema, sustituir `public` por el que corresponda.
+[Neon · Compatibilidad con PostgreSQL](https://neon.com/docs/reference/compatibility) · [PostgreSQL · Variables de conexión](https://www.postgresql.org/docs/17/libpq-envars.html)
 
-| Tabla | Comprobación realizada | Pendiente |
-|---|---|---|
-| `incidents` | Las 17 columnas de Neon coinciden por nombre con `Incident`. | Tipos y restricciones. |
-| `incident_actions` | Neon tiene `performed_by_technician_id`. La entidad actual espera `recorded_by_id` y `action_type`. | Confirmar los tipos, la clave foránea del autor y los prefijos de los registros existentes. |
-| `users`, `machines`, `preventive_plans`, `preventive_plan_assignments`, `preventives` | Pendientes de comparar. | Revisar el esquema completo. |
+La exportación de `neondb.public` se comparó con las siete entidades de G3.
 
-Esta consulta de solo lectura cuenta los códigos de cada prefijo en el historial existente.
+| Tablas | Resultado |
+|---|---|
+| `users`, `machines`, `preventive_plans`, `preventive_plan_assignments`, `preventives`, `incidents` | Coinciden las columnas, tipos, nulabilidad, claves foráneas e índices que declara el código. |
+| `incident_actions` | Hay que renombrar `performed_by_technician_id` a `recorded_by_id` y añadir `action_type`. La columna del autor ya es de tipo `bigint`, es obligatoria y referencia a `users(id)`. |
+
+Antes de migrar, queda comprobar qué prefijos hay en las filas existentes. Esta
+consulta de solo lectura cuenta los códigos por prefijo.
 
 ```sql
 SELECT left(incident_action_code, 3) AS prefijo, count(*) AS total
@@ -68,8 +74,9 @@ GROUP BY left(incident_action_code, 3)
 ORDER BY prefijo;
 ```
 
-Registrar las diferencias confirmadas en esta guía. La exportación del esquema
-se utiliza para la comparación local.
+Los códigos `ACT` corresponden a `WORK_PERFORMED` y los `REJ` a
+`RESOLUTION_REJECTED`. Si la consulta devuelve otros prefijos, revisar esas filas
+antes de aplicar `NOT NULL` a `action_type`.
 
 ## 3. Preparar el perfil PostgreSQL y limitar los accesos
 
