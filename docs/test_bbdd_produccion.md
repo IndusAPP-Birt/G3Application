@@ -64,8 +64,8 @@ La exportación de `neondb.public` se comparó con las siete entidades de G3.
 | `users`, `machines`, `preventive_plans`, `preventive_plan_assignments`, `preventives`, `incidents` | Coinciden las columnas, tipos, nulabilidad, claves foráneas e índices que declara el código. |
 | `incident_actions` | Hay que renombrar `performed_by_technician_id` a `recorded_by_id` y añadir `action_type`. La columna del autor ya es de tipo `bigint`, es obligatoria y referencia a `users(id)`. |
 
-Antes de migrar, queda comprobar qué prefijos hay en las filas existentes. Esta
-consulta de solo lectura cuenta los códigos por prefijo.
+Antes de migrar se comprobó que `incident_actions` estaba vacía. Esta consulta
+de solo lectura devolvió cero filas.
 
 ```sql
 SELECT left(incident_action_code, 3) AS prefijo, count(*) AS total
@@ -161,12 +161,24 @@ la migración solo se activa en el entorno elegido.
    que Hibernate valida y que se conservan los autores y el historial de incidencias.
    Repetir el arranque para comprobar que la migración ya aplicada se omite.
 
-**Tercer commit.** Después del ensayo, añadir solo la configuración y las migraciones
-revisadas. El commit guarda el SQL. La aplicación en Neon es un paso de despliegue.
+### Resultado del ensayo local
+
+Se importó el esquema de Neon en PostgreSQL 18 local y se arrancó el perfil
+`prod` contra la copia. Flyway registró el baseline `0` y aplicó
+[`V1__adaptar_historial_de_incidencias.sql`](../src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql).
+Hibernate validó el esquema. Tras reiniciar con `SPRING_FLYWAY_BASELINE_ON_MIGRATE=false`,
+el historial conservó esas dos entradas con éxito.
+
+El estado de salud de la copia mostró `db: UP` y `mail: DOWN`. El indicador
+SMTP provocó el HTTP `503` del ensayo. La suite local pasó con **1.306 casos**,
+sin fallos, errores ni omisiones.
+
+**Tercer commit.** La configuración de Flyway y la migración quedaron en `d2ba9f8`.
 
 ```bash
-git add pom.xml src/main/resources/application.properties src/main/resources/db/migration/ docs/test_bbdd_produccion.md
-git commit -m "feat(db): migrar el esquema existente de PostgreSQL con Flyway"
+git add pom.xml src/main/resources/application.properties \
+  src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql
+git commit -m "feat(db): migrar el historial de incidencias con Flyway"
 ```
 
 ## 5. Verificar el arranque y preparar el despliegue
@@ -190,3 +202,20 @@ para modificar el esquema. La aplicación puede usar un usuario distinto para
 su funcionamiento normal. Si se migra fuera de Spring Boot, arrancar en producción
 con `validate` y Flyway desactivado. Si se decide migrar al arrancar, habilitar
 Flyway de forma explícita en ese entorno.
+
+### Resultado de la prueba contra Neon
+
+El 22 de diciembre de 2026 se ejecutó G3 desde el Mac con el perfil `prod`
+y conexión directa a `neondb`. La prueba usó `SERVER_ADDRESS=127.0.0.1`,
+`SERVER_PORT=8081`, `PREVENTIVE_GENERATION_CRON=-` y
+`MANAGEMENT_HEALTH_MAIL_ENABLED=false`. Flyway registró el baseline `0`
+y aplicó `V1`. La consulta a `public.flyway_schema_history` confirmó ambas
+entradas con éxito y `GET /actuator/health` devolvió HTTP `200` con estado `UP`.
+
+El siguiente arranque contra Neon tuvo éxito con
+`SPRING_FLYWAY_BASELINE_ON_MIGRATE=false`. Si se arranca desde otra terminal,
+volver a definir la URL JDBC y cargar la contraseña antes de ejecutar Maven.
+Durante el ensayo, el error de Flyway `Driver has not been set` se resolvió
+volviendo a definir las variables de conexión en la terminal.
+
+Queda pendiente el despliegue de la aplicación en su entorno de producción.
