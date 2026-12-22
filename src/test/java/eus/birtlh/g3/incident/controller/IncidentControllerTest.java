@@ -412,6 +412,9 @@ class IncidentControllerTest {
                 consulta("/me/by-status?status=IN_PROGRESS", ROLE_MAINTENANCE_TECHNICIAN,
                         (s, p, t, v) -> when(s.getAssignedIncidentsByStatus(p, t, CORREO, IncidentStatus.IN_PROGRESS))
                                 .thenReturn(pagina(p, t, INCIDENCIA, v))),
+                consulta("/me/by-severity?severity=HIGH", ROLE_MAINTENANCE_TECHNICIAN,
+                        (s, p, t, v) -> when(s.getAssignedIncidentsBySeverity(p, t, CORREO, IncidentSeverity.HIGH))
+                                .thenReturn(pagina(p, t, INCIDENCIA, v))),
                 consulta("/reported-by-me", ROLE_INSPECTOR,
                         (s, p, t, v) -> when(s.getIncidentsByReportedByInspectorEmail(p, t, CORREO, null))
                                 .thenReturn(pagina(p, t, INCIDENCIA, v))),
@@ -421,6 +424,9 @@ class IncidentControllerTest {
                 consulta("/reported-by-me/by-status?status=IN_PROGRESS", ROLE_INSPECTOR,
                         (s, p, t, v) -> when(s.getReportedIncidentsByStatus(p, t, CORREO, IncidentStatus.IN_PROGRESS))
                                 .thenReturn(pagina(p, t, INCIDENCIA, v))),
+                consulta("/reported-by-me/by-severity?severity=HIGH", ROLE_INSPECTOR,
+                        (s, p, t, v) -> when(s.getReportedIncidentsBySeverity(p, t, CORREO, IncidentSeverity.HIGH))
+                                .thenReturn(pagina(p, t, INCIDENCIA, v))),
                 consulta("/managed-by-me", ROLE_INSPECTOR,
                         (s, p, t, v) -> when(s.getIncidentsByResponsibleInspectorEmail(p, t, CORREO))
                                 .thenReturn(pagina(p, t, INCIDENCIA, v))),
@@ -429,6 +435,9 @@ class IncidentControllerTest {
                                 .thenReturn(pagina(p, t, INCIDENCIA, v))),
                 consulta("/managed-by-me/by-status?status=IN_PROGRESS", ROLE_INSPECTOR,
                         (s, p, t, v) -> when(s.getManagedIncidentsByStatus(p, t, CORREO, IncidentStatus.IN_PROGRESS))
+                                .thenReturn(pagina(p, t, INCIDENCIA, v))),
+                consulta("/managed-by-me/by-severity?severity=HIGH", ROLE_INSPECTOR,
+                        (s, p, t, v) -> when(s.getManagedIncidentsBySeverity(p, t, CORREO, IncidentSeverity.HIGH))
                                 .thenReturn(pagina(p, t, INCIDENCIA, v)))
         );
     }

@@ -29,13 +29,14 @@
 - `listarPorPreventivo_devuelveSoloLasIncidenciasVinculadas`
 - `listarPorTecnicoOComunicador_devuelveSoloLasIncidenciasDeLaPersonaIndicada`
 - `filtrarPorEstadoOGravedad_devuelveSoloLasIncidenciasQueCumplenElCriterio`
-- `consultarAsignadasAlTecnico_aplicaElCodigoOElEstadoAntesDePaginar`
+- `consultarAsignadasAlTecnico_aplicaElFiltroAntesDePaginar`
 - `consultarComunicadasPorElInspector_incluyeLasTransferidasYAplicaElFiltroElegido`
 - `consultarACargoDelInspector_usaElResponsableVigenteYAplicaElFiltroElegido`
 - `contarIncidenciasPendientesDeActuacionTrasRechazo_usaElTecnicoElEstadoYLaFechaDelRechazo`
 
 Para los listados personales, parametrizar los casos de listado sin filtro, búsqueda por código y
-filtro por estado. Incluir incidencias de otra persona y coincidencias que queden fuera del filtro.
+filtros por estado y gravedad. En el filtro por gravedad, excluir del contenido y del total las
+incidencias ajenas con la misma gravedad y las propias con otra gravedad.
 En el recuento tras un rechazo, incluir trabajo anterior, del mismo instante y posterior al rechazo.
 
 ### `IncidentActionRepositoryTest`
@@ -152,6 +153,8 @@ técnico anterior. La visibilidad depende de la asignación vigente.
 
 En las pruebas de lectura de detalle, cubrir administrador, comunicador original, inspector
 responsable y técnico asignado. Usar cuentas sin relación para comprobar el rechazo de la consulta.
+En los listados personales, comprobar que los filtros por código, estado y gravedad usan el correo
+del usuario, mantienen el orden por ID descendente y conservan los metadatos de paginación.
 En la búsqueda paginada de actuaciones, la falta de coincidencias visibles produce una página
 vacía. Comprobar el orden descendente solicitado y los metadatos de la página devuelta por
 el repositorio. Para asignación y traspaso, comprobar el responsable o técnico nuevo, el actor
@@ -178,9 +181,11 @@ del cambio y si corresponde publicar el evento.
 - `rutasDeIncidencias_devuelvenElEstadoYElCuerpoDeErrorEsperados`
 
 Parametrizar por ruta y rol, incluido el acceso sin JWT o con JWT inválido. El listado y los
-filtros generales son de administrador. `/me` y sus filtros son del técnico. `/reported-by-me`
-y `/managed-by-me` y sus filtros son del inspector. Los catálogos, el detalle y las consultas de
-actuaciones admiten los tres roles autenticados. Las operaciones de gestión se prueban con el rol
+filtros generales son de administrador. `/me` y sus filtros por código, estado y gravedad son
+del técnico. `/reported-by-me` y `/managed-by-me` tienen esos mismos filtros y son del inspector.
+Comprobar el HTTP 400 si falta `severity` o su valor es desconocido en cualquiera de las tres rutas.
+Los catálogos, el detalle y las consultas de actuaciones admiten los tres roles autenticados.
+Las operaciones de gestión se prueban con el rol
 correspondiente a cada ruta. En la búsqueda de actuaciones, comprobar HTTP 200 para páginas sin
 coincidencias. Cubrir HTTP 400 para validación, usuario destinatario inválido o falta de la actuación
 requerida, HTTP 403 para permisos sobre la incidencia, HTTP 404 para recursos inexistentes y
@@ -215,3 +220,6 @@ vuelve a `IN_PROGRESS`, se limpia `resolvedAt` y el historial conserva el rechaz
 nueva resolución. Fijar instantes de prueba para distinguir actuaciones anteriores y posteriores
 sin depender de esperas. Para la búsqueda por rol, cubrir códigos completos y parciales, páginas
 con coincidencias y una búsqueda que solo coincida con entradas de incidencias ajenas.
+En los listados por gravedad, comprobar el alcance del inspector tras un traspaso y el del técnico
+tras una reasignación. Verificar los ID devueltos y que el total excluye las incidencias de otra
+gravedad.

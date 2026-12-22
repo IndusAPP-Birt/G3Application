@@ -140,16 +140,19 @@ public class SecurityConfig {
                                 HttpMethod.GET,
                                 "/api/incidents/me",
                                 "/api/incidents/me/by-code",
-                                "/api/incidents/me/by-status"
+                                "/api/incidents/me/by-status",
+                                "/api/incidents/me/by-severity"
                         ).hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(
                                 HttpMethod.GET,
                                 "/api/incidents/reported-by-me",
                                 "/api/incidents/reported-by-me/by-code",
                                 "/api/incidents/reported-by-me/by-status",
+                                "/api/incidents/reported-by-me/by-severity",
                                 "/api/incidents/managed-by-me",
                                 "/api/incidents/managed-by-me/by-code",
-                                "/api/incidents/managed-by-me/by-status"
+                                "/api/incidents/managed-by-me/by-status",
+                                "/api/incidents/managed-by-me/by-severity"
                         ).hasAuthority("ROLE_INSPECTOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-reporter/**").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/incidents/by-technician/**").hasAuthority("ROLE_ADMINISTRATOR")

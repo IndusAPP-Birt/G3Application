@@ -653,6 +653,66 @@ public class IncidentController {
     }
 
     /**
+     * Filtra por gravedad las incidencias asignadas al técnico autenticado.
+     *
+     * @param severity nivel de gravedad por el que filtrar
+     * @param page     Número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
+     * @param jwt      token cuyo sujeto identifica al técnico autenticado
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
+     */
+    @Operation(
+            summary = "Filtra mis incidencias asignadas por gravedad",
+            description = """
+                    Devuelve las incidencias asignadas al técnico de mantenimiento autenticado con el nivel de gravedad indicado.
+                    Los resultados se ordenan por ID descendente.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Falta indicar la gravedad, su valor no es válido o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de técnico de mantenimiento."
+            )
+    })
+    @GetMapping("/me/by-severity")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findMyAssignedIncidentsBySeverity(
+            @Parameter(description = "Nivel de gravedad por el que filtrar.", example = "HIGH")
+            @RequestParam("severity") IncidentSeverity severity,
+
+            @Parameter(description = "Número de página. La primera página es la 0.", example = "0")
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(description = "Número de incidencias por página.", example = "20")
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
+
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getAssignedIncidentsBySeverity(page, size, jwt.getSubject(), severity),
+                        "Incidencias obtenidas correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
      * @param page         número de página. La primera página es la 0.
@@ -971,6 +1031,67 @@ public class IncidentController {
     }
 
     /**
+     * Filtra por gravedad las incidencias que comunicó el inspector autenticado.
+     *
+     * @param severity nivel de gravedad por el que filtrar
+     * @param page     Número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
+     * @param jwt      token cuyo sujeto identifica al inspector autenticado
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
+     */
+    @Operation(
+            summary = "Filtra las incidencias que comuniqué por gravedad",
+            description = """
+                    Devuelve las incidencias que comunicó el inspector autenticado con el nivel de gravedad indicado,
+                    incluidas las transferidas a otro responsable.
+                    Los resultados se ordenan por ID descendente.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Falta indicar la gravedad, su valor no es válido o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
+    @GetMapping("/reported-by-me/by-severity")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findMyReportedIncidentsBySeverity(
+            @Parameter(description = "Nivel de gravedad por el que filtrar.", example = "HIGH")
+            @RequestParam("severity") IncidentSeverity severity,
+
+            @Parameter(description = "Número de página. La primera página es la 0.", example = "0")
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(description = "Número de incidencias por página.", example = "20")
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
+
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getReportedIncidentsBySeverity(page, size, jwt.getSubject(), severity),
+                        "Incidencias obtenidas correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene una página de incidencias a cargo del inspector autenticado.
      *
      * @param page   Número de página. La primera página es la 0.
@@ -1196,6 +1317,66 @@ public class IncidentController {
                         incidentService.getManagedIncidentsByStatus(
                                 page, size, jwt.getSubject(), status
                         ),
+                        "Incidencias obtenidas correctamente."
+                )
+        );
+    }
+
+    /**
+     * Filtra por gravedad las incidencias a cargo del inspector autenticado.
+     *
+     * @param severity nivel de gravedad por el que filtrar
+     * @param page     Número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
+     * @param jwt      token cuyo sujeto identifica al inspector autenticado
+     * @return respuesta HTTP 200 con una página de incidencias coincidentes, que puede estar vacía
+     */
+    @Operation(
+            summary = "Filtra las incidencias a mi cargo por gravedad",
+            description = """
+                    Devuelve las incidencias de las que es responsable el inspector autenticado con el nivel de gravedad indicado.
+                    Los resultados se ordenan por ID descendente.
+                    """
+    )
+    @ApiResponses(value = {
+            @ApiResponse(
+                    responseCode = "200",
+                    description = "Devuelve una página de incidencias, que puede estar vacía."
+            ),
+            @ApiResponse(
+                    responseCode = "400",
+                    description = "Falta indicar la gravedad, su valor no es válido o los parámetros de paginación no son válidos."
+            ),
+            @ApiResponse(
+                    responseCode = "401",
+                    description = "No se ha proporcionado un JWT válido."
+            ),
+            @ApiResponse(
+                    responseCode = "403",
+                    description = "La operación requiere el rol de inspector."
+            )
+    })
+    @GetMapping("/managed-by-me/by-severity")
+    public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findMyManagedIncidentsBySeverity(
+            @Parameter(description = "Nivel de gravedad por el que filtrar.", example = "HIGH")
+            @RequestParam("severity") IncidentSeverity severity,
+
+            @Parameter(description = "Número de página. La primera página es la 0.", example = "0")
+            @RequestParam(name = "page", defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE, message = "La página debe ser {value} o mayor.")
+            int page,
+
+            @Parameter(description = "Número de incidencias por página.", example = "20")
+            @RequestParam(name = "size", defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @Min(value = PaginationConstants.MIN_PAGE_SIZE, message = "El tamaño de página debe ser {value} o mayor.")
+            @Max(value = PaginationConstants.MAX_PAGE_SIZE, message = "El tamaño de página no puede superar {value}.")
+            int size,
+
+            @AuthenticationPrincipal Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        incidentService.getManagedIncidentsBySeverity(page, size, jwt.getSubject(), severity),
                         "Incidencias obtenidas correctamente."
                 )
         );

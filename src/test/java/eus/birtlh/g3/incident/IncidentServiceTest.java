@@ -301,6 +301,7 @@ class IncidentServiceTest {
         String fragmento = "inc000";
         String entrada = " " + fragmento + " ";
         IncidentStatus estado = IncidentStatus.IN_PROGRESS;
+        IncidentSeverity gravedad = IncidentSeverity.HIGH;
 
         if (ambito == AmbitoPersonal.ASIGNADAS) {
             String correo = Persona.TECNICO.correo;
@@ -308,27 +309,33 @@ class IncidentServiceTest {
             when(incidentRepository.findByAssignedTechnicianEmailAndIncidentCodeContainingIgnoreCase(correo, fragmento, SOLICITUD))
                     .thenReturn(resultados);
             when(incidentRepository.findByAssignedTechnicianEmailAndStatus(correo, estado, SOLICITUD)).thenReturn(resultados);
+            when(incidentRepository.findByAssignedTechnicianEmailAndSeverity(correo, gravedad, SOLICITUD)).thenReturn(resultados);
             comprobarPaginaDeIncidencias(service.getIncidentsByAssignedTechnicianEmail(PAGINA, TAMANO, correo, null));
             comprobarPaginaDeIncidencias(service.getIncidentsByAssignedTechnicianEmail(PAGINA, TAMANO, correo, entrada));
             comprobarPaginaDeIncidencias(service.getAssignedIncidentsByStatus(PAGINA, TAMANO, correo, estado));
+            comprobarPaginaDeIncidencias(service.getAssignedIncidentsBySeverity(PAGINA, TAMANO, correo, gravedad));
         } else if (ambito == AmbitoPersonal.COMUNICADAS) {
             String correo = Persona.COMUNICADOR.correo;
             when(incidentRepository.findByReportedByInspectorEmail(correo, SOLICITUD)).thenReturn(resultados);
             when(incidentRepository.findByReportedByInspectorEmailAndIncidentCodeContainingIgnoreCase(correo, fragmento, SOLICITUD))
                     .thenReturn(resultados);
             when(incidentRepository.findByReportedByInspectorEmailAndStatus(correo, estado, SOLICITUD)).thenReturn(resultados);
+            when(incidentRepository.findByReportedByInspectorEmailAndSeverity(correo, gravedad, SOLICITUD)).thenReturn(resultados);
             comprobarPaginaDeIncidencias(service.getIncidentsByReportedByInspectorEmail(PAGINA, TAMANO, correo, null));
             comprobarPaginaDeIncidencias(service.getIncidentsByReportedByInspectorEmail(PAGINA, TAMANO, correo, entrada));
             comprobarPaginaDeIncidencias(service.getReportedIncidentsByStatus(PAGINA, TAMANO, correo, estado));
+            comprobarPaginaDeIncidencias(service.getReportedIncidentsBySeverity(PAGINA, TAMANO, correo, gravedad));
         } else {
             String correo = Persona.RESPONSABLE.correo;
             when(incidentRepository.findByResponsibleInspectorEmail(correo, SOLICITUD)).thenReturn(resultados);
             when(incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(correo, fragmento, SOLICITUD))
                     .thenReturn(resultados);
             when(incidentRepository.findByResponsibleInspectorEmailAndStatus(correo, estado, SOLICITUD)).thenReturn(resultados);
+            when(incidentRepository.findByResponsibleInspectorEmailAndSeverity(correo, gravedad, SOLICITUD)).thenReturn(resultados);
             comprobarPaginaDeIncidencias(service.getIncidentsByResponsibleInspectorEmail(PAGINA, TAMANO, correo));
             comprobarPaginaDeIncidencias(service.getManagedIncidentsByCode(PAGINA, TAMANO, correo, entrada));
             comprobarPaginaDeIncidencias(service.getManagedIncidentsByStatus(PAGINA, TAMANO, correo, estado));
+            comprobarPaginaDeIncidencias(service.getManagedIncidentsBySeverity(PAGINA, TAMANO, correo, gravedad));
         }
     }
 

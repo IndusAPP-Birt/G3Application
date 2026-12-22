@@ -9,6 +9,11 @@
 - Los administradores pueden consultar los preventivos y las incidencias de una máquina en
   `GET /api/preventives/by-machine/{machineId}` y `GET /api/incidents/by-machine/{machineId}`.
   Ambos listados son paginados y se ordenan por ID descendente.
+- Los técnicos pueden filtrar por gravedad sus incidencias asignadas con
+  `GET /api/incidents/me/by-severity`. Los inspectores pueden filtrar las que comunicaron con
+  `GET /api/incidents/reported-by-me/by-severity` y las que tienen a su cargo con
+  `GET /api/incidents/managed-by-me/by-severity`. Las tres rutas usan `severity` y devuelven
+  resultados paginados por ID descendente.
 
 ### Fixed
 

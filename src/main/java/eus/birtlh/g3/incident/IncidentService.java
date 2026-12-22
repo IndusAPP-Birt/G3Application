@@ -388,6 +388,27 @@ public class IncidentService {
     }
 
     /**
+     * Busca las incidencias asignadas al técnico indicado con el nivel de gravedad solicitado.
+     * Los resultados se ordenan por ID descendente.
+     *
+     * @param page            número de página, a partir de cero
+     * @param size            número de incidencias por página
+     * @param technicianEmail correo electrónico del técnico asignado
+     * @param severity        nivel de gravedad por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    public PageResponse<IncidentResponse> getAssignedIncidentsBySeverity(
+            int page, int size, String technicianEmail, IncidentSeverity severity
+    ) {
+        Page<Incident> incidents = incidentRepository.findByAssignedTechnicianEmailAndSeverity(
+                technicianEmail,
+                severity,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
+
+    /**
      * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
      * <p>Los resultados se ordenan por ID descendente.</p>
@@ -491,6 +512,28 @@ public class IncidentService {
     }
 
     /**
+     * Busca las incidencias que comunicó el inspector indicado con el nivel de gravedad solicitado,
+     * incluidas las transferidas a otro responsable.
+     * Los resultados se ordenan por ID descendente.
+     *
+     * @param page           número de página, a partir de cero
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector que comunicó las incidencias
+     * @param severity       nivel de gravedad por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    public PageResponse<IncidentResponse> getReportedIncidentsBySeverity(
+            int page, int size, String inspectorEmail, IncidentSeverity severity
+    ) {
+        Page<Incident> incidents = incidentRepository.findByReportedByInspectorEmailAndSeverity(
+                inspectorEmail,
+                severity,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
+
+    /**
      * Obtiene una página de incidencias a cargo del inspector indicado.
      *
      * @param page           Número de página. La primera página es la 0.
@@ -548,6 +591,27 @@ public class IncidentService {
         Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndStatus(
                 inspectorEmail,
                 status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+        return toIncidentPageResponse(incidents);
+    }
+
+    /**
+     * Busca las incidencias a cargo del inspector responsable vigente con el nivel de gravedad solicitado.
+     * Los resultados se ordenan por ID descendente.
+     *
+     * @param page           número de página, a partir de cero
+     * @param size           número de incidencias por página
+     * @param inspectorEmail correo electrónico del inspector responsable vigente
+     * @param severity       nivel de gravedad por el que filtrar
+     * @return página de incidencias coincidentes, que puede estar vacía
+     */
+    public PageResponse<IncidentResponse> getManagedIncidentsBySeverity(
+            int page, int size, String inspectorEmail, IncidentSeverity severity
+    ) {
+        Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndSeverity(
+                inspectorEmail,
+                severity,
                 PageRequest.of(page, size, Sort.by("id").descending())
         );
         return toIncidentPageResponse(incidents);

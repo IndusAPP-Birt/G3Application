@@ -173,14 +173,15 @@ class IncidentRepositoryTest {
     @ParameterizedTest(name = "{0}")
     @EnumSource(FiltroPersonal.class)
     @DisplayName("Las consultas del técnico aplican la asignación vigente y el filtro antes de paginar")
-    void consultarAsignadasAlTecnico_aplicaElCodigoOElEstadoAntesDePaginar(FiltroPersonal filtro) {
+    void consultarAsignadasAlTecnico_aplicaElFiltroAntesDePaginar(FiltroPersonal filtro) {
         IncidenciasPersonales datos = guardarIncidenciasPersonales();
         String correo = iker.getEmail();
 
         comprobarConsultaPersonal(filtro, datos, datos.recibida(),
                 pagina -> incidentRepository.findByAssignedTechnicianEmail(correo, pagina),
                 pagina -> incidentRepository.findByAssignedTechnicianEmailAndIncidentCodeContainingIgnoreCase(correo, FRAGMENTO, pagina),
-                pagina -> incidentRepository.findByAssignedTechnicianEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina));
+                pagina -> incidentRepository.findByAssignedTechnicianEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina),
+                pagina -> incidentRepository.findByAssignedTechnicianEmailAndSeverity(correo, IncidentSeverity.HIGH, pagina));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -193,7 +194,8 @@ class IncidentRepositoryTest {
         comprobarConsultaPersonal(filtro, datos, datos.transferida(),
                 pagina -> incidentRepository.findByReportedByInspectorEmail(correo, pagina),
                 pagina -> incidentRepository.findByReportedByInspectorEmailAndIncidentCodeContainingIgnoreCase(correo, FRAGMENTO, pagina),
-                pagina -> incidentRepository.findByReportedByInspectorEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina));
+                pagina -> incidentRepository.findByReportedByInspectorEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina),
+                pagina -> incidentRepository.findByReportedByInspectorEmailAndSeverity(correo, IncidentSeverity.HIGH, pagina));
     }
 
     @ParameterizedTest(name = "{0}")
@@ -206,7 +208,8 @@ class IncidentRepositoryTest {
         comprobarConsultaPersonal(filtro, datos, datos.recibida(),
                 pagina -> incidentRepository.findByResponsibleInspectorEmail(correo, pagina),
                 pagina -> incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(correo, FRAGMENTO, pagina),
-                pagina -> incidentRepository.findByResponsibleInspectorEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina));
+                pagina -> incidentRepository.findByResponsibleInspectorEmailAndStatus(correo, IncidentStatus.IN_PROGRESS, pagina),
+                pagina -> incidentRepository.findByResponsibleInspectorEmailAndSeverity(correo, IncidentSeverity.HIGH, pagina));
     }
 
     @Test
@@ -239,7 +242,9 @@ class IncidentRepositoryTest {
     }
 
     private IncidenciasPersonales guardarIncidenciasPersonales() {
-        Incident propia = guardarIncidencia("INC1230001", ane);
+        Incident propia = incidentRepository.saveAndFlush(new Incident(
+                "INC1230001", preventivo, "La bomba pierde presión.", IncidentSeverity.MEDIUM, ane
+        ));
         ponerEnProgreso(propia, iker);
         Incident transferida = guardarIncidencia("INC1230002", ane);
         transferida.reassignResponsibleInspector(leire);
@@ -280,12 +285,14 @@ class IncidentRepositoryTest {
     private static void comprobarConsultaPersonal(
             FiltroPersonal filtro, IncidenciasPersonales datos, Incident relacionada,
             Function<Pageable, Page<Incident>> listado, Function<Pageable, Page<Incident>> porCodigo,
-            Function<Pageable, Page<Incident>> porEstado
+            Function<Pageable, Page<Incident>> porEstado, Function<Pageable, Page<Incident>> porGravedad
     ) {
         if (filtro == FiltroPersonal.CODIGO) {
             comprobarPaginas(porCodigo, datos.soloCodigo(), relacionada, datos.propia());
         } else if (filtro == FiltroPersonal.ESTADO) {
             comprobarPaginas(porEstado, datos.soloEstado(), relacionada, datos.propia());
+        } else if (filtro == FiltroPersonal.GRAVEDAD) {
+            comprobarPaginas(porGravedad, datos.soloEstado(), datos.soloCodigo(), relacionada);
         } else {
             comprobarPaginas(listado, datos.soloEstado(), datos.soloCodigo(), relacionada, datos.propia());
         }
@@ -311,7 +318,8 @@ class IncidentRepositoryTest {
     private enum FiltroPersonal {
         SIN_FILTRO,
         CODIGO,
-        ESTADO
+        ESTADO,
+        GRAVEDAD
     }
 
     private record IncidenciasPersonales(

@@ -231,6 +231,10 @@ class IncidentFlowIntegrationTest {
         comprobarListadoPersonal("/managed-by-me/by-code", recibida, "code", "inc");
         comprobarListadoPersonal("/reported-by-me/by-status", transferida, "status", "OPEN");
         comprobarListadoPersonal("/managed-by-me/by-status", recibida, "status", "ASSIGNED");
+
+        comunicar(PREVENTIVO, ANE, IncidentSeverity.MEDIUM);
+        comprobarListadoPersonal("/reported-by-me/by-severity", transferida, "severity", "HIGH");
+        comprobarListadoPersonal("/managed-by-me/by-severity", recibida, "severity", "HIGH");
     }
 
     @Test
@@ -254,6 +258,17 @@ class IncidentFlowIntegrationTest {
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.totalElements").value(1))
                 .andExpect(jsonPath("$.data.content[0].id").value((int) id));
+
+        long gravedadMedia = comunicar(PREVENTIVO, ANE, IncidentSeverity.MEDIUM);
+        asignarTecnico(gravedadMedia, ID_UNAI, ANE);
+        mockMvc.perform(como(get(INCIDENCIAS + "/me/by-severity").param("severity", "HIGH"), IKER))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(0));
+        mockMvc.perform(como(get(INCIDENCIAS + "/me/by-severity").param("severity", "HIGH"), UNAI))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.data.totalElements").value(1))
+                .andExpect(jsonPath("$.data.content[0].id").value((int) id));
+
         mockMvc.perform(como(get(INCIDENCIAS + "/{id}/actions/{actuacionId}", id, trabajo.id()), UNAI))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.data.recordedBy.id").value((int) ID_IKER));
@@ -319,8 +334,12 @@ class IncidentFlowIntegrationTest {
     }
 
     private long comunicar(long preventivoId, String inspector) throws Exception {
+        return comunicar(preventivoId, inspector, IncidentSeverity.HIGH);
+    }
+
+    private long comunicar(long preventivoId, String inspector, IncidentSeverity gravedad) throws Exception {
         MvcResult resultado = mockMvc.perform(como(conCuerpo(post(PREVENTIVOS + "/{id}/incidents", preventivoId),
-                        new CreateIncidentRequest(DESCRIPCION, IncidentSeverity.HIGH)), inspector))
+                        new CreateIncidentRequest(DESCRIPCION, gravedad)), inspector))
                 .andExpect(status().isCreated())
                 .andExpect(jsonPath("$.data.status.code").value("OPEN"))
                 .andReturn();
