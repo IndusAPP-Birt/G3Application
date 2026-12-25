@@ -12,6 +12,9 @@ import java.time.Duration;
 
 /**
  * Configura la caché local utilizada para limitar los intentos de inicio de sesión.
+ *
+ * <p>Cada instancia mantiene sus propios recuentos y bloqueos en memoria.
+ * Al reiniciarla, ese estado se pierde.</p>
  */
 @Configuration
 @EnableConfigurationProperties(LoginProtectionProperties.class)
@@ -29,6 +32,7 @@ public class LoginProtectionConfiguration {
     public Cache<LoginAttemptKey, LoginAttempt> loginAttemptsCache(
             LoginProtectionProperties properties
     ) {
+        // TODO: Usar variables locales failureWindow y blockDuration para simplificar la comparación.
         Duration cacheEntryTtl = properties.failureWindow().compareTo(
                 properties.blockDuration()
         ) >= 0

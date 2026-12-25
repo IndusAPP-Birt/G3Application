@@ -5,7 +5,11 @@ import org.springframework.boot.context.properties.EnableConfigurationProperties
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -45,7 +49,9 @@ public class JwtConfiguration {
     }
 
     /**
-     * Crea el codificador encargado de firmar nuevos JWT con HS256.
+     * Crea el codificador que firma los JWT con la clave simétrica suministrada.
+     * El algoritmo HS256 se selecciona al construir la cabecera en
+     * {@link eus.birtlh.g3.auth.service.JwtService}.
      *
      * @param jwtSigningKey clave simétrica de firma
      * @return codificador JWT

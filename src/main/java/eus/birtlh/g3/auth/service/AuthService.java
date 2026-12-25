@@ -15,6 +15,9 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.jwt.JwtEncodingException;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.Optional;
+
 /**
  * Coordina la autenticación y la protección del inicio de sesión.
  */
@@ -38,14 +41,17 @@ public class AuthService {
      * @throws LoginTemporarilyBlockedException si la combinación de correo electrónico e IP está bloqueada
      * @throws AuthenticationException          si las credenciales no son válidas o el usuario está
      *                                          deshabilitado
+     * @throws IllegalStateException            si el gestor de autenticación devuelve un principal distinto de UserPrincipal
      * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
     public AuthResponse login(@NonNull LoginRequest request, String clientIp) {
-        loginProtectionService.blockedUntil(request.email(), clientIp)
-                .ifPresent(blockedUntil -> {
-                    throw new LoginTemporarilyBlockedException(blockedUntil);
-                });
+        Optional<Instant> blockedUntil = loginProtectionService.blockedUntil(request.email(), clientIp);
 
+        if (blockedUntil.isPresent()) {
+            throw new LoginTemporarilyBlockedException(blockedUntil.get());
+        }
+
+        // TODO: Acotar el try/catch a la llamada a authenticationManager.authenticate(...).
         try {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
@@ -70,6 +76,7 @@ public class AuthService {
 
             return response;
         } catch (AuthenticationException exception) {
+            // TODO: Excluir InternalAuthenticationServiceException del recuento y devolver 5xx desde GlobalExceptionHandler.
             loginProtectionService.registerFailure(request.email(), clientIp);
             throw exception;
         }

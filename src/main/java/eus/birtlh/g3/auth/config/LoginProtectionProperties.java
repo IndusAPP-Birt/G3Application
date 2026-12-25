@@ -26,6 +26,7 @@ public record LoginProtectionProperties(
         )
         int maxFailedAttempts,
 
+        // TODO: Validar al arrancar que failureWindow y blockDuration sean de al menos 1 segundo con @DurationMin.
         @NotNull(
                 message = "La ventana de recuento de intentos fallidos es obligatoria."
         )

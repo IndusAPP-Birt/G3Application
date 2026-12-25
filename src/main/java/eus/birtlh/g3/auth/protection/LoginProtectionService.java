@@ -17,6 +17,9 @@ import java.util.concurrent.atomic.AtomicReference;
  *
  * <p>Los intentos se registran en una caché local por combinación de correo electrónico
  * normalizado y dirección IP. Cada nuevo bloqueo publica un {@link LoginTemporarilyBlockedEvent}.</p>
+ *
+ * <p>Con peticiones concurrentes, un inicio de sesión que empezó antes de activarse el bloqueo
+ * puede completarse correctamente y eliminar ese bloqueo mediante {@link #registerSuccess}.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -64,7 +67,7 @@ public class LoginProtectionService {
      *
      * <p>El recuento se actualiza de forma atómica por combinación de correo electrónico y
      * dirección IP. Conserva el bloqueo vigente aunque haya vencido la ventana de recuento.
-     * Cuando se activa un nuevo bloqueo, publica su evento.</p>
+     * Cuando se activa un nuevo bloqueo, publica su evento después de guardar el nuevo estado.</p>
      *
      * @param email     correo electrónico recibido en el inicio de sesión
      * @param ipAddress dirección IP del cliente
@@ -75,43 +78,45 @@ public class LoginProtectionService {
         AtomicReference<LoginTemporarilyBlockedEvent> blockedEvent = new AtomicReference<>();
 
         loginAttemptsCache.asMap().compute(key, (ignored, currentAttempt) -> {
-            if (currentAttempt != null && currentAttempt.isBlockedAt(now)) {
-                return currentAttempt;
-            }
+                    if (currentAttempt != null && currentAttempt.isBlockedAt(now)) {
+                        return currentAttempt;
+                    }
 
-            LoginAttempt updatedAttempt;
+                    LoginAttempt updatedAttempt;
 
-            if (
-                    currentAttempt == null
-                            || !now.isBefore(
-                            currentAttempt.windowStartedAt().plus(
-                                    properties.failureWindow()
+                    // TODO: Extraer a shouldStartNewWindow la condición que reinicia el recuento.
+                    if (
+                            currentAttempt == null
+                                    || !now.isBefore(
+                                    currentAttempt.windowStartedAt().plus(
+                                            properties.failureWindow()
+                                    )
                             )
-                    )
-                            || currentAttempt.blockedUntil() != null
-            ) {
-                updatedAttempt = failedAttempt(1, now, now);
-            } else {
-                updatedAttempt = failedAttempt(
-                        currentAttempt.failedAttempts() + 1,
-                        currentAttempt.windowStartedAt(),
-                        now
-                );
-            }
+                                    || currentAttempt.blockedUntil() != null
+                    ) {
+                        updatedAttempt = failedAttempt(1, now, now);
+                    } else {
+                        updatedAttempt = failedAttempt(
+                                currentAttempt.failedAttempts() + 1,
+                                currentAttempt.windowStartedAt(),
+                                now
+                        );
+                    }
 
-            if (updatedAttempt.blockedUntil() != null) {
-                blockedEvent.set(
-                        new LoginTemporarilyBlockedEvent(
-                                key.email(),
-                                key.ipAddress(),
-                                now,
-                                updatedAttempt.blockedUntil()
-                        )
-                );
-            }
+                    if (updatedAttempt.blockedUntil() != null) {
+                        blockedEvent.set(
+                                new LoginTemporarilyBlockedEvent(
+                                        key.email(),
+                                        key.ipAddress(),
+                                        now,
+                                        updatedAttempt.blockedUntil()
+                                )
+                        );
+                    }
 
-            return updatedAttempt;
-        });
+                    return updatedAttempt;
+                }
+        );
 
         LoginTemporarilyBlockedEvent event = blockedEvent.get();
 

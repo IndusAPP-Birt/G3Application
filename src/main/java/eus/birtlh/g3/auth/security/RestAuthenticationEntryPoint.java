@@ -40,6 +40,7 @@ public class RestAuthenticationEntryPoint implements AuthenticationEntryPoint {
             AuthenticationException authenticationException
     ) throws IOException {
         response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+        // TODO: Añadir la cabecera WWW-Authenticate: Bearer y documentarla en el Javadoc de commence().
         response.setContentType(MediaType.APPLICATION_JSON_VALUE);
         response.setCharacterEncoding(StandardCharsets.UTF_8.name());
 

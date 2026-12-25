@@ -4,13 +4,20 @@ import eus.birtlh.g3.auth.config.JwtProperties;
 import eus.birtlh.g3.user.UserPrincipal;
 import lombok.RequiredArgsConstructor;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtEncodingException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 
 /**
  * Genera tokens de acceso JWT para usuarios autenticados.
+ *
+ * <p>El token conserva el rol que tenía el usuario al emitirse. Los cambios de rol
+ * y la deshabilitación de la cuenta no invalidan los tokens ya emitidos.</p>
  */
 @Service
 @RequiredArgsConstructor

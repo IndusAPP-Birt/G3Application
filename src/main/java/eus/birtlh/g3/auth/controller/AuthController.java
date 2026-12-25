@@ -71,11 +71,17 @@ public class AuthController {
                     ),
                     @ApiResponse(
                             responseCode = "401",
-                            description = "La autenticación se ha rechazado por credenciales no válidas o porque la cuenta está deshabilitada."
+                            description = """
+                                    La autenticación se ha rechazado por credenciales no válidas o porque la
+                                    cuenta está deshabilitada.
+                                    """
                     ),
                     @ApiResponse(
                             responseCode = "429",
-                            description = "El inicio de sesión está bloqueado temporalmente para la combinación de correo electrónico y dirección IP.",
+                            description = """
+                                    El inicio de sesión está bloqueado temporalmente para la combinación de
+                                    correo electrónico y dirección IP.
+                                    """,
                             headers = @Header(
                                     name = "Retry-After",
                                     description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
@@ -109,13 +115,14 @@ public class AuthController {
      * <p>Usa {@code CF-Connecting-IP} si la cabecera contiene texto. En caso
      * contrario, usa la dirección remota de la conexión.</p>
      *
-     * <p>En Render se verificó el valor que entrega Cloudflare comparándolo con la dirección IP
-     * pública del cliente mediante un registro temporal que se retiró tras la comprobación.</p>
+     * <p>Para usar {@code CF-Connecting-IP} en el bloqueo de inicio de sesión, el despliegue
+     * debe garantizar que un proxy de confianza controla el valor de esa cabecera.</p>
      *
      * @param request petición HTTP entrante
      * @return dirección IP del cliente
      */
     private String resolveClientIp(HttpServletRequest request) {
+        // TODO: Verificar que el proxy de confianza controla CF-Connecting-IP en cada despliegue que la use.
         String cloudflareClientIp = request.getHeader("CF-Connecting-IP");
 
         if (cloudflareClientIp != null && !cloudflareClientIp.isBlank()) {
