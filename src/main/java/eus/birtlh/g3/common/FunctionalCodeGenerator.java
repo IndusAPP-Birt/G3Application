@@ -1,5 +1,6 @@
 package eus.birtlh.g3.common;
 
+import org.jspecify.annotations.NonNull;
 import org.springframework.stereotype.Component;
 
 import java.util.Locale;
@@ -9,6 +10,10 @@ import java.util.function.Predicate;
 /**
  * Genera códigos funcionales con el prefijo del tipo de entidad y siete dígitos del 0 al 9.
  * Usa {@link Locale#ROOT} para conservar ese formato en cualquier configuración regional.
+ *
+ * <p>La comprobación de disponibilidad no reserva el código. Dos transacciones concurrentes
+ * pueden obtener el mismo código antes de guardar. La restricción de unicidad impide el duplicado
+ * y el reintento tras una colisión debe gestionarse en la capa de persistencia.</p>
  */
 @Component
 public class FunctionalCodeGenerator {
@@ -23,7 +28,7 @@ public class FunctionalCodeGenerator {
      * @param codeExists consulta que devuelve {@code true} si el código completo ya está en uso
      * @return código disponible en el momento de la comprobación, por ejemplo {@code ACT0000042}
      */
-    public String generate(String prefix, Predicate<String> codeExists) {
+    public String generate(String prefix, @NonNull Predicate<String> codeExists) {
         String code;
 
         do {

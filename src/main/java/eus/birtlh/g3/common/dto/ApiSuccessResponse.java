@@ -1,5 +1,8 @@
 package eus.birtlh.g3.common.dto;
 
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
+
 import java.time.Instant;
 import java.util.Objects;
 
@@ -35,7 +38,8 @@ public record ApiSuccessResponse<T>(
      * @return respuesta con los datos, el mensaje y el instante actual
      * @throws NullPointerException si {@code data} es {@code null}
      */
-    public static <T> ApiSuccessResponse<T> success(T data, String message) {
+    @Contract("_, _ -> new")
+    public static <T> @NonNull ApiSuccessResponse<T> success(T data, String message) {
         return new ApiSuccessResponse<>(data, message, Instant.now());
     }
 }

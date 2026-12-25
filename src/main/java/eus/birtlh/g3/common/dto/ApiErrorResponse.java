@@ -1,5 +1,8 @@
 package eus.birtlh.g3.common.dto;
 
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
+
 import java.time.Instant;
 import java.util.List;
 import java.util.Map;
@@ -12,7 +15,8 @@ import java.util.stream.Collectors;
  * <p>El mapa {@code errors} está vacío cuando el error se comunica solo con el mensaje general.</p>
  *
  * @param message   mensaje general del error, obligatorio
- * @param errors    mensajes de validación agrupados por campo o parámetro de la solicitud
+ * @param errors    mapa obligatorio de mensajes de validación agrupados por campo o parámetro de la solicitud.
+ *                  Puede estar vacío.
  * @param timestamp instante de creación de la respuesta, obligatorio
  */
 public record ApiErrorResponse(
@@ -46,7 +50,8 @@ public record ApiErrorResponse(
      * @return respuesta de error con el instante actual del servidor
      * @throws NullPointerException si {@code message} es {@code null}
      */
-    public static ApiErrorResponse error(String message) {
+    @Contract("_ -> new")
+    public static @NonNull ApiErrorResponse error(String message) {
         return new ApiErrorResponse(message, Map.of(), Instant.now());
     }
 
@@ -59,7 +64,8 @@ public record ApiErrorResponse(
      * @throws NullPointerException si algún parámetro es nulo, el mapa contiene claves o listas nulas,
      *                              o una lista contiene un mensaje nulo
      */
-    public static ApiErrorResponse validation(
+    @Contract("_, _ -> new")
+    public static @NonNull ApiErrorResponse validation(
             String message,
             Map<String, List<String>> errors
     ) {

@@ -5,6 +5,7 @@ package eus.birtlh.g3.common;
  */
 public final class PaginationConstants {
 
+    // TODO: Usar int para MIN_PAGE y MIN_PAGE_SIZE, igual que en los controladores y MAX_PAGE_SIZE.
     /**
      * Número mínimo de página admitido.
      */
