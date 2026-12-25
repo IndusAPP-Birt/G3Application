@@ -5,6 +5,7 @@ import io.swagger.v3.oas.models.OpenAPI;
 import io.swagger.v3.oas.models.info.Info;
 import io.swagger.v3.oas.models.security.SecurityRequirement;
 import io.swagger.v3.oas.models.security.SecurityScheme;
+import org.jspecify.annotations.NonNull;
 import org.springdoc.core.customizers.OpenApiCustomizer;
 import org.springframework.boot.info.BuildProperties;
 import org.springframework.context.annotation.Bean;
@@ -29,17 +30,19 @@ public class OpenApiConfig {
             "Asignaciones de planes preventivos",
             "Preventivos",
             "Incidencias de preventivos",
-            "Incidencias"
+            "Incidencias",
+            "Dashboard"
     );
 
     /**
-     * Describe la API con la versión de la compilación y declara el esquema Bearer para usar JWT.
+     * Describe la API con la versión de la compilación, declara el esquema Bearer para JWT
+     * y lo establece como requisito de seguridad global del documento.
      *
      * @param buildProperties metadatos de compilación de los que se obtiene la versión de la API
-     * @return especificación OpenAPI con los metadatos y el esquema de seguridad
+     * @return especificación OpenAPI con los metadatos, el esquema Bearer y el requisito global
      */
     @Bean
-    public OpenAPI openAPI(BuildProperties buildProperties) {
+    public OpenAPI openAPI(@NonNull BuildProperties buildProperties) {
         return new OpenAPI()
                 .info(new Info()
                         .title("G3 — API de IndusAPP")
