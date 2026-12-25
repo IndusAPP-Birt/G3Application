@@ -4,6 +4,8 @@ import com.github.benmanes.caffeine.cache.Cache;
 import eus.birtlh.g3.auth.config.LoginProtectionProperties;
 import eus.birtlh.g3.auth.event.LoginTemporarilyBlockedEvent;
 import lombok.RequiredArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.ApplicationEventPublisher;
 import org.springframework.stereotype.Service;
 
@@ -46,20 +48,6 @@ public class LoginProtectionService {
         }
 
         return Optional.of(attempt.blockedUntil());
-    }
-
-    /**
-     * Recorta y convierte a minúsculas el correo electrónico para combinarlo con la dirección IP.
-     *
-     * @param email     correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP del cliente
-     * @return clave de caché correspondiente al intento
-     */
-    private LoginAttemptKey loginAttemptKey(String email, String ipAddress) {
-        return new LoginAttemptKey(
-                email.strip().toLowerCase(Locale.ROOT),
-                ipAddress
-        );
     }
 
     /**
@@ -126,6 +114,31 @@ public class LoginProtectionService {
     }
 
     /**
+     * Elimina la entrada de caché de esa combinación tras un inicio de sesión correcto.
+     *
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
+     */
+    public void registerSuccess(String email, String ipAddress) {
+        loginAttemptsCache.invalidate(loginAttemptKey(email, ipAddress));
+    }
+
+    /**
+     * Recorta y convierte a minúsculas el correo electrónico para combinarlo con la dirección IP.
+     *
+     * @param email     correo electrónico recibido en el inicio de sesión
+     * @param ipAddress dirección IP del cliente
+     * @return clave de caché correspondiente al intento
+     */
+    @Contract("_, _ -> new")
+    private @NonNull LoginAttemptKey loginAttemptKey(@NonNull String email, String ipAddress) {
+        return new LoginAttemptKey(
+                email.strip().toLowerCase(Locale.ROOT),
+                ipAddress
+        );
+    }
+
+    /**
      * Crea el estado del recuento y calcula el fin del bloqueo si se alcanza el límite.
      *
      * @param failedAttempts  número de intentos fallidos acumulados
@@ -133,7 +146,7 @@ public class LoginProtectionService {
      * @param now             instante de referencia para calcular el fin del bloqueo
      * @return estado actualizado del intento
      */
-    private LoginAttempt failedAttempt(
+    private @NonNull LoginAttempt failedAttempt(
             int failedAttempts,
             Instant windowStartedAt,
             Instant now
@@ -147,15 +160,5 @@ public class LoginProtectionService {
                 windowStartedAt,
                 blockedUntil
         );
-    }
-
-    /**
-     * Elimina la entrada de caché de esa combinación tras un inicio de sesión correcto.
-     *
-     * @param email     correo electrónico recibido en el inicio de sesión
-     * @param ipAddress dirección IP del cliente
-     */
-    public void registerSuccess(String email, String ipAddress) {
-        loginAttemptsCache.invalidate(loginAttemptKey(email, ipAddress));
     }
 }

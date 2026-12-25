@@ -1,6 +1,7 @@
 package eus.birtlh.g3.auth.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -36,7 +37,7 @@ public class JwtConfiguration {
      * @throws IllegalStateException    si la clave decodificada tiene menos de 32 bytes
      */
     @Bean
-    public SecretKey jwtSigningKey(JwtProperties properties) {
+    public SecretKey jwtSigningKey(@NonNull JwtProperties properties) {
         byte[] keyBytes = Base64.getDecoder().decode(properties.signingKey());
 
         if (keyBytes.length < HS256_MINIMUM_KEY_LENGTH_BYTES) {
@@ -73,7 +74,7 @@ public class JwtConfiguration {
     @Bean
     public JwtDecoder jwtDecoder(
             SecretKey jwtSigningKey,
-            JwtProperties properties
+            @NonNull JwtProperties properties
     ) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSigningKey)
                 .macAlgorithm(MacAlgorithm.HS256)

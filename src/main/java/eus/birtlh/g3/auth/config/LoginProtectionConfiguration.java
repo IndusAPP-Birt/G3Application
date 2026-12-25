@@ -4,6 +4,7 @@ import com.github.benmanes.caffeine.cache.Cache;
 import com.github.benmanes.caffeine.cache.Caffeine;
 import eus.birtlh.g3.auth.protection.LoginAttempt;
 import eus.birtlh.g3.auth.protection.LoginAttemptKey;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -30,7 +31,7 @@ public class LoginProtectionConfiguration {
      */
     @Bean
     public Cache<LoginAttemptKey, LoginAttempt> loginAttemptsCache(
-            LoginProtectionProperties properties
+            @NonNull LoginProtectionProperties properties
     ) {
         // TODO: Usar variables locales failureWindow y blockDuration para simplificar la comparación.
         Duration cacheEntryTtl = properties.failureWindow().compareTo(

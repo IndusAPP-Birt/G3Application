@@ -15,6 +15,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -44,10 +45,10 @@ public class AuthController {
      * @param request            correo electrónico y contraseña del usuario
      * @param httpServletRequest petición HTTP de la que se obtiene la dirección IP del cliente
      * @return respuesta HTTP 200 con el token de acceso, su tipo y su validez en segundos
-     * @throws LoginTemporarilyBlockedException                             si la combinación de correo electrónico y dirección IP
-     *                                                                      está bloqueada
-     * @throws AuthenticationException                                      si las credenciales no son válidas o la cuenta
-     *                                                                      está deshabilitada
+     * @throws LoginTemporarilyBlockedException                             si la combinación de correo electrónico y
+     *                                                                      dirección IP está bloqueada
+     * @throws AuthenticationException                                      si las credenciales no son válidas o la
+     *                                                                      cuenta está deshabilitada
      * @throws org.springframework.security.oauth2.jwt.JwtEncodingException si falla la generación del token
      */
     @Operation(
@@ -121,7 +122,7 @@ public class AuthController {
      * @param request petición HTTP entrante
      * @return dirección IP del cliente
      */
-    private String resolveClientIp(HttpServletRequest request) {
+    private String resolveClientIp(@NonNull HttpServletRequest request) {
         // TODO: Verificar que el proxy de confianza controla CF-Connecting-IP en cada despliegue que la use.
         String cloudflareClientIp = request.getHeader("CF-Connecting-IP");
 

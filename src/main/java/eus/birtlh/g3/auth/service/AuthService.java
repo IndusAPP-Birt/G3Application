@@ -31,7 +31,8 @@ public class AuthService {
     private final LoginProtectionService loginProtectionService;
 
     /**
-     * Inicia sesión con credenciales válidas para una combinación de correo electrónico y dirección IP sin bloqueo vigente.
+     * Inicia sesión con credenciales válidas para una combinación de correo electrónico y dirección IP sin bloqueo
+     * vigente.
      *
      * <p>Registra los rechazos de autenticación y limpia el recuento después de emitir el token.</p>
      *
@@ -41,7 +42,8 @@ public class AuthService {
      * @throws LoginTemporarilyBlockedException si la combinación de correo electrónico e IP está bloqueada
      * @throws AuthenticationException          si las credenciales no son válidas o el usuario está
      *                                          deshabilitado
-     * @throws IllegalStateException            si el gestor de autenticación devuelve un principal distinto de UserPrincipal
+     * @throws IllegalStateException            si el gestor de autenticación devuelve un principal distinto de
+     *                                          UserPrincipal
      * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
     public AuthResponse login(@NonNull LoginRequest request, String clientIp) {
@@ -76,7 +78,8 @@ public class AuthService {
 
             return response;
         } catch (AuthenticationException exception) {
-            // TODO: Excluir InternalAuthenticationServiceException del recuento y devolver 5xx desde GlobalExceptionHandler.
+            // TODO: Excluir InternalAuthenticationServiceException del recuento y devolver 5xx desde
+            //  GlobalExceptionHandler.
             loginProtectionService.registerFailure(request.email(), clientIp);
             throw exception;
         }

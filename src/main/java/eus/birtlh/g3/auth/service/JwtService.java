@@ -3,6 +3,7 @@ package eus.birtlh.g3.auth.service;
 import eus.birtlh.g3.auth.config.JwtProperties;
 import eus.birtlh.g3.user.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
 import org.springframework.security.oauth2.jwt.JwsHeader;
 import org.springframework.security.oauth2.jwt.JwtClaimsSet;
@@ -36,7 +37,7 @@ public class JwtService {
      * @return representación compacta del JWT firmado
      * @throws JwtEncodingException si no es posible codificar o firmar el token
      */
-    public String generateAccessToken(UserPrincipal principal) {
+    public String generateAccessToken(@NonNull UserPrincipal principal) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(jwtProperties.accessTokenTtl());
 
