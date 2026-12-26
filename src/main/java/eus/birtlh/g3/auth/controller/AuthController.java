@@ -42,7 +42,7 @@ public class AuthController {
      *
      * <p>El servicio comprueba si hay un bloqueo vigente para la combinación de correo electrónico y dirección IP.</p>
      *
-     * @param request            correo electrónico y contraseña del usuario
+     * @param loginRequest       correo electrónico y contraseña del usuario
      * @param httpServletRequest petición HTTP de la que se obtiene la dirección IP del cliente
      * @return respuesta HTTP 200 con el token de acceso, su tipo y su validez en segundos
      * @throws LoginTemporarilyBlockedException                             si la combinación de correo electrónico y
@@ -86,7 +86,11 @@ public class AuthController {
                             headers = @Header(
                                     name = "Retry-After",
                                     description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
-                                    schema = @Schema(type = "integer", format = "int64", example = "900")
+                                    schema = @Schema(
+                                            type = "integer",
+                                            format = "int64",
+                                            example = "900"
+                                    )
                             )
                     ),
                     @ApiResponse(
@@ -98,15 +102,19 @@ public class AuthController {
     @PostMapping("/login")
     public ResponseEntity<ApiSuccessResponse<AuthResponse>> login(
             @Valid
-            @RequestBody LoginRequest request,
+            @RequestBody
+            LoginRequest loginRequest,
 
             HttpServletRequest httpServletRequest
     ) {
         String clientIp = resolveClientIp(httpServletRequest);
-        AuthResponse response = authService.login(request, clientIp);
+        AuthResponse response = authService.login(loginRequest, clientIp);
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(response, "Inicio de sesión correcto.")
+                ApiSuccessResponse.success(
+                        response,
+                        "Inicio de sesión correcto."
+                )
         );
     }
 
@@ -119,17 +127,17 @@ public class AuthController {
      * <p>Para usar {@code CF-Connecting-IP} en el bloqueo de inicio de sesión, el despliegue
      * debe garantizar que un proxy de confianza controla el valor de esa cabecera.</p>
      *
-     * @param request petición HTTP entrante
+     * @param httpServletRequest petición HTTP entrante
      * @return dirección IP del cliente
      */
-    private String resolveClientIp(@NonNull HttpServletRequest request) {
+    private String resolveClientIp(@NonNull HttpServletRequest httpServletRequest) {
         // TODO: Verificar que el proxy de confianza controla CF-Connecting-IP en cada despliegue que la use.
-        String cloudflareClientIp = request.getHeader("CF-Connecting-IP");
+        String cloudflareClientIp = httpServletRequest.getHeader("CF-Connecting-IP");
 
         if (cloudflareClientIp != null && !cloudflareClientIp.isBlank()) {
             return cloudflareClientIp;
         }
 
-        return request.getRemoteAddr();
+        return httpServletRequest.getRemoteAddr();
     }
 }

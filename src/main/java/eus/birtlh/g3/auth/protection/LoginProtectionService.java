@@ -131,7 +131,10 @@ public class LoginProtectionService {
      * @return clave de caché correspondiente al intento
      */
     @Contract("_, _ -> new")
-    private @NonNull LoginAttemptKey loginAttemptKey(@NonNull String email, String ipAddress) {
+    private @NonNull LoginAttemptKey loginAttemptKey(
+            @NonNull String email,
+            String ipAddress
+    ) {
         return new LoginAttemptKey(
                 email.strip().toLowerCase(Locale.ROOT),
                 ipAddress

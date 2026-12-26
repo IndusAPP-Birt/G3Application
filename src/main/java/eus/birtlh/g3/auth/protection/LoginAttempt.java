@@ -1,5 +1,7 @@
 package eus.birtlh.g3.auth.protection;
 
+import org.jetbrains.annotations.Contract;
+
 import java.time.Instant;
 
 // TODO: Renombrar el record a LoginAttemptState y actualizar sus referencias.
@@ -22,6 +24,7 @@ public record LoginAttempt(
      * @param now instante en el que se comprueba el bloqueo
      * @return {@code true} si el bloqueo termina después de ese instante
      */
+    @Contract(pure = true)
     public boolean isBlockedAt(Instant now) {
         return blockedUntil != null && blockedUntil.isAfter(now);
     }
