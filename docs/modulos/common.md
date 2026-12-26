@@ -2,25 +2,25 @@
 
 ### [ApiErrorResponse.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/dto/ApiErrorResponse.java)
 
-**🧪 Tests.** [ApiErrorResponseTest](../src/test/java/eus/birtlh/g3/common/dto/ApiErrorResponseTest.java), [GlobalExceptionHandlerTest](../src/test/java/eus/birtlh/g3/common/exception/GlobalExceptionHandlerTest.java)
+**🧪 Tests.** [ApiErrorResponseTest](../../src/test/java/eus/birtlh/g3/common/dto/ApiErrorResponseTest.java), [GlobalExceptionHandlerTest](../../src/test/java/eus/birtlh/g3/common/exception/GlobalExceptionHandlerTest.java)
 
 Define el cuerpo común de los errores de la API. `error()` devuelve un mensaje general con el mapa vacío y `validation()` añade mensajes agrupados por campo o parámetro. Ambas fábricas asignan el instante actual y el constructor guarda copias inmutables del mapa y sus listas.
 
 ### [ApiSuccessResponse.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/dto/ApiSuccessResponse.java)
 
-**🧪 Tests.** [ApiSuccessResponseTest](../src/test/java/eus/birtlh/g3/common/dto/ApiSuccessResponseTest.java)
+**🧪 Tests.** [ApiSuccessResponseTest](../../src/test/java/eus/birtlh/g3/common/dto/ApiSuccessResponseTest.java)
 
 Define el cuerpo común de las respuestas correctas de la API. El constructor exige los datos y el instante de creación, y admite un mensaje opcional. `success()` asigna el instante actual del servidor.
 
 ### [CatalogOptionResponse.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/dto/CatalogOptionResponse.java)
 
-**🧪 Tests.** [UserControllerTest](../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [IncidentControllerTest](../src/test/java/eus/birtlh/g3/incident/controller/IncidentControllerTest.java)
+**🧪 Tests.** [UserControllerTest](../../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [IncidentControllerTest](../../src/test/java/eus/birtlh/g3/incident/controller/IncidentControllerTest.java)
 
 Unifica el formato de los catálogos de roles, estados y severidades. Los mapeadores usan el nombre del valor del enum como `code` y proporcionan una descripción para mostrar en la interfaz.
 
 ### [PageResponse.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/dto/PageResponse.java)
 
-**🧪 Tests.** [UserControllerTest](../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [MachineControllerTest](../src/test/java/eus/birtlh/g3/machine/controller/MachineControllerTest.java)
+**🧪 Tests.** [UserControllerTest](../../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [MachineControllerTest](../../src/test/java/eus/birtlh/g3/machine/controller/MachineControllerTest.java)
 
 Da a los listados paginados un formato común. Devuelve los elementos de la página actual y los totales que necesita el cliente para navegar por los resultados.
 
@@ -28,7 +28,7 @@ Da a los listados paginados un formato común. Devuelve los elementos de la pág
 
 ### [GlobalExceptionHandler.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/exception/GlobalExceptionHandler.java)
 
-**🧪 Tests.** [GlobalExceptionHandlerTest](../src/test/java/eus/birtlh/g3/common/exception/GlobalExceptionHandlerTest.java), [AuthControllerTest](../src/test/java/eus/birtlh/g3/auth/controller/AuthControllerTest.java)
+**🧪 Tests.** [GlobalExceptionHandlerTest](../../src/test/java/eus/birtlh/g3/common/exception/GlobalExceptionHandlerTest.java), [AuthControllerTest](../../src/test/java/eus/birtlh/g3/auth/controller/AuthControllerTest.java)
 
 Traduce las excepciones de Spring MVC y de la aplicación a respuestas `ApiErrorResponse`. Agrupa los errores de validación, conserva cabeceras como `Allow` y `Retry-After`, y registra los fallos inesperados.
 
@@ -39,7 +39,7 @@ Traduce las excepciones de Spring MVC y de la aplicación a respuestas `ApiError
 
 ### [FunctionalCodeGenerator.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/FunctionalCodeGenerator.java)
 
-**🧪 Tests.** [FunctionalCodeGeneratorTest](../src/test/java/eus/birtlh/g3/common/FunctionalCodeGeneratorTest.java)
+**🧪 Tests.** [FunctionalCodeGeneratorTest](../../src/test/java/eus/birtlh/g3/common/FunctionalCodeGeneratorTest.java)
 
 Genera códigos para usuarios, incidencias y preventivos, entre otras entidades. Combina el prefijo recibido con siete dígitos aleatorios y vuelve a generar el código si el repositorio indica que ya está ocupado.
 
@@ -47,7 +47,7 @@ Genera códigos para usuarios, incidencias y preventivos, entre otras entidades.
 
 ### [PaginationConstants.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/common/PaginationConstants.java)
 
-**🧪 Tests.** [UserControllerTest](../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [IncidentControllerTest](../src/test/java/eus/birtlh/g3/incident/controller/IncidentControllerTest.java), [MachineControllerTest](../src/test/java/eus/birtlh/g3/machine/controller/MachineControllerTest.java)
+**🧪 Tests.** [UserControllerTest](../../src/test/java/eus/birtlh/g3/user/controller/UserControllerTest.java), [IncidentControllerTest](../../src/test/java/eus/birtlh/g3/incident/controller/IncidentControllerTest.java), [MachineControllerTest](../../src/test/java/eus/birtlh/g3/machine/controller/MachineControllerTest.java)
 
 Centraliza los valores que usan los controladores para validar `page` y `size`. Por defecto, la API devuelve la página `0` con hasta `20` elementos. El tamaño permitido va de `1` a `100`.
 

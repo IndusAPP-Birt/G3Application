@@ -1,4 +1,4 @@
-package eus.birtlh.g3.dashboard.dto;
+package eus.birtlh.g3.dashboard.dto.summary;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -12,15 +12,28 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param inProgressCount número de preventivos en curso
  */
 public record InspectorPreventiveWorkloadResponse(
-        @Schema(description = "ID del inspector asignado.", example = "2")
+        @Schema(
+                description = "ID del inspector asignado.",
+                example = "2"
+        )
         long inspectorId,
+
         @Schema(description = "Nombre del inspector.")
         String name,
+
         @Schema(description = "Apellidos del inspector, si están informados.")
         String lastName,
-        @Schema(description = "Número de preventivos asignados sin iniciar (ASSIGNED).", example = "2")
+
+        @Schema(
+                description = "Número de preventivos asignados sin iniciar (ASSIGNED).",
+                example = "2"
+        )
         long assignedCount,
-        @Schema(description = "Número de preventivos en curso (IN_PROGRESS).", example = "0")
+
+        @Schema(
+                description = "Número de preventivos en curso (IN_PROGRESS).",
+                example = "0"
+        )
         long inProgressCount
 ) {
 }

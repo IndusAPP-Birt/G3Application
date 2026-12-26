@@ -2,13 +2,13 @@
 
 ### [OpenApiConfig.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/config/OpenApiConfig.java)
 
-**🧪 Tests.** [OpenApiConfigTest](../src/test/java/eus/birtlh/g3/config/OpenApiConfigTest.java), [SecurityConfigTest](../src/test/java/eus/birtlh/g3/config/SecurityConfigTest.java)
+**🧪 Tests.** [OpenApiConfigTest](../../src/test/java/eus/birtlh/g3/config/OpenApiConfigTest.java), [SecurityConfigTest](../../src/test/java/eus/birtlh/g3/config/SecurityConfigTest.java)
 
 Configura el título de la API y toma la versión de los metadatos de compilación. Declara Bearer JWT como requisito global de OpenAPI, con una excepción para el inicio de sesión definida en `AuthController`. Ordena los grupos de Swagger UI y sitúa `Dashboard` al final de las etiquetas configuradas.
 
 ### [SecurityConfig.java](/Users/kgmarzana/Desktop/birtlh/proyecto/g3/src/main/java/eus/birtlh/g3/config/SecurityConfig.java)
 
-**🧪 Tests.** [SecurityConfigTest](../src/test/java/eus/birtlh/g3/config/SecurityConfigTest.java), [AuthFlowIntegrationTest](../src/test/java/eus/birtlh/g3/auth/AuthFlowIntegrationTest.java)
+**🧪 Tests.** [SecurityConfigTest](../../src/test/java/eus/birtlh/g3/config/SecurityConfigTest.java), [AuthFlowIntegrationTest](../../src/test/java/eus/birtlh/g3/auth/AuthFlowIntegrationTest.java)
 
 Configura CORS para `/api/**` y define qué rutas son públicas, cuáles requieren un JWT y cuáles exigen un rol concreto. La cadena funciona sin sesión, conecta los manejadores JSON de `401` y `403`, y deniega las peticiones sin una regla aplicable.
 

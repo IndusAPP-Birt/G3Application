@@ -1,4 +1,4 @@
-package eus.birtlh.g3.dashboard.dto;
+package eus.birtlh.g3.dashboard.dto.work;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -9,11 +9,15 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param technician recuentos del técnico de mantenimiento, nulos para un inspector
  */
 public record MyWorkResponse(
-        @Schema(description = "Recuentos del inspector. Es nulo para un técnico de mantenimiento.",
-                types = {"object", "null"})
+        @Schema(
+                description = "Recuentos del inspector. Es nulo para un técnico de mantenimiento.",
+                types = {"object", "null"}
+        )
         InspectorWorkResponse inspector,
+
         @Schema(description = "Recuentos del técnico de mantenimiento. Es nulo para un inspector.",
-                types = {"object", "null"})
+                types = {"object", "null"}
+        )
         TechnicianWorkResponse technician
 ) {
 }

@@ -1,4 +1,4 @@
-package eus.birtlh.g3.dashboard.dto;
+package eus.birtlh.g3.dashboard.dto.location;
 
 import io.swagger.v3.oas.annotations.media.Schema;
 
@@ -13,15 +13,34 @@ import io.swagger.v3.oas.annotations.media.Schema;
  */
 @Schema(description = "Máquina con sus totales históricos de preventivos e incidencias.")
 public record MachineMaintenanceSummaryResponse(
-        @Schema(description = "ID de la máquina.", example = "12")
+        @Schema(
+                description = "ID de la máquina.",
+                example = "12"
+        )
         long id,
-        @Schema(description = "Código patrimonial vigente de la máquina.", example = "BOM-001")
+
+        @Schema(
+                description = "Código patrimonial vigente de la máquina.",
+                example = "BOM-001"
+        )
         String assetCode,
-        @Schema(description = "Nombre vigente de la máquina.", example = "Bomba hidráulica")
+
+        @Schema(
+                description = "Nombre vigente de la máquina.",
+                example = "Bomba hidráulica"
+        )
         String name,
-        @Schema(description = "Número de preventivos generados. Puede ser cero.", example = "8")
+
+        @Schema(
+                description = "Número de preventivos generados. Puede ser cero.",
+                example = "8"
+        )
         long preventiveCount,
-        @Schema(description = "Número de incidencias comunicadas. Puede ser cero.", example = "3")
+
+        @Schema(
+                description = "Número de incidencias comunicadas. Puede ser cero.",
+                example = "3"
+        )
         long incidentCount
 ) {
 }
