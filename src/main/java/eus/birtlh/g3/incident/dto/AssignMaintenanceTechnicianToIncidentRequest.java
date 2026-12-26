@@ -18,8 +18,12 @@ public record AssignMaintenanceTechnicianToIncidentRequest(
                 example = "10",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El ID del técnico de mantenimiento es obligatorio.")
-        @Positive(message = "El ID debe ser mayor que cero.")
+        @NotNull(
+                message = "El ID del técnico de mantenimiento es obligatorio."
+        )
+        @Positive(
+                message = "El ID debe ser mayor que cero."
+        )
         Long maintenanceTechnicianId
 ) {
 }

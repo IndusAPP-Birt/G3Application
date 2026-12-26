@@ -16,13 +16,17 @@ import jakarta.validation.constraints.Size;
         description = "Datos necesarios para comunicar una incidencia detectada durante un preventivo."
 )
 public record CreateIncidentRequest(
+        // TODO: Compartir el límite de 2_000 caracteres con Incident para alinear OpenAPI,
+        //  la validación y la longitud de la columna.
         @Schema(
                 description = "Descripción del problema detectado.",
                 example = "El compresor presenta una fuga de aceite en la conexión de salida.",
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 maxLength = 2_000
         )
-        @NotBlank(message = "La descripción de la incidencia es obligatoria.")
+        @NotBlank(
+                message = "La descripción de la incidencia es obligatoria."
+        )
         @Size(
                 max = 2_000,
                 message = "La descripción de la incidencia no puede superar los {max} caracteres."
@@ -34,7 +38,9 @@ public record CreateIncidentRequest(
                 example = "HIGH",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "La gravedad de la incidencia es obligatoria.")
+        @NotNull(
+                message = "La gravedad de la incidencia es obligatoria."
+        )
         IncidentSeverity severity
 ) {
 

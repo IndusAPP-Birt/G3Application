@@ -122,6 +122,7 @@ public class GlobalExceptionHandler {
      * @param ex excepción que identifica el rol o estado no válido del técnico
      * @return respuesta de error con estado HTTP 400
      */
+    // TODO: Adaptar el manejador al renombrado a MaintenanceTechnicianNotEligibleException.
     @ExceptionHandler(UserIsNotMaintenanceTechnicianException.class)
     public ResponseEntity<ApiErrorResponse> handleUserIsNotMaintenanceTechnicianException(
             @NonNull UserIsNotMaintenanceTechnicianException ex

@@ -1,7 +1,8 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que falta una actuación para resolver la incidencia por primera vez o tras un rechazo.
+ * Indica que falta una actuación de trabajo para resolver la incidencia.
+ * Si hay un rechazo vigente, la actuación debe haberse registrado después de ese rechazo.
  */
 public class IncidentActionRequiredException extends RuntimeException {
 

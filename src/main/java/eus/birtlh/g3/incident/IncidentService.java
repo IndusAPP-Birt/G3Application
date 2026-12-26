@@ -3,11 +3,22 @@ package eus.birtlh.g3.incident;
 import eus.birtlh.g3.common.FunctionalCodeGenerator;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
-import eus.birtlh.g3.incident.dto.*;
+import eus.birtlh.g3.incident.dto.AssignMaintenanceTechnicianToIncidentRequest;
+import eus.birtlh.g3.incident.dto.CreateIncidentRequest;
+import eus.birtlh.g3.incident.dto.IncidentActionResponse;
+import eus.birtlh.g3.incident.dto.IncidentDetailResponse;
+import eus.birtlh.g3.incident.dto.IncidentResponse;
+import eus.birtlh.g3.incident.dto.RecordIncidentActionRequest;
 import eus.birtlh.g3.incident.event.IncidentAssignedEvent;
 import eus.birtlh.g3.incident.event.IncidentResolutionRejectedEvent;
 import eus.birtlh.g3.incident.event.IncidentResponsibleInspectorReassignedEvent;
-import eus.birtlh.g3.incident.exception.*;
+import eus.birtlh.g3.incident.exception.IncidentAccessDeniedException;
+import eus.birtlh.g3.incident.exception.IncidentActionNotFoundException;
+import eus.birtlh.g3.incident.exception.IncidentActionRequiredException;
+import eus.birtlh.g3.incident.exception.IncidentNotFoundException;
+import eus.birtlh.g3.incident.exception.InvalidIncidentStatusTransitionException;
+import eus.birtlh.g3.incident.exception.MaintenanceTechnicianNotAssignedToIncidentException;
+import eus.birtlh.g3.incident.exception.UserIsNotMaintenanceTechnicianException;
 import eus.birtlh.g3.incident.mapper.IncidentActionMapper;
 import eus.birtlh.g3.incident.mapper.IncidentMapper;
 import eus.birtlh.g3.incident.mapper.IncidentSeverityMapper;
@@ -103,35 +114,6 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene el detalle de una incidencia por su ID.
-     *
-     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
-     * está disponible para administración, para el inspector que comunicó la incidencia,
-     * para el inspector responsable y para el técnico actualmente asignado.</p>
-     *
-     * @param id                     ID de la incidencia solicitada
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de detalle de la incidencia encontrada
-     * @throws IncidentNotFoundException     si no existe una incidencia con el ID indicado
-     * @throws UserNotFoundException         si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
-     */
-    @Transactional(readOnly = true)
-    public IncidentDetailResponse getIncidentById(Long id, String authenticatedUserEmail) {
-        Incident incident = incidentRepository.findById(id)
-                .orElseThrow(() -> new IncidentNotFoundException(
-                        "No existe una incidencia con el ID " + id + "."
-                ));
-
-        validateUserCanViewIncident(incident, authenticatedUserEmail);
-
-        List<IncidentAction> actions =
-                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(id);
-
-        return IncidentMapper.toDetailResponse(incident, actions);
-    }
-
-    /**
      * Obtiene una página de incidencias cuyo código funcional contiene el texto indicado.
      *
      * <p>Elimina los espacios iniciales y finales antes de buscar.
@@ -161,93 +143,93 @@ public class IncidentService {
     }
 
     /**
-     * Consulta una actuación de trabajo o un rechazo dentro de una incidencia que el usuario puede ver.
+     * Obtiene una página de incidencias filtradas por estado.
      *
-     * @param incidentId             ID de la incidencia
-     * @param incidentActionId       ID de la actuación
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return DTO público de la actuación encontrada
-     * @throws IncidentNotFoundException       si no existe la incidencia
-     * @throws UserNotFoundException           si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
-     * @throws IncidentActionNotFoundException si la incidencia no contiene la actuación indicada
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page   número de página. La primera página es la 0.
+     * @param size   número de incidencias por página
+     * @param status estado por el que se filtran las incidencias
+     * @return página de incidencias con el estado indicado, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public IncidentActionResponse getIncidentActionById(
-            Long incidentId,
-            Long incidentActionId,
-            String authenticatedUserEmail
+    public PageResponse<IncidentResponse> getIncidentsByStatus(
+            int page,
+            int size,
+            IncidentStatus status
     ) {
-        Incident incident = incidentRepository.findById(incidentId)
-                .orElseThrow(() -> new IncidentNotFoundException(
-                        "No existe una incidencia con el ID " + incidentId + "."
-                ));
+        Page<Incident> incidents = incidentRepository.findByStatus(
+                status,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
-        validateUserCanViewIncident(incident, authenticatedUserEmail);
-
-        IncidentAction incidentAction = incidentActionRepository.findByIdAndIncidentId(incidentActionId, incidentId)
-                .orElseThrow(() -> new IncidentActionNotFoundException(
-                        "No existe una actuación con el ID " + incidentActionId
-                                + " en la incidencia con el ID " + incidentId + "."
-                ));
-
-        return IncidentActionMapper.toResponse(incidentAction);
+        return new PageResponse<>(
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
     }
 
     /**
-     * Busca actuaciones de trabajo y rechazos por coincidencia parcial del código funcional.
+     * Obtiene una página de incidencias filtradas por gravedad.
      *
-     * <p>Recorta los espacios de los extremos del texto y busca sin distinguir entre mayúsculas
-     * y minúsculas. Aplica la visibilidad según el rol antes de paginar y calcular el total.
-     * Los resultados se ordenan por ID descendente.</p>
+     * <p>Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page                   Número de página. La primera página es la 0.
-     * @param size                   número de resultados por página
-     * @param code                   texto de búsqueda del código funcional
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @return página de coincidencias accesibles, que puede estar vacía
-     * @throws UserNotFoundException         si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el rol del usuario no permite buscar actuaciones
+     * @param page     número de página. La primera página es la 0.
+     * @param size     número de incidencias por página
+     * @param severity nivel de gravedad por el que se filtran las incidencias
+     * @return página de incidencias con la gravedad indicada, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PageResponse<IncidentActionResponse> getIncidentActionsByCode(
+    public PageResponse<IncidentResponse> getIncidentsBySeverity(
             int page,
             int size,
-            String code,
-            String authenticatedUserEmail
+            IncidentSeverity severity
     ) {
-        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario autenticado no encontrado."
-                ));
-
-        String fragment = code.strip();
-        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
-
-        Role role = authenticatedUser.getRole();
-        Page<IncidentAction> actions;
-        if (role == Role.ROLE_ADMINISTRATOR) {
-            actions = incidentActionRepository.findByIncidentActionCodeContainingIgnoreCase(fragment, pageRequest);
-        } else if (role == Role.ROLE_INSPECTOR) {
-            actions = incidentActionRepository.findVisibleToInspectorByCode(
-                    authenticatedUser.getId(), fragment, pageRequest
-            );
-        } else if (role == Role.ROLE_MAINTENANCE_TECHNICIAN) {
-            actions = incidentActionRepository.findByIncidentAssignedTechnicianIdAndIncidentActionCodeContainingIgnoreCase(
-                    authenticatedUser.getId(), fragment, pageRequest
-            );
-        } else {
-            throw new IncidentAccessDeniedException("El usuario autenticado no puede buscar actuaciones.");
-        }
+        Page<Incident> incidents = incidentRepository.findBySeverity(
+                severity,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
         return new PageResponse<>(
-                actions.getContent().stream()
-                        .map(IncidentActionMapper::toResponse)
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
                         .toList(),
-                actions.getNumber(),
-                actions.getSize(),
-                actions.getTotalElements(),
-                actions.getTotalPages()
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene las incidencias comunicadas en los preventivos de la máquina indicada.
+     *
+     * @param page      Número de página. La primera página es la 0.
+     * @param size      número de incidencias por página
+     * @param machineId ID de la máquina
+     * @return página ordenada por ID descendente, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByMachineId(int page, int size, long machineId) {
+        Page<IncidentResponse> incidents = incidentRepository
+                .findByPreventivePreventivePlanAssignmentMachineId(
+                        machineId, PageRequest.of(page, size, Sort.by("id").descending())
+                )
+                .map(IncidentMapper::toResponse);
+
+        return new PageResponse<>(
+                incidents.getContent(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
         );
     }
 
@@ -294,23 +276,64 @@ public class IncidentService {
     }
 
     /**
-     * Obtiene las incidencias comunicadas en los preventivos de la máquina indicada.
+     * Obtiene una página de incidencias asignadas a un técnico concreto.
      *
-     * @param page      Número de página. La primera página es la 0.
-     * @param size      número de incidencias por página
-     * @param machineId ID de la máquina
-     * @return página ordenada por ID descendente, que puede estar vacía
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de incidencias por página
+     * @param technicianId ID del técnico asignado a las incidencias
+     * @return página de incidencias asignadas al técnico, que puede estar vacía
      */
     @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsByMachineId(int page, int size, long machineId) {
-        Page<IncidentResponse> incidents = incidentRepository
-                .findByPreventivePreventivePlanAssignmentMachineId(
-                        machineId, PageRequest.of(page, size, Sort.by("id").descending())
-                )
-                .map(IncidentMapper::toResponse);
+    public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianId(
+            int page,
+            int size,
+            Long technicianId
+    ) {
+        Page<Incident> incidents = incidentRepository.findByAssignedTechnicianId(
+                technicianId,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
 
         return new PageResponse<>(
-                incidents.getContent(),
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Obtiene una página de incidencias comunicadas por un inspector concreto.
+     *
+     * <p>Los resultados se ordenan por ID descendente.</p>
+     *
+     * @param page        número de página. La primera página es la 0.
+     * @param size        número de incidencias por página
+     * @param inspectorId ID del inspector que comunicó las incidencias
+     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
+     */
+    @Transactional(readOnly = true)
+    public PageResponse<IncidentResponse> getIncidentsByReportedByInspectorId(
+            int page,
+            int size,
+            Long inspectorId
+    ) {
+        Page<Incident> incidents = incidentRepository.findByReportedByInspectorId(
+                inspectorId,
+                PageRequest.of(page, size, Sort.by("id").descending())
+        );
+
+        return new PageResponse<>(
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
                 incidents.getNumber(),
                 incidents.getSize(),
                 incidents.getTotalElements(),
@@ -397,8 +420,12 @@ public class IncidentService {
      * @param severity        nivel de gravedad por el que filtrar
      * @return página de incidencias coincidentes, que puede estar vacía
      */
+    @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getAssignedIncidentsBySeverity(
-            int page, int size, String technicianEmail, IncidentSeverity severity
+            int page,
+            int size,
+            String technicianEmail,
+            IncidentSeverity severity
     ) {
         Page<Incident> incidents = incidentRepository.findByAssignedTechnicianEmailAndSeverity(
                 technicianEmail,
@@ -406,39 +433,6 @@ public class IncidentService {
                 PageRequest.of(page, size, Sort.by("id").descending())
         );
         return toIncidentPageResponse(incidents);
-    }
-
-    /**
-     * Obtiene una página de incidencias asignadas a un técnico concreto.
-     *
-     * <p>Los resultados se ordenan por ID descendente.</p>
-     *
-     * @param page         número de página. La primera página es la 0.
-     * @param size         número de incidencias por página
-     * @param technicianId ID del técnico asignado a las incidencias
-     * @return página de incidencias asignadas al técnico, que puede estar vacía
-     */
-    @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsByAssignedTechnicianId(
-            int page,
-            int size,
-            Long technicianId
-    ) {
-        Page<Incident> incidents = incidentRepository.findByAssignedTechnicianId(
-                technicianId,
-                PageRequest.of(page, size, Sort.by("id").descending())
-        );
-
-        return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
-                        .map(IncidentMapper::toResponse)
-                        .toList(),
-                incidents.getNumber(),
-                incidents.getSize(),
-                incidents.getTotalElements(),
-                incidents.getTotalPages()
-        );
     }
 
     /**
@@ -466,8 +460,8 @@ public class IncidentService {
         Page<Incident> incidents = code == null
                 ? incidentRepository.findByReportedByInspectorEmail(inspectorEmail, pageRequest)
                 : incidentRepository.findByReportedByInspectorEmailAndIncidentCodeContainingIgnoreCase(
-                        inspectorEmail, code.strip(), pageRequest
-                );
+                inspectorEmail, code.strip(), pageRequest
+        );
 
         return new PageResponse<>(
                 incidents.getContent()
@@ -494,7 +488,10 @@ public class IncidentService {
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getReportedIncidentsByStatus(
-            int page, int size, String inspectorEmail, IncidentStatus status
+            int page,
+            int size,
+            String inspectorEmail,
+            IncidentStatus status
     ) {
         Page<IncidentResponse> incidents = incidentRepository.findByReportedByInspectorEmailAndStatus(
                 inspectorEmail,
@@ -522,6 +519,7 @@ public class IncidentService {
      * @param severity       nivel de gravedad por el que filtrar
      * @return página de incidencias coincidentes, que puede estar vacía
      */
+    @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getReportedIncidentsBySeverity(
             int page, int size, String inspectorEmail, IncidentSeverity severity
     ) {
@@ -565,7 +563,10 @@ public class IncidentService {
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getManagedIncidentsByCode(
-            int page, int size, String inspectorEmail, String code
+            int page,
+            int size,
+            String inspectorEmail,
+            String code
     ) {
         Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndIncidentCodeContainingIgnoreCase(
                 inspectorEmail,
@@ -586,7 +587,10 @@ public class IncidentService {
      */
     @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getManagedIncidentsByStatus(
-            int page, int size, String inspectorEmail, IncidentStatus status
+            int page,
+            int size,
+            String inspectorEmail,
+            IncidentStatus status
     ) {
         Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndStatus(
                 inspectorEmail,
@@ -606,8 +610,12 @@ public class IncidentService {
      * @param severity       nivel de gravedad por el que filtrar
      * @return página de incidencias coincidentes, que puede estar vacía
      */
+    @Transactional(readOnly = true)
     public PageResponse<IncidentResponse> getManagedIncidentsBySeverity(
-            int page, int size, String inspectorEmail, IncidentSeverity severity
+            int page,
+            int size,
+            String inspectorEmail,
+            IncidentSeverity severity
     ) {
         Page<Incident> incidents = incidentRepository.findByResponsibleInspectorEmailAndSeverity(
                 inspectorEmail,
@@ -617,115 +625,123 @@ public class IncidentService {
         return toIncidentPageResponse(incidents);
     }
 
-    private PageResponse<IncidentResponse> toIncidentPageResponse(Page<Incident> incidents) {
-        return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
-                        .map(IncidentMapper::toResponse)
-                        .toList(),
-                incidents.getNumber(),
-                incidents.getSize(),
-                incidents.getTotalElements(),
-                incidents.getTotalPages()
-        );
+    /**
+     * Obtiene el detalle de una incidencia por su ID.
+     *
+     * <p>Incluye las actuaciones de trabajo y los rechazos en orden cronológico. El detalle
+     * está disponible para administración, para el inspector que comunicó la incidencia,
+     * para el inspector responsable y para el técnico actualmente asignado.</p>
+     *
+     * @param id                     ID de la incidencia solicitada
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @return DTO público de detalle de la incidencia encontrada
+     * @throws IncidentNotFoundException     si no existe una incidencia con el ID indicado
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    @Transactional(readOnly = true)
+    public IncidentDetailResponse getIncidentById(Long id, String authenticatedUserEmail) {
+        Incident incident = incidentRepository.findById(id)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "No existe una incidencia con el ID " + id + "."
+                ));
+
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
+
+        List<IncidentAction> actions =
+                incidentActionRepository.findByIncidentIdOrderByCreatedAtAsc(id);
+
+        return IncidentMapper.toDetailResponse(incident, actions);
     }
 
     /**
-     * Obtiene una página de incidencias comunicadas por un inspector concreto.
+     * Consulta una actuación de trabajo o un rechazo dentro de una incidencia que el usuario puede ver.
      *
-     * <p>Los resultados se ordenan por ID descendente.</p>
-     *
-     * @param page        número de página. La primera página es la 0.
-     * @param size        número de incidencias por página
-     * @param inspectorId ID del inspector que comunicó las incidencias
-     * @return página de incidencias comunicadas por el inspector, que puede estar vacía
+     * @param incidentId             ID de la incidencia
+     * @param incidentActionId       ID de la actuación
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @return DTO público de la actuación encontrada
+     * @throws IncidentNotFoundException       si no existe la incidencia
+     * @throws UserNotFoundException           si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException   si el usuario no puede consultar la incidencia
+     * @throws IncidentActionNotFoundException si la incidencia no contiene la actuación indicada
      */
     @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsByReportedByInspectorId(
-            int page,
-            int size,
-            Long inspectorId
+    public IncidentActionResponse getIncidentActionById(
+            Long incidentId,
+            Long incidentActionId,
+            String authenticatedUserEmail
     ) {
-        Page<Incident> incidents = incidentRepository.findByReportedByInspectorId(
-                inspectorId,
-                PageRequest.of(page, size, Sort.by("id").descending())
-        );
+        Incident incident = incidentRepository.findById(incidentId)
+                .orElseThrow(() -> new IncidentNotFoundException(
+                        "No existe una incidencia con el ID " + incidentId + "."
+                ));
 
-        return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
-                        .map(IncidentMapper::toResponse)
-                        .toList(),
-                incidents.getNumber(),
-                incidents.getSize(),
-                incidents.getTotalElements(),
-                incidents.getTotalPages()
-        );
+        validateUserCanViewIncident(incident, authenticatedUserEmail);
+
+        IncidentAction incidentAction = incidentActionRepository.findByIdAndIncidentId(incidentActionId, incidentId)
+                .orElseThrow(() -> new IncidentActionNotFoundException(
+                        "No existe una actuación con el ID " + incidentActionId
+                                + " en la incidencia con el ID " + incidentId + "."
+                ));
+
+        return IncidentActionMapper.toResponse(incidentAction);
     }
 
     /**
-     * Obtiene una página de incidencias filtradas por estado.
+     * Busca actuaciones de trabajo y rechazos por coincidencia parcial del código de la entrada ({@code ACT} o {@code REJ}).
      *
-     * <p>Los resultados se ordenan por ID descendente.</p>
+     * <p>Recorta los espacios de los extremos del texto y busca sin distinguir entre mayúsculas
+     * y minúsculas. Aplica la visibilidad según el rol antes de paginar y calcular el total.
+     * Los resultados se ordenan por ID descendente.</p>
      *
-     * @param page   número de página. La primera página es la 0.
-     * @param size   número de incidencias por página
-     * @param status estado por el que se filtran las incidencias
-     * @return página de incidencias con el estado indicado, que puede estar vacía
+     * @param page                   Número de página. La primera página es la 0.
+     * @param size                   número de resultados por página
+     * @param code                   fragmento del código funcional de la entrada
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @return página de coincidencias accesibles, que puede estar vacía
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el rol del usuario no permite buscar actuaciones
      */
     @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsByStatus(
+    public PageResponse<IncidentActionResponse> getIncidentActionsByCode(
             int page,
             int size,
-            IncidentStatus status
+            String code,
+            String authenticatedUserEmail
     ) {
-        Page<Incident> incidents = incidentRepository.findByStatus(
-                status,
-                PageRequest.of(page, size, Sort.by("id").descending())
-        );
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        String fragment = code.strip();
+        PageRequest pageRequest = PageRequest.of(page, size, Sort.by("id").descending());
+
+        Role role = authenticatedUser.getRole();
+        Page<IncidentAction> actions;
+        if (role == Role.ROLE_ADMINISTRATOR) {
+            actions = incidentActionRepository.findByIncidentActionCodeContainingIgnoreCase(fragment, pageRequest);
+        } else if (role == Role.ROLE_INSPECTOR) {
+            actions = incidentActionRepository.findVisibleToInspectorByCode(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else if (role == Role.ROLE_MAINTENANCE_TECHNICIAN) {
+            actions = incidentActionRepository.findByIncidentAssignedTechnicianIdAndIncidentActionCodeContainingIgnoreCase(
+                    authenticatedUser.getId(), fragment, pageRequest
+            );
+        } else {
+            throw new IncidentAccessDeniedException("El usuario autenticado no puede buscar actuaciones.");
+        }
 
         return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
-                        .map(IncidentMapper::toResponse)
+                actions.getContent().stream()
+                        .map(IncidentActionMapper::toResponse)
                         .toList(),
-                incidents.getNumber(),
-                incidents.getSize(),
-                incidents.getTotalElements(),
-                incidents.getTotalPages()
-        );
-    }
-
-    /**
-     * Obtiene una página de incidencias filtradas por gravedad.
-     *
-     * <p>Los resultados se ordenan por ID descendente.</p>
-     *
-     * @param page     número de página. La primera página es la 0.
-     * @param size     número de incidencias por página
-     * @param severity nivel de gravedad por el que se filtran las incidencias
-     * @return página de incidencias con la gravedad indicada, que puede estar vacía
-     */
-    @Transactional(readOnly = true)
-    public PageResponse<IncidentResponse> getIncidentsBySeverity(
-            int page,
-            int size,
-            IncidentSeverity severity
-    ) {
-        Page<Incident> incidents = incidentRepository.findBySeverity(
-                severity,
-                PageRequest.of(page, size, Sort.by("id").descending())
-        );
-
-        return new PageResponse<>(
-                incidents.getContent()
-                        .stream()
-                        .map(IncidentMapper::toResponse)
-                        .toList(),
-                incidents.getNumber(),
-                incidents.getSize(),
-                incidents.getTotalElements(),
-                incidents.getTotalPages()
+                actions.getNumber(),
+                actions.getSize(),
+                actions.getTotalElements(),
+                actions.getTotalPages()
         );
     }
 
@@ -856,6 +872,7 @@ public class IncidentService {
                         "No existe un usuario con el ID " + request.maintenanceTechnicianId() + "."
                 ));
 
+        // TODO: Usar MaintenanceTechnicianNotEligibleException para los errores de rol y de cuenta deshabilitada.
         if (maintenanceTechnician.getRole() != Role.ROLE_MAINTENANCE_TECHNICIAN) {
             throw new UserIsNotMaintenanceTechnicianException(
                     "El usuario indicado no tiene el rol de técnico de mantenimiento."
@@ -1241,6 +1258,61 @@ public class IncidentService {
         return IncidentMapper.toResponse(incident);
     }
 
+    // TODO: Reutilizar toIncidentPageResponse en los listados de incidencias que repiten la conversión.
+    private PageResponse<IncidentResponse> toIncidentPageResponse(Page<Incident> incidents) {
+        return new PageResponse<>(
+                incidents.getContent()
+                        .stream()
+                        .map(IncidentMapper::toResponse)
+                        .toList(),
+                incidents.getNumber(),
+                incidents.getSize(),
+                incidents.getTotalElements(),
+                incidents.getTotalPages()
+        );
+    }
+
+    /**
+     * Comprueba que el usuario autenticado pueda consultar el detalle de la incidencia.
+     *
+     * <p>La consulta está permitida para administración, para el inspector que comunicó la
+     * incidencia, para el inspector responsable y para el técnico actualmente asignado.</p>
+     *
+     * @param incident               incidencia cuyo detalle se quiere consultar
+     * @param authenticatedUserEmail correo electrónico del usuario autenticado
+     * @throws UserNotFoundException         si no existe el usuario identificado por el token
+     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
+     */
+    private void validateUserCanViewIncident(
+            Incident incident,
+            String authenticatedUserEmail
+    ) {
+        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
+                .orElseThrow(() -> new UserNotFoundException(
+                        "Usuario autenticado no encontrado."
+                ));
+
+        if (authenticatedUser.getRole() == Role.ROLE_ADMINISTRATOR) {
+            return;
+        }
+
+        boolean isInspectorRelatedToIncident =
+                authenticatedUser.getRole() == Role.ROLE_INSPECTOR
+                        && (incident.getReportedByInspector().getId().equals(authenticatedUser.getId())
+                        || incident.getResponsibleInspector().getId().equals(authenticatedUser.getId()));
+
+        boolean isAssignedMaintenanceTechnician =
+                authenticatedUser.getRole() == Role.ROLE_MAINTENANCE_TECHNICIAN
+                        && incident.getAssignedTechnician() != null
+                        && incident.getAssignedTechnician().getId().equals(authenticatedUser.getId());
+
+        if (!isInspectorRelatedToIncident && !isAssignedMaintenanceTechnician) {
+            throw new IncidentAccessDeniedException(
+                    "El usuario autenticado no puede consultar esta incidencia."
+            );
+        }
+    }
+
     /**
      * Comprueba que el técnico autenticado sea el actualmente asignado a la incidencia.
      *
@@ -1294,47 +1366,6 @@ public class IncidentService {
         ) {
             throw new IncidentAccessDeniedException(
                     "Solo el inspector responsable de la incidencia puede realizar esta operación."
-            );
-        }
-    }
-
-    /**
-     * Comprueba que el usuario autenticado pueda consultar el detalle de la incidencia.
-     *
-     * <p>La consulta está permitida para administración, para el inspector que comunicó la
-     * incidencia, para el inspector responsable y para el técnico actualmente asignado.</p>
-     *
-     * @param incident               incidencia cuyo detalle se quiere consultar
-     * @param authenticatedUserEmail correo electrónico del usuario autenticado
-     * @throws UserNotFoundException         si no existe el usuario identificado por el token
-     * @throws IncidentAccessDeniedException si el usuario no puede consultar la incidencia
-     */
-    private void validateUserCanViewIncident(
-            Incident incident,
-            String authenticatedUserEmail
-    ) {
-        User authenticatedUser = userRepository.findByEmail(authenticatedUserEmail)
-                .orElseThrow(() -> new UserNotFoundException(
-                        "Usuario autenticado no encontrado."
-                ));
-
-        if (authenticatedUser.getRole() == Role.ROLE_ADMINISTRATOR) {
-            return;
-        }
-
-        boolean isInspectorRelatedToIncident =
-                authenticatedUser.getRole() == Role.ROLE_INSPECTOR
-                        && (incident.getReportedByInspector().getId().equals(authenticatedUser.getId())
-                        || incident.getResponsibleInspector().getId().equals(authenticatedUser.getId()));
-
-        boolean isAssignedMaintenanceTechnician =
-                authenticatedUser.getRole() == Role.ROLE_MAINTENANCE_TECHNICIAN
-                        && incident.getAssignedTechnician() != null
-                        && incident.getAssignedTechnician().getId().equals(authenticatedUser.getId());
-
-        if (!isInspectorRelatedToIncident && !isAssignedMaintenanceTechnician) {
-            throw new IncidentAccessDeniedException(
-                    "El usuario autenticado no puede consultar esta incidencia."
             );
         }
     }

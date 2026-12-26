@@ -4,6 +4,8 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte niveles de gravedad de incidencias en opciones de catálogo.
@@ -18,7 +20,8 @@ public final class IncidentSeverityMapper {
      * @return opción de catálogo correspondiente a la gravedad
      * @throws IllegalArgumentException si la gravedad es {@code null}
      */
-    public static CatalogOptionResponse toResponse(IncidentSeverity severity) {
+    @Contract("null -> fail; !null -> new")
+    public static @NonNull CatalogOptionResponse toResponse(IncidentSeverity severity) {
         if (severity == null) {
             throw new IllegalArgumentException("La gravedad de la incidencia es obligatoria.");
         }

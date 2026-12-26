@@ -21,7 +21,13 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 /**
@@ -29,7 +35,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  */
 @Tag(
         name = "Incidencias de preventivos",
-        description = "Consulta y creación de incidencias detectadas durante la ejecución de mantenimientos preventivos."
+        description = """
+                Consulta y creación de incidencias detectadas durante la ejecución
+                de mantenimientos preventivos.
+                """
 )
 @RestController
 @RequestMapping("/api/preventives")
@@ -37,6 +46,10 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 public class PreventiveIncidentController {
 
     private final IncidentService incidentService;
+
+    // TODO: Aplicar la validación común de (long) page * size y devolver HTTP 400
+    //  si el desplazamiento supera Integer.MAX_VALUE.
+    // TODO: Alinear el tratamiento de los ID no numéricos con OpenAPI y la regla de SecurityConfig.
 
     /**
      * Obtiene una página de incidencias asociadas a un preventivo.
@@ -52,32 +65,38 @@ public class PreventiveIncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias de un preventivo",
-            description = "Devuelve una página de incidencias asociadas al preventivo indicado. "
-                    + "Los administradores y los inspectores pueden consultar las incidencias de cualquier preventivo. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    Devuelve una página de incidencias asociadas al preventivo indicado.
+                    Los administradores y los inspectores pueden consultar las incidencias de cualquier preventivo.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve una página de incidencias asociadas al preventivo, que puede estar vacía."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID del preventivo o los parámetros de paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de administrador o inspector."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe un preventivo con el ID indicado."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = """
+                                    Devuelve una página de incidencias asociadas al preventivo, que puede estar vacía.
+                                    """
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID del preventivo o los parámetros de paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador o inspector."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe un preventivo con el ID indicado."
+                    )
+            }
+    )
     @GetMapping("/{preventiveId:[+-]?[0-9]+}/incidents")
     public ResponseEntity<ApiSuccessResponse<PageResponse<IncidentResponse>>> findAllIncidentsByPreventiveId(
             @Parameter(
@@ -86,7 +105,8 @@ public class PreventiveIncidentController {
             )
             @RequestParam(
                     name = "page",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
             @Min(
                     value = PaginationConstants.MIN_PAGE,
                     message = "La página debe ser {value} o mayor."
@@ -97,8 +117,10 @@ public class PreventiveIncidentController {
                     description = "Número de incidencias por página.",
                     example = "20"
             )
-            @RequestParam(name = "size",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
             @Min(
                     value = PaginationConstants.MIN_PAGE_SIZE,
                     message = "El tamaño de página debe ser {value} o mayor."
@@ -119,7 +141,11 @@ public class PreventiveIncidentController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        incidentService.getIncidentsByPreventiveId(page, size, preventiveId),
+                        incidentService.getIncidentsByPreventiveId(
+                                page,
+                                size,
+                                preventiveId
+                        ),
                         "Incidencias obtenidas correctamente."
                 )
         );
@@ -128,6 +154,8 @@ public class PreventiveIncidentController {
     /**
      * Comunica una incidencia detectada durante la ejecución de un preventivo.
      *
+     * <p>Solo puede comunicarla el inspector asignado y el preventivo debe estar en curso.</p>
+     *
      * @param preventiveId ID del preventivo en el que se detecta la incidencia
      * @param request      solicitud con la descripción y la gravedad de la incidencia
      * @param jwt          token JWT del inspector autenticado
@@ -135,39 +163,50 @@ public class PreventiveIncidentController {
      */
     @Operation(
             summary = "Comunica una incidencia durante un preventivo",
-            description = "El inspector asignado a un preventivo en progreso puede comunicar una incidencia detectada durante su ejecución."
+            description = """
+                    El inspector asignado a un preventivo en progreso puede comunicar una incidencia
+                    detectada durante su ejecución.
+                    """
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "201",
-                    description = "Devuelve la incidencia creada.",
-                    headers = @Header(
-                            name = "Location",
-                            description = "URL de consulta de la incidencia creada.",
-                            schema = @Schema(type = "string", format = "uri")
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "201",
+                            description = "Devuelve la incidencia creada.",
+                            headers = @Header(
+                                    name = "Location",
+                                    description = "URL de consulta de la incidencia creada.",
+                                    schema = @Schema(
+                                            type = "string",
+                                            format = "uri"
+                                    )
+                            )
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID o el cuerpo de la solicitud no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = """
+                                    La operación requiere el rol de inspector y que el preventivo
+                                    esté asignado al inspector autenticado.
+                                    """
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe el preventivo o el inspector autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "409",
+                            description = "El preventivo no está en progreso."
                     )
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "El ID o el cuerpo de la solicitud no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            ),
-            @ApiResponse(
-                    responseCode = "403",
-                    description = "La operación requiere el rol de inspector y que el preventivo esté asignado al inspector autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "404",
-                    description = "No existe el preventivo o el inspector autenticado."
-            ),
-            @ApiResponse(
-                    responseCode = "409",
-                    description = "El preventivo no está en progreso."
-            )
-    })
+            }
+    )
     @PostMapping("/{preventiveId}/incidents")
     public ResponseEntity<ApiSuccessResponse<IncidentResponse>> createIncident(
             @Parameter(
@@ -179,7 +218,8 @@ public class PreventiveIncidentController {
             Long preventiveId,
 
             @Valid
-            @RequestBody CreateIncidentRequest request,
+            @RequestBody
+            CreateIncidentRequest request,
 
             @AuthenticationPrincipal
             Jwt jwt

@@ -1,7 +1,8 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que el usuario autenticado carece de permiso para consultar o gestionar una incidencia.
+ * Indica que el usuario autenticado carece de permiso para consultar o gestionar incidencias
+ * o consultar sus actuaciones.
  */
 public class IncidentAccessDeniedException extends RuntimeException {
 

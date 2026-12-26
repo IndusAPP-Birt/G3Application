@@ -1,8 +1,7 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que no se ha encontrado una actuación por su código funcional o por su ID dentro
- * de la incidencia consultada.
+ * Indica que no se ha encontrado una actuación con el ID solicitado en la incidencia consultada.
  */
 public class IncidentActionNotFoundException extends RuntimeException {
 

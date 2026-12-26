@@ -15,8 +15,12 @@ public record ReassignResponsibleInspectorRequest(
                 example = "6",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(message = "El ID del inspector es obligatorio.")
-        @Positive(message = "El ID debe ser mayor que cero.")
+        @NotNull(
+                message = "El ID del inspector es obligatorio."
+        )
+        @Positive(
+                message = "El ID debe ser mayor que cero."
+        )
         Long inspectorId
 ) {
 }

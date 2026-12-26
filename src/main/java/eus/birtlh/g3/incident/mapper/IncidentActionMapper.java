@@ -7,6 +7,8 @@ import eus.birtlh.g3.user.dto.UserResponse;
 import eus.birtlh.g3.user.mapper.UserMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte las entradas del historial de incidencias en respuestas de la API.
@@ -21,7 +23,8 @@ public final class IncidentActionMapper {
      * @return datos de la entrada, incluido su tipo y autor
      * @throws IllegalArgumentException si la entrada es nula o carece de ID
      */
-    public static IncidentActionResponse toResponse(IncidentAction incidentAction) {
+    @Contract("null -> fail")
+    public static @NonNull IncidentActionResponse toResponse(IncidentAction incidentAction) {
         if (incidentAction == null) {
             throw new IllegalArgumentException("La actuación es obligatoria.");
         }
