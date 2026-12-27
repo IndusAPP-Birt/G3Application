@@ -16,6 +16,8 @@ import jakarta.validation.constraints.Size;
         description = "Solicitud de restablecimiento de contraseña."
 )
 public record ResetUserPasswordRequest(
+        // TODO: Validar el máximo de 72 bytes en UTF-8 en el alta y el restablecimiento
+        //  de contraseñas para devolver HTTP 400 antes de que BCrypt rechace la entrada.
         @Schema(
                 description = "Nueva contraseña del usuario.",
                 example = "NuevaClave123!",

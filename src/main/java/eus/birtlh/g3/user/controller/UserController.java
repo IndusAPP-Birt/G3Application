@@ -5,12 +5,12 @@ import eus.birtlh.g3.common.dto.ApiSuccessResponse;
 import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.common.dto.PageResponse;
 import eus.birtlh.g3.user.Role;
+import eus.birtlh.g3.user.UserService;
 import eus.birtlh.g3.user.UserValidationConstraints;
 import eus.birtlh.g3.user.dto.CreateUserRequest;
 import eus.birtlh.g3.user.dto.ResetUserPasswordRequest;
 import eus.birtlh.g3.user.dto.UpdateUserRequest;
 import eus.birtlh.g3.user.dto.UserResponse;
-import eus.birtlh.g3.user.UserService;
 import io.swagger.v3.oas.annotations.Operation;
 import io.swagger.v3.oas.annotations.Parameter;
 import io.swagger.v3.oas.annotations.headers.Header;
@@ -19,18 +19,32 @@ import io.swagger.v3.oas.annotations.responses.ApiResponse;
 import io.swagger.v3.oas.annotations.responses.ApiResponses;
 import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Positive;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.security.oauth2.jwt.Jwt;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.util.List;
 
 /**
  * Controlador REST para la consulta y administración de usuarios.
+ * Incluye la consulta del perfil propio y la búsqueda de usuarios habilitados por rol
+ * según los permisos del solicitante.
  */
 @Tag(
         name = "Usuarios",
@@ -50,7 +64,9 @@ public class UserController {
      */
     @Operation(
             summary = "Obtiene los roles disponibles",
-            description = "Permite a un administrador consultar los roles que puede asignar al crear o editar un usuario."
+            description = """
+                    Permite a un administrador consultar los roles que puede asignar al crear o editar un usuario.
+                    """
     )
     @ApiResponses(
             value = {
@@ -78,10 +94,14 @@ public class UserController {
         );
     }
 
+    // Consultas administrativas.
+    // TODO: Validar el desplazamiento (long) page * size en todos los listados paginados
+    //  y devolver HTTP 400 si supera Integer.MAX_VALUE.
+
     /**
      * Obtiene una página de usuarios registrados.
      *
-     * @param page Número de página. La primera página es la 0.
+     * @param page número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios registrados
      */
@@ -152,63 +172,11 @@ public class UserController {
     }
 
     /**
-     * Obtiene un usuario por su ID.
-     *
-     * @param id ID positivo del usuario solicitado
-     * @return respuesta HTTP 200 con el perfil del usuario encontrado
-     */
-    @Operation(
-            summary = "Obtiene un usuario por ID",
-            description = "Un administrador puede consultar el perfil de un usuario por su ID numérico."
-    )
-    @ApiResponses(
-            value = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Devuelve el perfil del usuario encontrado."
-                    ),
-                    @ApiResponse(
-                            responseCode = "400",
-                            description = "El ID debe ser mayor que cero y tener formato de número entero."
-                    ),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "No se ha proporcionado un JWT válido."
-                    ),
-                    @ApiResponse(
-                            responseCode = "403",
-                            description = "La operación requiere el rol de administrador."
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "No existe un usuario con el ID indicado."
-                    )
-            }
-    )
-    @GetMapping("/{id}")
-    public ResponseEntity<ApiSuccessResponse<UserResponse>> findUserById(
-            @Parameter(
-                    description = "ID del usuario que se consulta.",
-                    example = "1"
-            )
-            @PathVariable
-            @Positive(message = "El ID debe ser mayor que cero.")
-            Long id
-    ) {
-        return ResponseEntity.ok(
-                ApiSuccessResponse.success(
-                        userService.getUserById(id),
-                        "Usuario obtenido correctamente."
-                )
-        );
-    }
-
-    /**
      * Obtiene una página de usuarios cuyo código funcional contiene el texto indicado.
      *
-     * @param code texto de búsqueda del código funcional
-     * @param page Número de página. La primera página es la 0.
-     * @param size número de usuarios por página
+     * @param codeFragment texto de búsqueda del código funcional
+     * @param page         número de página. La primera página es la 0.
+     * @param size         número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios coincidentes, que puede estar vacía
      */
     @Operation(
@@ -223,7 +191,9 @@ public class UserController {
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                            description = """
+                                    Devuelve la página de resultados. Si no hay coincidencias, la página está vacía.
+                                    """
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -246,12 +216,14 @@ public class UserController {
                     example = "7040"
             )
             @RequestParam("code")
-            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
+            @NotBlank(
+                    message = "El texto de búsqueda del código funcional es obligatorio."
+            )
             @Size(
                     max = 10,
                     message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
             )
-            String code,
+            String codeFragment,
 
             @Parameter(
                     description = "Número de página. La primera página es la 0.",
@@ -287,46 +259,8 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByCode(page, size, code),
+                        userService.getUsersByCode(page, size, codeFragment),
                         "Usuarios obtenidos correctamente."
-                )
-        );
-    }
-
-    /**
-     * Obtiene el perfil del usuario autenticado.
-     *
-     * @param jwt JWT validado cuyo sujeto contiene el correo electrónico del usuario
-     * @return respuesta HTTP 200 con el perfil del usuario autenticado
-     */
-    @Operation(
-            summary = "Obtiene el perfil del usuario autenticado",
-            description = "Cualquier usuario autenticado puede consultar su propio perfil."
-    )
-    @ApiResponses(
-            value = {
-                    @ApiResponse(
-                            responseCode = "200",
-                            description = "Devuelve el perfil del usuario autenticado."
-                    ),
-                    @ApiResponse(
-                            responseCode = "401",
-                            description = "No se ha proporcionado un JWT válido."
-                    ),
-                    @ApiResponse(
-                            responseCode = "404",
-                            description = "No existe el usuario identificado por el JWT."
-                    )
-            }
-    )
-    @GetMapping("/me")
-    public ResponseEntity<ApiSuccessResponse<UserResponse>> getAuthenticatedUser(
-            @AuthenticationPrincipal Jwt jwt
-    ) {
-        return ResponseEntity.ok(
-                ApiSuccessResponse.success(
-                        userService.getAuthenticatedUser(jwt.getSubject()),
-                        "Perfil obtenido correctamente."
                 )
         );
     }
@@ -337,9 +271,9 @@ public class UserController {
      * <p>La búsqueda admite fragmentos del correo electrónico e ignora las diferencias entre
      * mayúsculas y minúsculas.</p>
      *
-     * @param email texto de búsqueda del correo electrónico
-     * @param page  Número de página. La primera página es la 0.
-     * @param size  número de usuarios por página
+     * @param emailFragment texto de búsqueda del correo electrónico
+     * @param page          número de página. La primera página es la 0.
+     * @param size          número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios coincidentes, que puede estar vacía
      */
     @Operation(
@@ -354,7 +288,9 @@ public class UserController {
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                            description = """
+                                    Devuelve la página de resultados. Si no hay coincidencias, la página está vacía.
+                                    """
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -377,12 +313,14 @@ public class UserController {
                     example = "birt.eus"
             )
             @RequestParam("email")
-            @NotBlank(message = "El texto de búsqueda del correo electrónico es obligatorio.")
+            @NotBlank(
+                    message = "El texto de búsqueda del correo electrónico es obligatorio."
+            )
             @Size(
                     max = UserValidationConstraints.MAX_EMAIL_LENGTH,
                     message = "El texto de búsqueda del correo electrónico no puede superar los {max} caracteres."
             )
-            String email,
+            String emailFragment,
 
             @Parameter(
                     description = "Número de página. La primera página es la 0.",
@@ -418,8 +356,8 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByEmail(page, size, email),
-                        "Búsqueda de usuarios por correo electrónico completada."
+                        userService.getUsersByEmail(page, size, emailFragment),
+                        "Usuarios obtenidos correctamente."
                 )
         );
     }
@@ -428,14 +366,16 @@ public class UserController {
      * Obtiene una página de usuarios según el estado de habilitación de su cuenta.
      *
      * @param enabled {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
-     * @param page    Número de página. La primera página es la 0.
+     * @param page    número de página. La primera página es la 0.
      * @param size    número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios con el estado de habilitación solicitado
      */
     @Operation(
             summary = "Filtra usuarios por estado de habilitación",
-            description = "Devuelve una página de usuarios habilitados o deshabilitados. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    Devuelve una página de usuarios habilitados o deshabilitados.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(
             value = {
@@ -445,7 +385,7 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "Los parámetros de filtrado o paginación no son válidos."
+                            description = "El estado de habilitación o los parámetros de paginación no son válidos."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -510,14 +450,16 @@ public class UserController {
      * Obtiene una página de usuarios según el rol que tienen asignado.
      *
      * @param role rol obligatorio con el que filtrar los usuarios
-     * @param page Número de página. La primera página es la 0.
+     * @param page número de página. La primera página es la 0.
      * @param size número de usuarios por página
      * @return respuesta HTTP 200 con una página de usuarios con el rol solicitado
      */
     @Operation(
             summary = "Filtra usuarios por rol",
-            description = "La consulta incluye usuarios habilitados y deshabilitados con el rol indicado. "
-                    + "Los resultados se ordenan por ID descendente."
+            description = """
+                    La consulta incluye usuarios habilitados y deshabilitados con el rol indicado.
+                    Los resultados se ordenan por ID descendente.
+                    """
     )
     @ApiResponses(
             value = {
@@ -589,15 +531,105 @@ public class UserController {
     }
 
     /**
+     * Obtiene un usuario por su ID.
+     *
+     * @param id ID positivo del usuario solicitado
+     * @return respuesta HTTP 200 con el perfil del usuario encontrado
+     */
+    @Operation(
+            summary = "Obtiene un usuario por ID",
+            description = "Un administrador puede consultar el perfil de un usuario por su ID numérico."
+    )
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve el perfil del usuario encontrado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "El ID debe ser mayor que cero y tener formato de número entero."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "403",
+                            description = "La operación requiere el rol de administrador."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe un usuario con el ID indicado."
+                    )
+            }
+    )
+    @GetMapping("/{id}")
+    public ResponseEntity<ApiSuccessResponse<UserResponse>> findUserById(
+            @Parameter(
+                    description = "ID del usuario que se consulta.",
+                    example = "1"
+            )
+            @PathVariable
+            @Positive(message = "El ID debe ser mayor que cero.")
+            Long id
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        userService.getUserById(id),
+                        "Usuario obtenido correctamente."
+                )
+        );
+    }
+
+    /**
+     * Obtiene el perfil del usuario autenticado.
+     *
+     * @param jwt JWT validado cuyo sujeto contiene el correo electrónico del usuario autenticado
+     * @return respuesta HTTP 200 con el perfil del usuario autenticado
+     */
+    @Operation(
+            summary = "Obtiene el perfil del usuario autenticado",
+            description = "Cualquier usuario autenticado puede consultar su propio perfil."
+    )
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve el perfil del usuario autenticado."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    ),
+                    @ApiResponse(
+                            responseCode = "404",
+                            description = "No existe el usuario identificado por el JWT."
+                    )
+            }
+    )
+    @GetMapping("/me")
+    public ResponseEntity<ApiSuccessResponse<UserResponse>> getAuthenticatedUser(
+            @AuthenticationPrincipal @NonNull Jwt jwt
+    ) {
+        return ResponseEntity.ok(
+                ApiSuccessResponse.success(
+                        userService.getAuthenticatedUser(jwt.getSubject()),
+                        "Perfil obtenido correctamente."
+                )
+        );
+    }
+
+    /**
      * Obtiene usuarios habilitados con el rol solicitado.
      *
      * <p>La administración puede consultar cualquier rol. Un inspector solo puede consultar
      * técnicos de mantenimiento habilitados para asignarlos a incidencias.</p>
      *
      * @param role rol de los usuarios habilitados que se desea consultar
-     * @param page Número de página. La primera página es la 0.
+     * @param page número de página. La primera página es la 0.
      * @param size número de usuarios por página
-     * @param jwt  token JWT validado del que se obtiene el usuario autenticado
+     * @param jwt  JWT validado cuyo sujeto contiene el correo electrónico del usuario autenticado
      * @return respuesta HTTP 200 con una página de usuarios habilitados del rol solicitado
      */
     @Operation(
@@ -625,14 +657,17 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "403",
-                            description = "La operación requiere el rol de administrador o inspector. "
-                                    + "Los inspectores solo pueden consultar técnicos de mantenimiento."
+                            description = """
+                                    La operación requiere el rol de administrador o inspector.
+                                    Los inspectores solo pueden consultar técnicos de mantenimiento.
+                                    """
                     ),
                     @ApiResponse(
                             responseCode = "404",
                             description = "No existe el usuario identificado por el JWT."
                     )
-            })
+            }
+    )
     @GetMapping("/active-by-role")
     public ResponseEntity<ApiSuccessResponse<PageResponse<UserResponse>>> findActiveUsersByRole(
             @Parameter(
@@ -674,12 +709,16 @@ public class UserController {
             )
             int size,
 
-            @AuthenticationPrincipal
-            Jwt jwt
+            @AuthenticationPrincipal @NonNull Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getActiveUsersByRole(page, size, role, jwt.getSubject()),
+                        userService.getActiveUsersByRole(
+                                page,
+                                size,
+                                role,
+                                jwt.getSubject()
+                        ),
                         "Usuarios habilitados obtenidos correctamente."
                 )
         );
@@ -688,10 +727,9 @@ public class UserController {
     /**
      * Crea un usuario con el rol indicado.
      *
-     * @param request nombre, apellidos opcionales, correo electrónico, contraseña inicial y rol
+     * @param createUserRequest nombre, apellidos opcionales, correo electrónico, contraseña inicial y rol
      * @return respuesta HTTP 201 con el usuario creado y la cabecera {@code Location} del recurso
      */
-    @PostMapping
     @Operation(
             summary = "Crea un usuario",
             description = "Un administrador registra un usuario con el rol indicado. La cuenta se crea habilitada."
@@ -704,7 +742,10 @@ public class UserController {
                             headers = @Header(
                                     name = "Location",
                                     description = "URL del usuario creado.",
-                                    schema = @Schema(type = "string", format = "uri")
+                                    schema = @Schema(
+                                            type = "string",
+                                            format = "uri"
+                                    )
                             )
                     ),
                     @ApiResponse(
@@ -721,23 +762,26 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "409",
-                            description = "Ya existe un usuario con el correo electrónico indicado."
+                            description = "El correo electrónico indicado ya está en uso."
                     )
-            })
+            }
+    )
+    @PostMapping
     public ResponseEntity<ApiSuccessResponse<UserResponse>> createUser(
             @Valid
-            @RequestBody CreateUserRequest request
+            @RequestBody
+            CreateUserRequest createUserRequest
     ) {
-        UserResponse user = userService.createUser(request);
+        UserResponse createdUser = userService.createUser(createUserRequest);
 
         return ResponseEntity.created(
                 ServletUriComponentsBuilder.fromCurrentRequest()
                         .path("/{id}")
-                        .buildAndExpand(user.id())
+                        .buildAndExpand(createdUser.id())
                         .toUri()
         ).body(
                 ApiSuccessResponse.success(
-                        user,
+                        createdUser,
                         "Usuario creado correctamente."
                 )
         );
@@ -749,9 +793,9 @@ public class UserController {
      * <p>Un administrador no puede deshabilitarse ni cambiar su propio rol, y debe
      * permanecer al menos un administrador habilitado tras cualquier actualización.</p>
      *
-     * @param id      ID positivo del usuario que se actualiza
-     * @param request nombre, apellidos, correo electrónico, rol y estado de habilitación
-     * @param jwt     token JWT validado del que se obtiene el administrador autenticado
+     * @param id                ID positivo del usuario que se actualiza
+     * @param updateUserRequest nombre, apellidos, correo electrónico, rol y estado de habilitación
+     * @param jwt               JWT validado cuyo sujeto contiene el correo electrónico del usuario autenticado
      * @return respuesta HTTP 200 con el perfil actualizado del usuario
      */
     @Operation(
@@ -787,7 +831,11 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "409",
-                            description = "El correo electrónico pertenece a otro usuario, el administrador autenticado intenta deshabilitarse o cambiar su rol, o la actualización dejaría el sistema sin administradores habilitados."
+                            description = """
+                                    El correo electrónico indicado ya está en uso.
+                                    También se devuelve este error si el administrador autenticado intenta deshabilitarse
+                                    o cambiar su propio rol, o si la actualización dejaría al sistema sin administradores habilitados.
+                                    """
                     )
             }
     )
@@ -802,14 +850,20 @@ public class UserController {
             Long id,
 
             @Valid
-            @RequestBody UpdateUserRequest request,
+            @RequestBody
+            UpdateUserRequest updateUserRequest,
 
             @AuthenticationPrincipal
+            @NonNull
             Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.updateUser(id, request, jwt.getSubject()),
+                        userService.updateUser(
+                                id,
+                                updateUserRequest,
+                                jwt.getSubject()
+                        ),
                         "Usuario actualizado correctamente."
                 )
         );
@@ -818,8 +872,8 @@ public class UserController {
     /**
      * Restablece la contraseña del usuario indicado.
      *
-     * @param id      ID del usuario cuya contraseña se restablece
-     * @param request solicitud que contiene la nueva contraseña
+     * @param id                       ID del usuario cuya contraseña se restablece
+     * @param resetUserPasswordRequest solicitud que contiene la nueva contraseña
      * @return respuesta HTTP 200 con el perfil actualizado del usuario
      */
     @Operation(
@@ -861,11 +915,12 @@ public class UserController {
             Long id,
 
             @Valid
-            @RequestBody ResetUserPasswordRequest request
+            @RequestBody
+            ResetUserPasswordRequest resetUserPasswordRequest
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.resetUserPassword(id, request),
+                        userService.resetUserPassword(id, resetUserPasswordRequest),
                         "Contraseña restablecida correctamente."
                 )
         );

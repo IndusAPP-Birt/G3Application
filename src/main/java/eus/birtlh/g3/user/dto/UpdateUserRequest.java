@@ -13,10 +13,11 @@ import java.util.Locale;
 /**
  * Datos para actualizar un usuario.
  *
- * <p>El correo electrónico se normaliza a minúsculas.</p>
+ * <p>Antes de validar, se recortan los espacios de los extremos del nombre, los apellidos
+ * y el correo electrónico. El correo se convierte a minúsculas.</p>
  *
  * @param name     nombre del usuario
- * @param lastName apellidos del usuario, opcionales
+ * @param lastName apellidos del usuario, opcionales. Si se omiten, se eliminan los guardados
  * @param email    dirección de correo electrónico normalizada
  * @param role     rol asignado al usuario
  * @param enabled  indica si la cuenta queda habilitada tras la actualización

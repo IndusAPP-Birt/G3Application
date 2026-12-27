@@ -5,8 +5,11 @@ import io.swagger.v3.oas.annotations.media.Schema;
 
 import java.time.Instant;
 
+// TODO: Comprobar qué datos del usuario necesita el frontend en preventivos e incidencias
+//  y valorar un DTO resumido para esas respuestas.
 /**
  * Perfil de usuario devuelto por la API.
+ * También identifica a los usuarios vinculados a preventivos, incidencias y actuaciones.
  *
  * @param id        ID del usuario
  * @param userCode  código funcional único e inmutable del usuario

@@ -13,10 +13,12 @@ import java.util.Locale;
 /**
  * Datos para crear un usuario.
  *
- * <p>El correo electrónico se normaliza a minúsculas y la contraseña se conserva tal como se recibe.</p>
+ * <p>Antes de validar, se recortan los espacios de los extremos del nombre, los apellidos
+ * y el correo electrónico. El correo se convierte a minúsculas y la contraseña se conserva
+ * tal como se recibe.</p>
  *
  * @param name     nombre del usuario
- * @param lastName apellidos del usuario, opcionales
+ * @param lastName apellidos del usuario, opcionales y sujetos al límite de longitud si se indican
  * @param email    dirección de correo electrónico normalizada
  * @param password contraseña inicial del usuario
  * @param role     rol asignado al usuario
@@ -25,7 +27,6 @@ import java.util.Locale;
         description = "Datos necesarios para crear un usuario."
 )
 public record CreateUserRequest(
-
         @Schema(
                 description = "Nombre del usuario.",
                 example = "Ane",
@@ -63,6 +64,8 @@ public record CreateUserRequest(
         @Email(message = "La dirección de correo electrónico debe tener un formato válido.")
         String email,
 
+        // TODO: Validar el máximo de 72 bytes en UTF-8 en el alta y el restablecimiento
+        //  de contraseñas para devolver HTTP 400 antes de que BCrypt rechace la entrada.
         @Schema(
                 description = "Contraseña inicial del usuario.",
                 example = "Password123!",

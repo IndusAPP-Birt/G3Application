@@ -4,6 +4,8 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.dto.UserResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte usuarios en perfiles de respuesta de la API.
@@ -14,11 +16,12 @@ public final class UserMapper {
     /**
      * Construye el perfil de respuesta del usuario.
      *
-     * @param user usuario con ID
+     * @param user usuario con ID y rol asignado
      * @return perfil del usuario
-     * @throws IllegalArgumentException si el usuario es nulo o carece de ID
+     * @throws IllegalArgumentException si el usuario es nulo o carece de ID o de rol
      */
-    public static UserResponse toResponse(User user) {
+    @Contract("null -> fail")
+    public static @NonNull UserResponse toResponse(User user) {
         if (user == null) {
             throw new IllegalArgumentException("El usuario es obligatorio.");
         }
