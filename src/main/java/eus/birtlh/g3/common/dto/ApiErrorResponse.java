@@ -52,7 +52,11 @@ public record ApiErrorResponse(
      */
     @Contract("_ -> new")
     public static @NonNull ApiErrorResponse error(String message) {
-        return new ApiErrorResponse(message, Map.of(), Instant.now());
+        return new ApiErrorResponse(
+                message,
+                Map.of(),
+                Instant.now()
+        );
     }
 
     /**
@@ -69,6 +73,10 @@ public record ApiErrorResponse(
             String message,
             Map<String, List<String>> errors
     ) {
-        return new ApiErrorResponse(message, errors, Instant.now());
+        return new ApiErrorResponse(
+                message,
+                errors,
+                Instant.now()
+        );
     }
 }

@@ -3,7 +3,13 @@ package eus.birtlh.g3.common.exception;
 import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.dashboard.exception.InvalidDashboardDateRangeException;
-import eus.birtlh.g3.incident.exception.*;
+import eus.birtlh.g3.incident.exception.IncidentAccessDeniedException;
+import eus.birtlh.g3.incident.exception.IncidentActionNotFoundException;
+import eus.birtlh.g3.incident.exception.IncidentActionRequiredException;
+import eus.birtlh.g3.incident.exception.IncidentNotFoundException;
+import eus.birtlh.g3.incident.exception.InvalidIncidentStatusTransitionException;
+import eus.birtlh.g3.incident.exception.MaintenanceTechnicianNotAssignedToIncidentException;
+import eus.birtlh.g3.incident.exception.UserIsNotMaintenanceTechnicianException;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
 import eus.birtlh.g3.machine.exception.MachineNotFoundException;
@@ -12,7 +18,11 @@ import eus.birtlh.g3.preventive.exception.assignment.InspectorDisabledException;
 import eus.birtlh.g3.preventive.exception.assignment.InspectorNotAssignedToPreventiveException;
 import eus.birtlh.g3.preventive.exception.assignment.PreventivePlanAssignmentAlreadyExistsException;
 import eus.birtlh.g3.preventive.exception.assignment.PreventivePlanAssignmentNotFoundException;
-import eus.birtlh.g3.preventive.exception.execution.*;
+import eus.birtlh.g3.preventive.exception.execution.InvalidPreventiveDateRangeException;
+import eus.birtlh.g3.preventive.exception.execution.InvalidPreventiveStatusTransitionException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveNotFoundException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveWorkReportRequiredException;
+import eus.birtlh.g3.preventive.exception.execution.UserIsNotInspectorException;
 import eus.birtlh.g3.preventive.exception.plan.PreventivePlanInactiveException;
 import eus.birtlh.g3.preventive.exception.plan.PreventivePlanNotFoundException;
 import eus.birtlh.g3.user.exception.AdministrativeAccountProtectionException;
@@ -543,9 +553,7 @@ public class GlobalExceptionHandler {
             @NonNull MethodArgumentTypeMismatchException ex
     ) {
         return ResponseEntity.badRequest()
-                .body(ApiErrorResponse.error(
-                        "El parámetro '" + ex.getName() + "' tiene un formato inválido."
-                ));
+                .body(ApiErrorResponse.error("El parámetro '" + ex.getName() + "' tiene un formato inválido."));
     }
 
     /**
@@ -560,17 +568,15 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex
     ) {
         return ResponseEntity.badRequest()
-                .body(ApiErrorResponse.error(
-                        "El cuerpo de la solicitud no tiene un formato válido."
-                ));
+                .body(ApiErrorResponse.error("El cuerpo de la solicitud no tiene un formato válido."));
     }
 
     /**
      * Devuelve una respuesta HTTP 405 cuando la ruta no admite el metodo HTTP solicitado.
      *
-     * <p>Conserva la cabecera {@code Allow} con los métodos admitidos para el recurso.</p>
+     * <p>Conserva la cabecera {@code Allow} con los metodos admitidos para el recurso.</p>
      *
-     * @param ex excepción que identifica el metodo no admitido y sus métodos alternativos
+     * @param ex excepción que identifica el metodo no admitido y sus metodos alternativos
      * @return respuesta de error con estado HTTP 405 y cabecera {@code Allow}
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
@@ -579,9 +585,7 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "El método HTTP solicitado no está permitido para este recurso."
-                ));
+                .body(ApiErrorResponse.error("El metodo HTTP solicitado no está permitido para este recurso."));
     }
 
     /**
@@ -598,9 +602,7 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
                 .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "La aplicación no puede devolver una respuesta en el formato solicitado."
-                ));
+                .body(ApiErrorResponse.error("La aplicación no puede devolver una respuesta en el formato solicitado."));
     }
 
     /**
@@ -617,9 +619,7 @@ public class GlobalExceptionHandler {
     ) {
         return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
                 .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "El tipo de contenido de la solicitud no está admitido."
-                ));
+                .body(ApiErrorResponse.error("El tipo de contenido de la solicitud no está admitido."));
     }
 
     // Errores de autenticación.

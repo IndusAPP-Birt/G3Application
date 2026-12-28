@@ -33,7 +33,12 @@ public class FunctionalCodeGenerator {
 
         do {
             int number = ThreadLocalRandom.current().nextInt(NUMBER_BOUND);
-            code = String.format(Locale.ROOT, "%s%07d", prefix, number);
+            code = String.format(
+                    Locale.ROOT,
+                    "%s%07d",
+                    prefix,
+                    number
+            );
         } while (codeExists.test(code));
 
         return code;

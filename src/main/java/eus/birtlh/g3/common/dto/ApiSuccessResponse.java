@@ -40,6 +40,10 @@ public record ApiSuccessResponse<T>(
      */
     @Contract("_, _ -> new")
     public static <T> @NonNull ApiSuccessResponse<T> success(T data, String message) {
-        return new ApiSuccessResponse<>(data, message, Instant.now());
+        return new ApiSuccessResponse<>(
+                data,
+                message,
+                Instant.now()
+        );
     }
 }
