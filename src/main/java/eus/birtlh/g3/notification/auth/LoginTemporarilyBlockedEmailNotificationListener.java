@@ -8,6 +8,7 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.context.event.EventListener;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
@@ -33,6 +34,7 @@ public class LoginTemporarilyBlockedEmailNotificationListener {
             DateTimeFormatter.ofPattern("dd/MM/uuuu 'a las' HH:mm:ss")
                     .withZone(ZoneId.of("Europe/Madrid"));
     private static final String EMAIL_BODY_TEMPLATE = loadEmailBodyTemplate();
+
     private final UserRepository userRepository;
     private final EmailNotificationService emailNotificationService;
 
@@ -44,11 +46,11 @@ public class LoginTemporarilyBlockedEmailNotificationListener {
      *
      * @param event datos del bloqueo activado por exceso de intentos fallidos
      */
+    // TODO: Valorar desacoplar el envío de correos del procesamiento del bloqueo
+    //  para evitar que SMTP retrase la petición de inicio de sesión.
     @EventListener
     public void handle(LoginTemporarilyBlockedEvent event) {
-        List<User> administrators = userRepository.findAllByRoleAndEnabledTrue(
-                Role.ROLE_ADMINISTRATOR
-        );
+        List<User> administrators = userRepository.findAllByRoleAndEnabledTrue(Role.ROLE_ADMINISTRATOR);
 
         if (administrators.isEmpty()) {
             log.warn(
@@ -90,10 +92,8 @@ public class LoginTemporarilyBlockedEmailNotificationListener {
      * @return contenido de la plantilla del correo
      * @throws UncheckedIOException si no se puede leer la plantilla
      */
-    private static String loadEmailBodyTemplate() {
-        var resource = new ClassPathResource(
-                "notifications/email/login-temporarily-blocked.txt"
-        );
+    private static @NonNull String loadEmailBodyTemplate() {
+        var resource = new ClassPathResource("notifications/email/login-temporarily-blocked.txt");
 
         try {
             return resource.getContentAsString(StandardCharsets.UTF_8);

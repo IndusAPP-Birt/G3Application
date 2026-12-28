@@ -11,6 +11,7 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,7 @@ public class IncidentResponsibleInspectorReassignedNotificationListener {
             loadTemplate("notifications/email/incident-responsible-inspector-reassigned.txt");
     private static final String TELEGRAM_BODY_TEMPLATE =
             loadTemplate("notifications/telegram/incident-responsible-inspector-reassigned.txt");
+
     private final IncidentRepository incidentRepository;
     private final UserRepository userRepository;
     private final EmailNotificationService emailNotificationService;
@@ -50,7 +52,7 @@ public class IncidentResponsibleInspectorReassignedNotificationListener {
      *              que realizó el traspaso
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handle(IncidentResponsibleInspectorReassignedEvent event) {
+    public void handle(@NonNull IncidentResponsibleInspectorReassignedEvent event) {
         Incident incident = incidentRepository
                 .findForAssignmentNotificationById(event.incidentId())
                 .orElse(null);
@@ -118,7 +120,7 @@ public class IncidentResponsibleInspectorReassignedNotificationListener {
      * Envía el correo al nuevo inspector responsable y registra el error si falla el envío.
      *
      * @param notification correo que se envía al nuevo inspector responsable
-     * @param event datos del traspaso para el registro de errores
+     * @param event        datos del traspaso para el registro de errores
      */
     private void sendEmail(
             EmailNotification notification,
@@ -140,7 +142,7 @@ public class IncidentResponsibleInspectorReassignedNotificationListener {
      * Envía el aviso al chat central y registra el error si falla el envío.
      *
      * @param message texto del aviso de Telegram
-     * @param event datos del traspaso para el registro de errores
+     * @param event   datos del traspaso para el registro de errores
      */
     private void sendTelegram(
             String message,
@@ -165,7 +167,7 @@ public class IncidentResponsibleInspectorReassignedNotificationListener {
      * @return contenido de la plantilla
      * @throws UncheckedIOException si no se puede leer la plantilla
      */
-    private static String loadTemplate(String path) {
+    private static @NonNull String loadTemplate(String path) {
         var resource = new ClassPathResource(path);
 
         try {
