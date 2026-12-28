@@ -1,0 +1,14 @@
+---
+title: Módulos del backend de IndusApp
+---
+flowchart TB
+    APP["Backend de IndusApp"]
+
+    APP --> AUTH["Autenticación<br/>Acceso y tokens JWT"]
+    APP --> USER["Usuarios<br/>Cuentas y roles"]
+    APP --> MACHINE["Máquinas<br/>Inventario y estado"]
+    APP --> PREV["Preventivos<br/>Planificación y ejecución"]
+    APP --> INC["Incidencias<br/>Reparación y seguimiento"]
+    APP --> DASH["Dashboard<br/>Indicadores y actividad"]
+    APP --> NOTIF["Notificaciones<br/>Correo y Telegram"]
+    APP --> COMMON["Componentes comunes<br/>Respuestas y errores"]

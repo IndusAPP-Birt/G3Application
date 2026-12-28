@@ -1,0 +1,28 @@
+---
+title: Comunicación de una incidencia durante un preventivo
+---
+sequenceDiagram
+    participant UI as Interfaz web
+    participant SEC as Spring Security
+    participant CTRL as PreventiveIncidentController
+    participant SVC as IncidentService
+    participant REPO as Repositorios JPA
+    participant DB as Base de datos
+
+    UI->>SEC: POST /api/preventives/{id}/incidents con JWT
+    SEC->>SEC: Valida el JWT y comprueba el rol
+    SEC->>CTRL: Entrega la petición autorizada
+    CTRL->>CTRL: Valida la descripción y la gravedad
+    CTRL->>SVC: Solicita el alta
+
+    SVC->>REPO: Consulta el preventivo y el usuario
+    REPO->>DB: Lee los datos
+    DB-->>REPO: Datos consultados
+    REPO-->>SVC: Entidades
+
+    SVC->>SVC: Comprueba la asignación del inspector y el estado del preventivo
+    SVC->>REPO: Guarda la incidencia
+    REPO->>DB: Persiste la incidencia
+    SVC->>SVC: Convierte la entidad en DTO con IncidentMapper
+    SVC-->>CTRL: IncidentResponse
+    CTRL-->>UI: HTTP 201 con el DTO y la cabecera Location

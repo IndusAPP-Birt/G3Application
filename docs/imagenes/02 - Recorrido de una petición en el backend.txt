@@ -1,0 +1,16 @@
+---
+title: Recorrido de una petición en el backend
+---
+flowchart LR
+    REQ["Petición HTTP"]
+    SEC["Seguridad<br/>Autenticación y permisos"]
+    CTRL["Controlador<br/>Recepción y validación"]
+    SVC["Servicio<br/>Reglas de negocio"]
+    REPO["Repositorio<br/>Acceso a datos"]
+    DB[("Base de datos")]
+    RES["Respuesta JSON"]
+
+    REQ --> SEC --> CTRL --> SVC --> REPO
+    REPO <--> DB
+    SVC --> CTRL
+    CTRL --> RES

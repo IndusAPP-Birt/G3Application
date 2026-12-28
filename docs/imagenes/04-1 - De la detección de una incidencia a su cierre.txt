@@ -1,0 +1,17 @@
+---
+title: De la detección de una incidencia a su cierre
+---
+flowchart LR
+    A["Preventivo<br/>en ejecución"]
+    B["El inspector<br/>comunica la incidencia"]
+    C["El inspector<br/>asigna un técnico"]
+    D["El técnico<br/>repara y registra el trabajo"]
+    E["El técnico<br/>resuelve la incidencia"]
+    F{"Revisión del<br/>inspector"}
+    G["Incidencia<br/>cerrada"]
+    H["Rechazo registrado<br/>en el historial: REJ"]
+
+    A --> B --> C --> D --> E --> F
+    F -->|"Aceptada"| G
+    F -->|"Rechazada"| H
+    H -->|"Nueva actuación"| D

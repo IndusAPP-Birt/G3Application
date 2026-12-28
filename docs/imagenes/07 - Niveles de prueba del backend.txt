@@ -1,0 +1,10 @@
+---
+title: Niveles de prueba del backend
+---
+flowchart TB
+    TEST["Pruebas automatizadas"]
+
+    TEST --> UNIT["Unitarias<br/>Reglas y comportamiento de clases"]
+    TEST --> REPO["Repositorio<br/>Consultas y persistencia"]
+    TEST --> CTRL["Controlador<br/>API, validación y permisos"]
+    TEST --> INTEG["Integración<br/>Recorridos entre componentes"]
