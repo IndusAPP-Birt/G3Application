@@ -35,10 +35,7 @@ import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
  */
 @Tag(
         name = "Incidencias de preventivos",
-        description = """
-                Consulta y creación de incidencias detectadas durante la ejecución
-                de mantenimientos preventivos.
-                """
+        description = "Consulta y creación de incidencias detectadas durante la ejecución de mantenimientos preventivos."
 )
 @RestController
 @RequestMapping("/api/preventives")
@@ -65,19 +62,15 @@ public class PreventiveIncidentController {
      */
     @Operation(
             summary = "Obtiene las incidencias de un preventivo",
-            description = """
-                    Devuelve una página de incidencias asociadas al preventivo indicado.
-                    Los administradores y los inspectores pueden consultar las incidencias de cualquier preventivo.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de incidencias asociadas al preventivo indicado. "
+                    + "Los administradores y los inspectores pueden consultar las incidencias de cualquier preventivo. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve una página de incidencias asociadas al preventivo, que puede estar vacía.
-                                    """
+                            description = "Devuelve una página de incidencias asociadas al preventivo, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -156,17 +149,14 @@ public class PreventiveIncidentController {
      *
      * <p>Solo puede comunicarla el inspector asignado y el preventivo debe estar en curso.</p>
      *
-     * @param preventiveId ID del preventivo en el que se detecta la incidencia
-     * @param request      solicitud con la descripción y la gravedad de la incidencia
-     * @param jwt          token JWT del inspector autenticado
+     * @param preventiveId          ID del preventivo en el que se detecta la incidencia
+     * @param createIncidentRequest solicitud con la descripción y la gravedad de la incidencia
+     * @param jwt                   token JWT del inspector autenticado
      * @return respuesta HTTP 201 con la incidencia creada y su URL en la cabecera {@code Location}
      */
     @Operation(
             summary = "Comunica una incidencia durante un preventivo",
-            description = """
-                    El inspector asignado a un preventivo en progreso puede comunicar una incidencia
-                    detectada durante su ejecución.
-                    """
+            description = "El inspector asignado a un preventivo en progreso puede comunicar una incidencia detectada durante su ejecución."
     )
     @ApiResponses(
             value = {
@@ -192,10 +182,7 @@ public class PreventiveIncidentController {
                     ),
                     @ApiResponse(
                             responseCode = "403",
-                            description = """
-                                    La operación requiere el rol de inspector y que el preventivo
-                                    esté asignado al inspector autenticado.
-                                    """
+                            description = "La operación requiere el rol de inspector y que el preventivo esté asignado al inspector autenticado."
                     ),
                     @ApiResponse(
                             responseCode = "404",
@@ -219,14 +206,14 @@ public class PreventiveIncidentController {
 
             @Valid
             @RequestBody
-            CreateIncidentRequest request,
+            CreateIncidentRequest createIncidentRequest,
 
             @AuthenticationPrincipal
             Jwt jwt
     ) {
         IncidentResponse incident = incidentService.createIncident(
                 preventiveId,
-                request,
+                createIncidentRequest,
                 jwt.getSubject()
         );
 

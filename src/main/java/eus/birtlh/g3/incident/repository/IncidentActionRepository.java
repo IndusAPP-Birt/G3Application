@@ -56,16 +56,15 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
      * @param pageable    paginación y orden de la consulta
      * @return página de coincidencias accesibles para el inspector
      */
-    @Query("""
-            select incidentAction
-            from IncidentAction incidentAction
-            join incidentAction.incident incident
-            where (
-                incident.reportedByInspector.id = :inspectorId
-                or incident.responsibleInspector.id = :inspectorId
-            )
-            and locate(lower(:code), lower(incidentAction.incidentActionCode)) > 0
-            """)
+    @Query("\n"
+            + "select incidentAction\n"
+            + "from IncidentAction incidentAction\n"
+            + "join incidentAction.incident incident\n"
+            + "where (\n"
+            + "    incident.reportedByInspector.id = :inspectorId\n"
+            + "    or incident.responsibleInspector.id = :inspectorId\n"
+            + ")\n"
+            + "and locate(lower(:code), lower(incidentAction.incidentActionCode)) > 0\n")
     Page<IncidentAction> findVisibleToInspectorByCode(
             @Param("inspectorId") Long inspectorId,
             @Param("code") String code,

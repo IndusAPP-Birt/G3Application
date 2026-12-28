@@ -35,11 +35,13 @@ import java.time.Instant;
  */
 public record IncidentResponse(
         long id,
+
         @Schema(
                 description = "Código funcional único e inmutable de la incidencia.",
                 example = "INC0004323"
         )
         String incidentCode,
+
         PreventiveResponse preventive,
         String description,
         CatalogOptionResponse severity,
@@ -47,23 +49,21 @@ public record IncidentResponse(
         UserResponse reportedByInspector,
         UserResponse responsibleInspector,
         UserResponse assignedTechnician,
-        @Schema(
-                description = "Instante en que se asignó la incidencia al técnico vigente."
-        )
+
+        @Schema(description = "Instante en que se asignó la incidencia al técnico vigente.")
         Instant assignedAt,
+
         Instant startedAt,
-        @Schema(
-                description = "Instante de la resolución vigente. Es nulo antes de resolver y tras un rechazo."
-        )
+
+        @Schema(description = "Instante de la resolución vigente. Es nulo antes de resolver y tras un rechazo.")
         Instant resolvedAt,
-        @Schema(
-                description = "Motivo del rechazo vigente. Es nulo cuando no hay un rechazo pendiente."
-        )
+
+        @Schema(description = "Motivo del rechazo vigente. Es nulo cuando no hay un rechazo pendiente.")
         String resolutionRejectedReason,
-        @Schema(
-                description = "Instante del rechazo vigente. Es nulo cuando no hay un rechazo pendiente."
-        )
+
+        @Schema(description = "Instante del rechazo vigente. Es nulo cuando no hay un rechazo pendiente.")
         Instant resolutionRejectedAt,
+
         Instant closedAt,
         Instant createdAt,
         Instant updatedAt

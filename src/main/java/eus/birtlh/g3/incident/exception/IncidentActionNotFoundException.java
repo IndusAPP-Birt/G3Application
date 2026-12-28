@@ -8,7 +8,7 @@ public class IncidentActionNotFoundException extends RuntimeException {
     /**
      * Crea la excepción con el detalle de la búsqueda.
      *
-     * @param message detalle de la actuación que se intentó localizar
+     * @param message mensaje descriptivo del error
      */
     public IncidentActionNotFoundException(String message) {
         super(message);

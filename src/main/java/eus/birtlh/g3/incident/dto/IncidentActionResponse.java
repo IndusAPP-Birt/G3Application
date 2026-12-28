@@ -20,34 +20,31 @@ import java.time.Instant;
  */
 public record IncidentActionResponse(
         long id,
+
         @Schema(
-                description = """
-                        Código funcional único. Tiene el prefijo ACT para trabajo realizado o REJ para un rechazo,
-                        seguido de siete dígitos.
-                        """,
+                description = "Código funcional único. "
+                        + "Tiene el prefijo ACT para trabajo realizado o REJ para un rechazo, seguido de siete dígitos.",
                 example = "ACT0000001"
         )
         String incidentActionCode,
+
         long incidentId,
-        @Schema(
-                description = """
-                        Trabajo realizado si el tipo es WORK_PERFORMED o motivo del rechazo si es RESOLUTION_REJECTED.
-                        """
-        )
+
+        @Schema(description = "Trabajo realizado si el tipo es WORK_PERFORMED o motivo del rechazo si es RESOLUTION_REJECTED.")
         String workPerformed,
+
         @Schema(
                 description = "Técnico que registró el trabajo. Es nulo si el tipo es RESOLUTION_REJECTED.",
                 types = {"object", "null"}
         )
         UserResponse performedByTechnician,
+
         Instant createdAt,
-        @Schema(
-                description = "Tipo de entrada del historial."
-        )
+
+        @Schema(description = "Tipo de entrada del historial.")
         IncidentActionType type,
-        @Schema(
-                description = "Técnico que registró el trabajo o inspector que rechazó la resolución."
-        )
+
+        @Schema(description = "Técnico que registró el trabajo o inspector que rechazó la resolución.")
         UserResponse recordedBy
 ) {
 }

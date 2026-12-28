@@ -296,20 +296,19 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @param status estado con el que filtrar
      * @return número de incidencias con un rechazo vigente y sin una actuación de trabajo posterior
      */
-    @Query("""
-            select count(incident.id)
-            from Incident incident
-            where incident.assignedTechnician.email = :email
-              and incident.status = :status
-              and incident.resolutionRejectedAt is not null
-              and not exists (
-                  select 1
-                  from IncidentAction incidentAction
-                  where incidentAction.incident = incident
-                    and incidentAction.type = eus.birtlh.g3.incident.IncidentActionType.WORK_PERFORMED
-                    and incidentAction.createdAt > incident.resolutionRejectedAt
-              )
-            """)
+    @Query("\n"
+            + "select count(incident.id)\n"
+            + "from Incident incident\n"
+            + "where incident.assignedTechnician.email = :email\n"
+            + "  and incident.status = :status\n"
+            + "  and incident.resolutionRejectedAt is not null\n"
+            + "  and not exists (\n"
+            + "      select 1\n"
+            + "      from IncidentAction incidentAction\n"
+            + "      where incidentAction.incident = incident\n"
+            + "        and incidentAction.type = eus.birtlh.g3.incident.IncidentActionType.WORK_PERFORMED\n"
+            + "        and incidentAction.createdAt > incident.resolutionRejectedAt\n"
+            + "  )\n")
     long countIncidentsAwaitingActionAfterRejection(
             @Param("email") String email,
             @Param("status") IncidentStatus status
@@ -361,20 +360,19 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @param toExclusive   fin del periodo, excluido
      * @return una fila por máquina, ordenada por recuento descendente y por ID ascendente en caso de empate
      */
-    @Query("""
-            select machine.id as machineId,
-                   machine.assetCode as assetCode,
-                   machine.name as machineName,
-                   machine.location as location,
-                   count(incident.id) as incidentCount
-            from Machine machine
-            left join PreventivePlanAssignment assignment on assignment.machine = machine
-            left join Preventive preventive on preventive.preventivePlanAssignment = assignment
-            left join Incident incident on incident.preventive = preventive
-                and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive
-            group by machine.id, machine.assetCode, machine.name, machine.location
-            order by count(incident.id) desc, machine.id asc
-            """)
+    @Query("\n"
+            + "select machine.id as machineId,\n"
+            + "       machine.assetCode as assetCode,\n"
+            + "       machine.name as machineName,\n"
+            + "       machine.location as location,\n"
+            + "       count(incident.id) as incidentCount\n"
+            + "from Machine machine\n"
+            + "left join PreventivePlanAssignment assignment on assignment.machine = machine\n"
+            + "left join Preventive preventive on preventive.preventivePlanAssignment = assignment\n"
+            + "left join Incident incident on incident.preventive = preventive\n"
+            + "    and incident.createdAt >= :fromInclusive and incident.createdAt < :toExclusive\n"
+            + "group by machine.id, machine.assetCode, machine.name, machine.location\n"
+            + "order by count(incident.id) desc, machine.id asc\n")
     List<MachineIncidentCount> findMachinesByReportedIncidentCount(
             @Param("fromInclusive") Instant fromInclusive,
             @Param("toExclusive") Instant toExclusive
@@ -387,18 +385,17 @@ public interface IncidentRepository extends JpaRepository<Incident, Long> {
      * @param inProgress estado de las incidencias en curso
      * @return una fila por técnico con incidencias en alguno de los dos estados, ordenada por ID de técnico
      */
-    @Query("""
-            select technician.id as technicianId,
-                   technician.name as name,
-                   technician.lastName as lastName,
-                   sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,
-                   sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount
-            from Incident incident
-            join incident.assignedTechnician technician
-            where incident.status in (:assigned, :inProgress)
-            group by technician.id, technician.name, technician.lastName
-            order by technician.id
-            """)
+    @Query("\n"
+            + "select technician.id as technicianId,\n"
+            + "       technician.name as name,\n"
+            + "       technician.lastName as lastName,\n"
+            + "       sum(case when incident.status = :assigned then 1 else 0 end) as assignedCount,\n"
+            + "       sum(case when incident.status = :inProgress then 1 else 0 end) as inProgressCount\n"
+            + "from Incident incident\n"
+            + "join incident.assignedTechnician technician\n"
+            + "where incident.status in (:assigned, :inProgress)\n"
+            + "group by technician.id, technician.name, technician.lastName\n"
+            + "order by technician.id\n")
     List<TechnicianIncidentWorkload> findTechnicianIncidentWorkload(
             @Param("assigned") IncidentStatus assigned,
             @Param("inProgress") IncidentStatus inProgress

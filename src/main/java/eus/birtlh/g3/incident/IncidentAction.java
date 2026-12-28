@@ -17,6 +17,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 import org.jspecify.annotations.NonNull;
 
 import java.time.Instant;
@@ -47,11 +48,20 @@ public class IncidentAction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "incident_action_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "incident_action_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String incidentActionCode;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "action_type", nullable = false, updatable = false)
+    @Column(
+            name = "action_type",
+            nullable = false,
+            updatable = false
+    )
     private IncidentActionType type = IncidentActionType.WORK_PERFORMED;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -67,7 +77,11 @@ public class IncidentAction {
     @JoinColumn(name = "recorded_by_id", nullable = false, updatable = false)
     private User recordedBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     /**
@@ -78,6 +92,7 @@ public class IncidentAction {
      * @param workPerformed         trabajo realizado por el técnico
      * @param recordedBy            técnico que registra la actuación
      */
+    @Contract(pure = true)
     IncidentAction(
             String incidentActionCode,
             Incident incident,
@@ -107,7 +122,12 @@ public class IncidentAction {
             User inspector,
             Instant rejectedAt
     ) {
-        IncidentAction action = new IncidentAction(incidentActionCode, incident, reason, inspector);
+        IncidentAction action = new IncidentAction(
+                incidentActionCode,
+                incident,
+                reason,
+                inspector
+        );
         action.type = IncidentActionType.RESOLUTION_REJECTED;
         action.createdAt = rejectedAt;
         return action;

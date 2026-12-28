@@ -12,9 +12,7 @@ import jakarta.validation.constraints.Size;
  * @param description descripción del problema detectado
  * @param severity    gravedad que asigna el inspector al comunicar la incidencia
  */
-@Schema(
-        description = "Datos necesarios para comunicar una incidencia detectada durante un preventivo."
-)
+@Schema(description = "Datos necesarios para comunicar una incidencia detectada durante un preventivo.")
 public record CreateIncidentRequest(
         // TODO: Compartir el límite de 2_000 caracteres con Incident para alinear OpenAPI,
         //  la validación y la longitud de la columna.
@@ -24,9 +22,7 @@ public record CreateIncidentRequest(
                 requiredMode = Schema.RequiredMode.REQUIRED,
                 maxLength = 2_000
         )
-        @NotBlank(
-                message = "La descripción de la incidencia es obligatoria."
-        )
+        @NotBlank(message = "La descripción de la incidencia es obligatoria.")
         @Size(
                 max = 2_000,
                 message = "La descripción de la incidencia no puede superar los {max} caracteres."
@@ -38,9 +34,7 @@ public record CreateIncidentRequest(
                 example = "HIGH",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
-        @NotNull(
-                message = "La gravedad de la incidencia es obligatoria."
-        )
+        @NotNull(message = "La gravedad de la incidencia es obligatoria.")
         IncidentSeverity severity
 ) {
 

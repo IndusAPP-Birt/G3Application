@@ -19,6 +19,7 @@ import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 
 import java.time.Instant;
 
@@ -55,7 +56,12 @@ public class Incident {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "incident_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "incident_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String incidentCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -103,7 +109,11 @@ public class Incident {
     @Column(name = "closed_at")
     private Instant closedAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -118,6 +128,7 @@ public class Incident {
      * @param severity            gravedad asignada a la incidencia
      * @param reportedByInspector inspector que comunica la incidencia
      */
+    @Contract(pure = true)
     Incident(
             String incidentCode,
             Preventive preventive,
