@@ -1,4 +1,4 @@
-package eus.birtlh.g3.preventive.exceptions.assignment;
+package eus.birtlh.g3.preventive.exception.assignment;
 
 /**
  * Indica que se intenta crear una segunda asignación para la misma pareja de plantilla
@@ -9,7 +9,7 @@ public class PreventivePlanAssignmentAlreadyExistsException extends RuntimeExcep
     /**
      * Crea la excepción con el detalle de la pareja duplicada.
      *
-     * @param message descripción del motivo por el que no puede crearse la asignación
+     * @param message detalle del error
      */
     public PreventivePlanAssignmentAlreadyExistsException(String message) {
         super(message);

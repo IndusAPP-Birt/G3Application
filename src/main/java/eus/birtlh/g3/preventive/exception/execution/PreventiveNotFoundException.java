@@ -1,7 +1,7 @@
-package eus.birtlh.g3.preventive.exceptions.execution;
+package eus.birtlh.g3.preventive.exception.execution;
 
 /**
- * Indica que no existe un preventivo con el ID o el código funcional solicitado.
+ * Indica que no existe un preventivo con el ID solicitado.
  */
 public class PreventiveNotFoundException extends RuntimeException {
 

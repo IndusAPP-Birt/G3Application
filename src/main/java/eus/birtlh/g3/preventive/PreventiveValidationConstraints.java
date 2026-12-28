@@ -1,5 +1,7 @@
 package eus.birtlh.g3.preventive;
 
+import org.jetbrains.annotations.Contract;
+
 /**
  * Define los límites de longitud de los datos del plan y del trabajo realizado.
  */
@@ -28,6 +30,7 @@ public final class PreventiveValidationConstraints {
     /**
      * Impide la instanciación de esta clase de constantes.
      */
+    @Contract(pure = true)
     private PreventiveValidationConstraints() {
     }
 }

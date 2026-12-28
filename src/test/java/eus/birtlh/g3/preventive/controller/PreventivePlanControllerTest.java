@@ -3,7 +3,7 @@ package eus.birtlh.g3.preventive.controller;
 import eus.birtlh.g3.preventive.dto.plan.CreatePreventivePlanRequest;
 import eus.birtlh.g3.preventive.dto.plan.PreventivePlanResponse;
 import eus.birtlh.g3.preventive.dto.plan.UpdatePreventivePlanRequest;
-import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanNotFoundException;
+import eus.birtlh.g3.preventive.exception.plan.PreventivePlanNotFoundException;
 import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;

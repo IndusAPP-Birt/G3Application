@@ -7,10 +7,10 @@ import jakarta.validation.constraints.Positive;
 /**
  * Datos para asignar o reasignar un preventivo a un inspector habilitado.
  *
- * @param inspectorId ID del usuario inspector que recibirá la asignación
+ * @param inspectorId ID del inspector que recibirá la asignación
  */
 @Schema(
-        description = "Datos necesarios para asignar o reasignar un preventivo a un inspector habilitado."
+        description = "Datos para asignar o reasignar un preventivo a un inspector habilitado."
 )
 public record AssignInspectorToPreventiveRequest(
         @Schema(

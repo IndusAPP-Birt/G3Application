@@ -8,16 +8,19 @@ import jakarta.validation.constraints.PositiveOrZero;
 import java.time.LocalDate;
 
 /**
- * Datos para actualizar el calendario y la activación de una asignación de plan preventivo.
+ * Datos para actualizar el calendario y el estado de activación de una asignación de plan preventivo.
  *
  * @param intervalDays número de días entre vencimientos consecutivos
- * @param noticeDays   días de antelación con respecto al vencimiento a partir de los que puede generarse el preventivo
- * @param nextDueDate  próximo vencimiento previsto
- * @param active       estado de activación que el administrador asigna a la planificación; activarla
- *                     exige un plan activo y una máquina en estado {@code ACTIVE}
+ * @param noticeDays   días de antelación con respecto al vencimiento
+ *                     a partir de los que puede generarse el preventivo. Con {@code 0},
+ *                     puede generarse desde el día del vencimiento
+ * @param nextDueDate  fecha que sustituye al próximo vencimiento previsto
+ * @param active       estado de activación de la asignación. Con {@code true}, el plan debe estar activo
+ *                     y la máquina en estado {@code ACTIVE}. Con {@code false}, puede desactivarse
+ *                     en cualquier estado del plan y de la máquina
  */
 @Schema(
-        description = "Datos necesarios para actualizar el calendario y la activación de una asignación preventiva."
+        description = "Datos necesarios para actualizar el calendario y el estado de activación de una asignación preventiva."
 )
 public record UpdatePreventivePlanAssignmentRequest(
         @Schema(
@@ -46,7 +49,9 @@ public record UpdatePreventivePlanAssignmentRequest(
         LocalDate nextDueDate,
 
         @Schema(
-                description = "Indica si la asignación debe quedar activa. Con true, el plan debe estar activo y la máquina en estado ACTIVE. Con false, puede desactivarse en cualquier estado.",
+                description = "Indica si la asignación debe quedar activa. "
+                        + "Si se solicita active=true, el plan asociado debe estar activo y la máquina en estado ACTIVE. "
+                        + "La desactivación se permite en cualquier estado del plan y de la máquina.",
                 example = "true",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )

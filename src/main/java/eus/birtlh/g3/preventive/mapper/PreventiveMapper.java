@@ -5,6 +5,8 @@ import eus.birtlh.g3.preventive.dto.execution.PreventiveResponse;
 import eus.birtlh.g3.user.mapper.UserMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte preventivos en respuestas de la API.
@@ -16,10 +18,11 @@ public final class PreventiveMapper {
      * Construye la respuesta de un preventivo con su asignación de origen y su inspector vigente.
      *
      * @param preventive preventivo con ID y asignación de origen
-     * @return datos del preventivo y de su asignación vigente, si ya se realizó
+     * @return datos del preventivo, su asignación de origen y sus usuarios asignados, si existen
      * @throws IllegalArgumentException si el preventivo o su asignación de origen son nulos o carecen de ID
      */
-    public static PreventiveResponse toResponse(Preventive preventive) {
+    @Contract("null -> fail")
+    public static @NonNull PreventiveResponse toResponse(Preventive preventive) {
         if (preventive == null) {
             throw new IllegalArgumentException("El preventivo es obligatorio.");
         }

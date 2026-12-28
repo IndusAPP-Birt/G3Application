@@ -8,7 +8,10 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param generatedCount número de preventivos generados en esta ejecución, que puede ser cero
  */
 public record GeneratePreventivesResponse(
-        @Schema(description = "Número de preventivos generados en esta ejecución. Puede ser 0.", example = "0")
+        @Schema(
+                description = "Número de preventivos generados en esta ejecución. Puede ser 0.",
+                example = "0"
+        )
         int generatedCount
 ) {
 }

@@ -4,6 +4,8 @@ import eus.birtlh.g3.preventive.PreventivePlan;
 import eus.birtlh.g3.preventive.dto.plan.PreventivePlanResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte planes preventivos en respuestas de la API.
@@ -18,7 +20,8 @@ public final class PreventivePlanMapper {
      * @return datos del plan preventivo
      * @throws IllegalArgumentException si el plan es nulo o carece de ID
      */
-    public static PreventivePlanResponse toResponse(PreventivePlan plan) {
+    @Contract("null -> fail")
+    public static @NonNull PreventivePlanResponse toResponse(PreventivePlan plan) {
         if (plan == null) {
             throw new IllegalArgumentException("El plan preventivo es obligatorio.");
         }

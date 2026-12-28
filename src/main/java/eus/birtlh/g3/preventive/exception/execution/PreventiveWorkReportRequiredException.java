@@ -1,7 +1,7 @@
-package eus.birtlh.g3.preventive.exceptions.execution;
+package eus.birtlh.g3.preventive.exception.execution;
 
 /**
- * Indica que se intenta completar un preventivo sin haber registrado el trabajo realizado.
+ * Indica que se intenta completar un preventivo cuyo informe de trabajo falta o está en blanco.
  */
 public class PreventiveWorkReportRequiredException extends RuntimeException {
 

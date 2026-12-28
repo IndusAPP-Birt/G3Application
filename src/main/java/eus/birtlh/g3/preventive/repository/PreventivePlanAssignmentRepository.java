@@ -6,8 +6,6 @@ import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
-
 /**
  * Gestiona la persistencia y las consultas de asignaciones de planes preventivos.
  */
@@ -21,6 +19,9 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
      */
     boolean existsByPreventivePlanAssignmentCode(String preventivePlanAssignmentCode);
 
+    // TODO: Revisar la carga del plan y la máquina en los listados paginados
+    //  para evitar consultas adicionales al convertir las asignaciones en respuestas.
+
     /**
      * Busca asignaciones preventivas cuyo código funcional contiene el texto indicado,
      * sin distinguir entre mayúsculas y minúsculas.
@@ -29,7 +30,10 @@ public interface PreventivePlanAssignmentRepository extends JpaRepository<Preven
      * @param pageable                     configuración de página, tamaño y orden solicitados
      * @return página de asignaciones preventivas coincidentes, que puede estar vacía
      */
-    Page<PreventivePlanAssignment> findByPreventivePlanAssignmentCodeContainingIgnoreCase(String preventivePlanAssignmentCode, Pageable pageable);
+    Page<PreventivePlanAssignment> findByPreventivePlanAssignmentCodeContainingIgnoreCase(
+            String preventivePlanAssignmentCode,
+            Pageable pageable
+    );
 
     /**
      * Busca las asignaciones preventivas según su estado de activación y carga el plan y la máquina vinculados.

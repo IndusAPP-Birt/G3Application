@@ -42,6 +42,7 @@ public class PreventiveGenerationService {
 
     /**
      * Genera un preventivo pendiente por cada asignación elegible cuyo vencimiento ya puede atenderse.
+     * Cada ejecución genera como máximo un preventivo por asignación, aunque haya varios vencimientos pendientes.
      *
      * <p>La asignación y el plan deben estar activos y la máquina debe estar en estado ACTIVE.
      * La fecha de referencia debe ser igual o posterior al primer día elegible de la asignación.
@@ -50,6 +51,8 @@ public class PreventiveGenerationService {
      * @param today fecha de referencia para evaluar la planificación
      * @return número de preventivos generados
      */
+    // TODO: Coordinar las ejecuciones manuales y programadas concurrentes para evitar
+    //  conflictos de generación y la reversión de la transacción completa.
     @Transactional
     public int generatePendingPreventives(LocalDate today) {
         int generatedPreventives = 0;
@@ -59,7 +62,11 @@ public class PreventiveGenerationService {
         do {
             preventivePlanAssignments = preventivePlanAssignmentRepository.findByActive(
                     true,
-                    PageRequest.of(pageNumber, BATCH_SIZE, Sort.by("id").ascending())
+                    PageRequest.of(
+                            pageNumber,
+                            BATCH_SIZE,
+                            Sort.by("id").ascending()
+                    )
             );
 
             for (PreventivePlanAssignment preventivePlanAssignment : preventivePlanAssignments) {

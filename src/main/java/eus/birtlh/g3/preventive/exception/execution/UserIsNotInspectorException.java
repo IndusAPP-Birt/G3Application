@@ -1,7 +1,8 @@
-package eus.birtlh.g3.preventive.exceptions.execution;
+package eus.birtlh.g3.preventive.exception.execution;
 
 /**
- * Indica que el usuario seleccionado para asignar un preventivo no tiene el rol de inspector.
+ * Indica que el usuario seleccionado para asignar un preventivo o gestionar una incidencia
+ * no tiene el rol de inspector.
  */
 public class UserIsNotInspectorException extends RuntimeException {
 

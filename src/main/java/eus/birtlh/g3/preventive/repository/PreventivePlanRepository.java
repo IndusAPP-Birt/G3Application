@@ -5,8 +5,6 @@ import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
-
 /**
  * Gestiona la persistencia y las consultas de planes preventivos.
  */
@@ -28,7 +26,10 @@ public interface PreventivePlanRepository extends JpaRepository<PreventivePlan, 
      * @param pageable           configuración de página, tamaño y orden solicitados
      * @return página de planes preventivos coincidentes, que puede estar vacía
      */
-    Page<PreventivePlan> findByPreventivePlanCodeContainingIgnoreCase(String preventivePlanCode, Pageable pageable);
+    Page<PreventivePlan> findByPreventivePlanCodeContainingIgnoreCase(
+            String preventivePlanCode,
+            Pageable pageable
+    );
 
     /**
      * Busca plantillas preventivas según su disponibilidad para nuevas asignaciones.

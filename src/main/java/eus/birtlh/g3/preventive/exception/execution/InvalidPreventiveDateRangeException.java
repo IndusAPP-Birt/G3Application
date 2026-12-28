@@ -1,7 +1,7 @@
-package eus.birtlh.g3.preventive.exceptions.execution;
+package eus.birtlh.g3.preventive.exception.execution;
 
 /**
- * Indica que el rango de fechas solicitado para consultar recursos preventivos no es válido.
+ * Indica que la fecha inicial del rango solicitado es posterior a la fecha final.
  */
 public class InvalidPreventiveDateRangeException extends RuntimeException {
 

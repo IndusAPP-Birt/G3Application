@@ -1,4 +1,4 @@
-package eus.birtlh.g3.preventive.exceptions.assignment;
+package eus.birtlh.g3.preventive.exception.assignment;
 
 /**
  * Indica que el inspector seleccionado para asumir la responsabilidad está deshabilitado.

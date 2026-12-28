@@ -1,9 +1,18 @@
 package eus.birtlh.g3.preventive;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 
 import java.time.Instant;
 
@@ -14,18 +23,29 @@ import java.time.Instant;
 @Table(
         name = "preventive_plans",
         indexes = {
-                @Index(name = "preventive_plans_code_key", columnList = "preventive_plan_code", unique = true)
+                @Index(
+                        name = "preventive_plans_code_key",
+                        columnList = "preventive_plan_code",
+                        unique = true
+                )
         }
 )
 @Getter
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PreventivePlan {
 
+    // TODO: Valorar añadir @Version para detectar actualizaciones concurrentes del mismo plan.
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "preventive_plan_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "preventive_plan_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String preventivePlanCode;
 
     @Column(nullable = false, length = PreventiveValidationConstraints.MAX_NAME_LENGTH)
@@ -37,7 +57,11 @@ public class PreventivePlan {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -50,6 +74,7 @@ public class PreventivePlan {
      * @param name               nombre descriptivo de la plantilla
      * @param description        instrucciones del plan, que pueden ser nulas
      */
+    @Contract(pure = true)
     PreventivePlan(
             String preventivePlanCode,
             String name,
@@ -58,23 +83,6 @@ public class PreventivePlan {
         this.preventivePlanCode = preventivePlanCode;
         this.name = name;
         this.description = description;
-    }
-
-    /**
-     * Establece las fechas de creación y de última actualización antes de persistir el plan.
-     */
-    @PrePersist
-    private void onPersist() {
-        createdAt = Instant.now();
-        updatedAt = createdAt;
-    }
-
-    /**
-     * Actualiza la fecha de última modificación antes de actualizar el plan persistido.
-     */
-    @PreUpdate
-    private void onUpdate() {
-        updatedAt = Instant.now();
     }
 
     /**
@@ -104,9 +112,26 @@ public class PreventivePlan {
 
     /**
      * Desactiva la plantilla sin eliminar su configuración ni afectar a los mantenimientos ya
-     * generados.
+     * generados. Un plan inactivo queda excluido de la generación de nuevos preventivos.
      */
     void deactivate() {
         active = false;
+    }
+
+    /**
+     * Establece las fechas de creación y de última actualización antes de persistir el plan.
+     */
+    @PrePersist
+    private void onPersist() {
+        createdAt = Instant.now();
+        updatedAt = createdAt;
+    }
+
+    /**
+     * Actualiza la fecha de última modificación antes de actualizar el plan persistido.
+     */
+    @PreUpdate
+    private void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

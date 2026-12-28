@@ -8,7 +8,7 @@ import jakarta.validation.constraints.Size;
 /**
  * Datos para registrar o corregir el trabajo de un preventivo en progreso.
  *
- * @param workPerformed descripción del trabajo realizado, obligatoria y de hasta 2.000 caracteres
+ * @param workPerformed descripción obligatoria del trabajo realizado, de hasta 2.000 caracteres
  */
 @Schema(
         description = "Datos para registrar o corregir el trabajo de un preventivo en progreso."

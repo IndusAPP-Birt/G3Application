@@ -2,17 +2,19 @@ package eus.birtlh.g3.preventive.dto.plan;
 
 import eus.birtlh.g3.preventive.PreventiveValidationConstraints;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 
 /**
- * Datos para actualizar el nombre, la descripción y la activación del plan.
+ * Datos para actualizar el nombre, la descripción y el estado de activación del plan.
  *
  * @param name        nombre descriptivo de la plantilla
- * @param description instrucciones del plan, que pueden ser nulas
- * @param active      disponibilidad que el administrador asigna a la plantilla
+ * @param description instrucciones del plan. Un valor {@code null} elimina las instrucciones existentes
+ * @param active      estado de activación del plan
  */
 @Schema(
-        description = "Datos para actualizar el nombre, la descripción y la activación del plan."
+        description = "Datos para actualizar el nombre, la descripción y el estado de activación del plan."
 )
 public record UpdatePreventivePlanRequest(
         @Schema(
@@ -42,13 +44,15 @@ public record UpdatePreventivePlanRequest(
         String description,
 
         @Schema(
-                description = "Indica si el plan está activo. Los planes inactivos quedan excluidos de nuevas asignaciones y de la generación de preventivos.",
+                description = "Estado de activación del plan. "
+                        + "Los planes inactivos quedan excluidos de nuevas asignaciones y de la generación de preventivos.",
                 example = "true",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
         @NotNull(message = "El estado de activación del plan es obligatorio.")
         Boolean active
 ) {
+
     /**
      * Recorta los espacios iniciales y finales del nombre y de la descripción antes de validarlos.
      */
