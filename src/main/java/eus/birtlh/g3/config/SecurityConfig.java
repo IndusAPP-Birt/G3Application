@@ -43,7 +43,9 @@ public class SecurityConfig {
      */
     @Bean
     UrlBasedCorsConfigurationSource corsConfigurationSource(
-            @Value("${security.cors.allowed-origins}") @NonNull String allowedOrigins
+            @Value("${security.cors.allowed-origins}")
+            @NonNull
+            String allowedOrigins
     ) {
         List<String> origins = Arrays.stream(allowedOrigins.split(","))
                 .map(String::strip)
@@ -61,7 +63,7 @@ public class SecurityConfig {
      * <p>La autenticación de las peticiones protegidas usa JWT en la cabecera {@code Authorization}.
      * La cadena desactiva CSRF y funciona sin sesión en el servidor.</p>
      *
-     * <p>Cada regla define el acceso según la ruta, el metodo HTTP o el rol de usuario.
+     * <p>Cada regla define el acceso según la ruta, el método HTTP o el rol de usuario.
      * Se aplica la primera regla que coincide, por lo que las reglas más específicas deben
      * preceder a las generales. Las peticiones sin una regla aplicable se deniegan.</p>
      *
@@ -123,7 +125,11 @@ public class SecurityConfig {
                         .hasAuthority("ROLE_ADMINISTRATOR")
                         // TODO: Confirmar la política de lectura del inventario y, si se reserva a administración,
                         // ajustar esta regla y la matriz de permisos.
-                        .requestMatchers(HttpMethod.GET, "/api/machines", "/api/machines/**").authenticated()
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/machines",
+                                "/api/machines/**"
+                        ).authenticated()
                         .requestMatchers(HttpMethod.POST, "/api/machines").hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.PUT, "/api/machines/**").hasAuthority("ROLE_ADMINISTRATOR")
 
@@ -151,7 +157,11 @@ public class SecurityConfig {
                         ).hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.GET, "/api/preventives/{preventiveId:[+-]?[0-9]+}/incidents")
                         .hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR")
-                        .requestMatchers(HttpMethod.GET, "/api/preventives", "/api/preventives/**")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/preventives",
+                                "/api/preventives/**"
+                        )
                         .hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(HttpMethod.POST, "/api/preventives/generate")
                         .hasAuthority("ROLE_ADMINISTRATOR")
@@ -165,9 +175,21 @@ public class SecurityConfig {
                         ).hasAuthority("ROLE_INSPECTOR")
 
                         // Incidencias y actuaciones
-                        .requestMatchers(HttpMethod.GET, "/api/incidents/severities", "/api/incidents/statuses")
-                        .hasAnyAuthority("ROLE_ADMINISTRATOR", "ROLE_INSPECTOR", "ROLE_MAINTENANCE_TECHNICIAN")
-                        .requestMatchers(HttpMethod.GET, "/api/incidents", "/api/incidents/by-code")
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/incidents/severities",
+                                "/api/incidents/statuses"
+                        )
+                        .hasAnyAuthority(
+                                "ROLE_ADMINISTRATOR",
+                                "ROLE_INSPECTOR",
+                                "ROLE_MAINTENANCE_TECHNICIAN"
+                        )
+                        .requestMatchers(
+                                HttpMethod.GET,
+                                "/api/incidents",
+                                "/api/incidents/by-code"
+                        )
                         .hasAuthority("ROLE_ADMINISTRATOR")
                         .requestMatchers(
                                 HttpMethod.GET,
@@ -210,7 +232,11 @@ public class SecurityConfig {
                                 "/api/incidents/*/close",
                                 "/api/incidents/*/reject-resolution"
                         ).hasAuthority("ROLE_INSPECTOR")
-                        .requestMatchers(HttpMethod.PUT, "/api/incidents/*/start", "/api/incidents/*/resolve")
+                        .requestMatchers(
+                                HttpMethod.PUT,
+                                "/api/incidents/*/start",
+                                "/api/incidents/*/resolve"
+                        )
                         .hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
                         .requestMatchers(HttpMethod.POST, "/api/incidents/*/actions")
                         .hasAuthority("ROLE_MAINTENANCE_TECHNICIAN")
@@ -233,9 +259,7 @@ public class SecurityConfig {
      * @return gestor encargado de autenticar las credenciales recibidas
      */
     @Bean
-    AuthenticationManager authenticationManager(
-            @NonNull AuthenticationConfiguration configuration
-    ) {
+    AuthenticationManager authenticationManager(@NonNull AuthenticationConfiguration configuration) {
         return configuration.getAuthenticationManager();
     }
 
@@ -255,11 +279,20 @@ public class SecurityConfig {
      * @param origins orígenes permitidos, ya normalizados
      * @return configuración CORS con los orígenes indicados y sin credenciales
      */
-    private CorsConfiguration createCorsConfiguration(List<String> origins) {
+    private @NonNull CorsConfiguration createCorsConfiguration(List<String> origins) {
         CorsConfiguration configuration = new CorsConfiguration();
         configuration.setAllowedOrigins(origins);
-        configuration.setAllowedMethods(List.of("GET", "POST", "PUT", "OPTIONS"));
-        configuration.setAllowedHeaders(List.of("Authorization", "Content-Type", "Accept"));
+        configuration.setAllowedMethods(List.of(
+                "GET",
+                "POST",
+                "PUT",
+                "OPTIONS"
+        ));
+        configuration.setAllowedHeaders(List.of(
+                "Authorization",
+                "Content-Type",
+                "Accept"
+        ));
         // TODO: Exponer Retry-After para que el frontend de otro origen pueda leerlo en las respuestas 429.
         configuration.setExposedHeaders(List.of("Location"));
         configuration.setAllowCredentials(false);
@@ -272,9 +305,7 @@ public class SecurityConfig {
      * @param jwtRolesConverter conversor del atributo {@code role} del token
      * @return conversor que incorpora la autoridad del rol a la autenticación
      */
-    private @NonNull JwtAuthenticationConverter jwtAuthenticationConverter(
-            JwtRolesConverter jwtRolesConverter
-    ) {
+    private @NonNull JwtAuthenticationConverter jwtAuthenticationConverter(JwtRolesConverter jwtRolesConverter) {
         JwtAuthenticationConverter converter = new JwtAuthenticationConverter();
         converter.setJwtGrantedAuthoritiesConverter(jwtRolesConverter);
         return converter;

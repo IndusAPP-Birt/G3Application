@@ -47,12 +47,8 @@ public class OpenApiConfig {
                 .info(new Info()
                         .title("G3 — API de IndusAPP")
                         .version(buildProperties.getVersion())
-                        .description(
-                                "API REST para la gestión de mantenimiento industrial."
-                        ))
-                .addSecurityItem(
-                        new SecurityRequirement().addList(SECURITY_SCHEME_NAME)
-                )
+                        .description("API REST para la gestión de mantenimiento industrial."))
+                .addSecurityItem(new SecurityRequirement().addList(SECURITY_SCHEME_NAME))
                 .components(new Components().addSecuritySchemes(
                         SECURITY_SCHEME_NAME,
                         new SecurityScheme()
