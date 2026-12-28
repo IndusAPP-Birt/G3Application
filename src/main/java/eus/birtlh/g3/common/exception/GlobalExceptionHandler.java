@@ -37,12 +37,15 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
@@ -492,12 +495,12 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 con los errores de validación agrupados por parámetro
-     * del metodo del controlador.
+     * Devuelve una respuesta HTTP 400 con los errores de validación agrupados por campo del cuerpo
+     * o por nombre público del parámetro de la solicitud.
      *
      * @param ex excepción con los errores de los parámetros de ruta, de consulta o del cuerpo
      *           de la solicitud, según la firma del metodo
-     * @return respuesta de error con estado HTTP 400 y mensajes agrupados por parámetro
+     * @return respuesta de error con estado HTTP 400 y mensajes agrupados por campo o parámetro
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiErrorResponse> handleHandlerMethodValidationException(
@@ -507,10 +510,32 @@ public class GlobalExceptionHandler {
         Map<String, List<String>> errors = new LinkedHashMap<>();
 
         ex.getParameterValidationResults().forEach(result -> {
-            String parameter = result.getMethodParameter().getParameterName();
+            if (result instanceof ParameterErrors parameterErrors) {
+                parameterErrors.getFieldErrors().forEach(error ->
+                        errors.computeIfAbsent(error.getField(), key -> new ArrayList<>())
+                                .add(error.getDefaultMessage())
+                );
+                return;
+            }
 
+            var methodParameter = result.getMethodParameter();
+            String parameter = methodParameter.getParameterName();
+            RequestParam requestParam = methodParameter.getParameterAnnotation(RequestParam.class);
+            PathVariable pathVariable = methodParameter.getParameterAnnotation(PathVariable.class);
+
+            if (requestParam != null && !requestParam.name().isBlank()) {
+                parameter = requestParam.name();
+            } else if (requestParam != null && !requestParam.value().isBlank()) {
+                parameter = requestParam.value();
+            } else if (pathVariable != null && !pathVariable.name().isBlank()) {
+                parameter = pathVariable.name();
+            } else if (pathVariable != null && !pathVariable.value().isBlank()) {
+                parameter = pathVariable.value();
+            }
+
+            String parameterName = parameter;
             result.getResolvableErrors().forEach(error ->
-                    errors.computeIfAbsent(parameter, key -> new ArrayList<>())
+                    errors.computeIfAbsent(parameterName, key -> new ArrayList<>())
                             .add(error.getDefaultMessage())
             );
         });

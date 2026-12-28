@@ -354,6 +354,8 @@ public class PreventivePlanAssignmentService {
 
         preventivePlanAssignment.changeIntervalDays(updatePreventivePlanAssignmentRequest.intervalDays());
         preventivePlanAssignment.changeNoticeDays(updatePreventivePlanAssignmentRequest.noticeDays());
+        // TODO: Impedir reprogramar a un vencimiento ya generado para esta asignación;
+        //  de lo contrario, la siguiente generación falla y revierte toda la transacción.
         preventivePlanAssignment.scheduleNextDueDate(updatePreventivePlanAssignmentRequest.nextDueDate());
 
         if (updatePreventivePlanAssignmentRequest.active()) {

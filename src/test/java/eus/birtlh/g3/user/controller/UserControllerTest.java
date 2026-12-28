@@ -472,10 +472,10 @@ class UserControllerTest {
                         """), 400, "La solicitud contiene datos inválidos.", "name"),
                 error("Actualización sin estado de habilitación", json(put(USERS + "/1"), """
                         {"name":"Leire","email":"ane@example.com","role":"ROLE_INSPECTOR"}
-                        """), 400, "La solicitud contiene parámetros inválidos.", "request"),
+                        """), 400, "La solicitud contiene parámetros inválidos.", "enabled"),
                 error("Restablecimiento con contraseña corta", json(put(USERS + "/1/password"), """
                         {"password":"corta"}
-                        """), 400, "La solicitud contiene parámetros inválidos.", "request"),
+                        """), 400, "La solicitud contiene parámetros inválidos.", "password"),
                 error("JSON inválido", json(post(USERS), "{"), 400,
                         "El cuerpo de la solicitud no tiene un formato válido.", null),
                 errorDeServicio("ID inexistente", get(USERS + "/99"), 404, USUARIO_NO_ENCONTRADO,

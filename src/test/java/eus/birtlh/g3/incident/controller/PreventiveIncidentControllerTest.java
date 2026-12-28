@@ -224,10 +224,10 @@ class PreventiveIncidentControllerTest {
                         "El parámetro 'preventiveId' tiene un formato inválido.", null),
                 arguments("Descripción omitida", json(post(RUTA, PREVENTIVO), """
                         {"severity":"HIGH"}
-                        """), PARAMETROS_INVALIDOS, "request"),
+                        """), PARAMETROS_INVALIDOS, "description"),
                 arguments("Gravedad omitida", json(post(RUTA, PREVENTIVO), """
                         {"description":"La bomba pierde presión."}
-                        """), PARAMETROS_INVALIDOS, "request"),
+                        """), PARAMETROS_INVALIDOS, "severity"),
                 arguments("JSON inválido", json(post(RUTA, PREVENTIVO), "{"),
                         "El cuerpo de la solicitud no tiene un formato válido.", null)
         );

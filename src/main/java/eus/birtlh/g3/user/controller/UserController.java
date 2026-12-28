@@ -209,9 +209,7 @@ public class UserController {
                     example = "7040"
             )
             @RequestParam("code")
-            @NotBlank(
-                    message = "El texto de búsqueda del código funcional es obligatorio."
-            )
+            @NotBlank(message = "El texto de búsqueda del código funcional es obligatorio.")
             @Size(
                     max = 10,
                     message = "El texto de búsqueda del código funcional no puede superar los {max} caracteres."
@@ -305,9 +303,7 @@ public class UserController {
                     example = "birt.eus"
             )
             @RequestParam("email")
-            @NotBlank(
-                    message = "El texto de búsqueda del correo electrónico es obligatorio."
-            )
+            @NotBlank(message = "El texto de búsqueda del correo electrónico es obligatorio.")
             @Size(
                     max = UserValidationConstraints.MAX_EMAIL_LENGTH,
                     message = "El texto de búsqueda del correo electrónico no puede superar los {max} caracteres."
