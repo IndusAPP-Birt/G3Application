@@ -59,9 +59,7 @@ public class JwtConfiguration {
      */
     @Bean
     public JwtEncoder jwtEncoder(SecretKey jwtSigningKey) {
-        return new NimbusJwtEncoder(
-                new ImmutableSecret<>(jwtSigningKey)
-        );
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSigningKey));
     }
 
     /**
@@ -80,9 +78,7 @@ public class JwtConfiguration {
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
 
-        decoder.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(properties.issuer())
-        );
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.issuer()));
 
         return decoder;
     }

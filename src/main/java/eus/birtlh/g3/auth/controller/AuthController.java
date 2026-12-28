@@ -53,11 +53,8 @@ public class AuthController {
      */
     @Operation(
             summary = "Inicia sesión",
-            description = """
-                    Permite obtener un token de acceso con el correo electrónico y la contraseña.
-                    El bloqueo temporal por intentos fallidos se aplica a la combinación
-                    de correo electrónico y dirección IP del cliente.
-                    """
+            description = "Permite obtener un token de acceso con el correo electrónico y la contraseña."
+                    + " El bloqueo temporal por intentos fallidos se aplica a la combinación de correo electrónico y dirección IP del cliente."
     )
     @SecurityRequirements
     @ApiResponses(
@@ -72,17 +69,11 @@ public class AuthController {
                     ),
                     @ApiResponse(
                             responseCode = "401",
-                            description = """
-                                    La autenticación se ha rechazado por credenciales no válidas o porque la
-                                    cuenta está deshabilitada.
-                                    """
+                            description = "La autenticación se ha rechazado por credenciales no válidas o porque la cuenta está deshabilitada."
                     ),
                     @ApiResponse(
                             responseCode = "429",
-                            description = """
-                                    El inicio de sesión está bloqueado temporalmente para la combinación de
-                                    correo electrónico y dirección IP.
-                                    """,
+                            description = "El inicio de sesión está bloqueado temporalmente para la combinación de correo electrónico y dirección IP.",
                             headers = @Header(
                                     name = "Retry-After",
                                     description = "Segundos restantes hasta poder reintentar el inicio de sesión.",
@@ -108,11 +99,11 @@ public class AuthController {
             HttpServletRequest httpServletRequest
     ) {
         String clientIp = resolveClientIp(httpServletRequest);
-        AuthResponse response = authService.login(loginRequest, clientIp);
+        AuthResponse authResponse = authService.login(loginRequest, clientIp);
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        response,
+                        authResponse,
                         "Inicio de sesión correcto."
                 )
         );

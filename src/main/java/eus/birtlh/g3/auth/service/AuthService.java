@@ -36,7 +36,7 @@ public class AuthService {
      *
      * <p>Registra los rechazos de autenticación y limpia el recuento después de emitir el token.</p>
      *
-     * @param request  correo electrónico normalizado y contraseña introducida por el usuario
+     * @param loginRequest  correo electrónico normalizado y contraseña introducida por el usuario
      * @param clientIp dirección IP del cliente
      * @return token de acceso JWT, su tipo y su validez en segundos
      * @throws LoginTemporarilyBlockedException si la combinación de correo electrónico e IP está bloqueada
@@ -46,8 +46,8 @@ public class AuthService {
      *                                          UserPrincipal
      * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
-    public AuthResponse login(@NonNull LoginRequest request, String clientIp) {
-        Optional<Instant> blockedUntil = loginProtectionService.blockedUntil(request.email(), clientIp);
+    public AuthResponse login(@NonNull LoginRequest loginRequest, String clientIp) {
+        Optional<Instant> blockedUntil = loginProtectionService.blockedUntil(loginRequest.email(), clientIp);
 
         if (blockedUntil.isPresent()) {
             throw new LoginTemporarilyBlockedException(blockedUntil.get());
@@ -57,8 +57,8 @@ public class AuthService {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
-                            request.email(),
-                            request.password()
+                            loginRequest.email(),
+                            loginRequest.password()
                     )
             );
 
@@ -68,19 +68,19 @@ public class AuthService {
 
             String accessToken = jwtService.generateAccessToken(principal);
 
-            AuthResponse response = new AuthResponse(
+            AuthResponse authResponse = new AuthResponse(
                     accessToken,
                     "Bearer",
                     jwtProperties.accessTokenTtl().toSeconds()
             );
 
-            loginProtectionService.registerSuccess(request.email(), clientIp);
+            loginProtectionService.registerSuccess(loginRequest.email(), clientIp);
 
-            return response;
+            return authResponse;
         } catch (AuthenticationException exception) {
             // TODO: Excluir InternalAuthenticationServiceException del recuento y devolver 5xx desde
             //  GlobalExceptionHandler.
-            loginProtectionService.registerFailure(request.email(), clientIp);
+            loginProtectionService.registerFailure(loginRequest.email(), clientIp);
             throw exception;
         }
     }

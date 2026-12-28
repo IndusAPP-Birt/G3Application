@@ -9,13 +9,9 @@ import io.swagger.v3.oas.annotations.media.Schema;
  * @param tokenType   esquema {@code Bearer} de la cabecera {@code Authorization}
  * @param expiresIn   duración de validez del token de acceso en segundos
  */
-@Schema(
-        description = "Token de acceso y su validez tras iniciar sesión."
-)
+@Schema(description = "Token de acceso y su validez tras iniciar sesión.")
 public record AuthResponse(
-        @Schema(
-                description = "Token JWT que se envía en la cabecera Authorization de las peticiones autenticadas."
-        )
+        @Schema(description = "Token JWT que se envía en la cabecera Authorization de las peticiones autenticadas.")
         String accessToken,
 
         @Schema(

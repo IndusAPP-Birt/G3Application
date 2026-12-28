@@ -39,9 +39,7 @@ public class LoginProtectionService {
      * @return instante de desbloqueo o un {@link Optional} vacío si no hay un bloqueo vigente
      */
     public Optional<Instant> blockedUntil(String email, String ipAddress) {
-        LoginAttempt attempt = loginAttemptsCache.getIfPresent(
-                loginAttemptKey(email, ipAddress)
-        );
+        LoginAttempt attempt = loginAttemptsCache.getIfPresent(loginAttemptKey(email, ipAddress));
 
         if (attempt == null || !attempt.isBlockedAt(Instant.now())) {
             return Optional.empty();
@@ -66,44 +64,44 @@ public class LoginProtectionService {
         AtomicReference<LoginTemporarilyBlockedEvent> blockedEvent = new AtomicReference<>();
 
         loginAttemptsCache.asMap().compute(key, (ignored, currentAttempt) -> {
-                    if (currentAttempt != null && currentAttempt.isBlockedAt(now)) {
-                        return currentAttempt;
-                    }
-
-                    LoginAttempt updatedAttempt;
-
-                    // TODO: Extraer a shouldStartNewWindow la condición que reinicia el recuento.
-                    if (
-                            currentAttempt == null
-                                    || !now.isBefore(
-                                    currentAttempt.windowStartedAt().plus(
-                                            properties.failureWindow()
-                                    )
-                            )
-                                    || currentAttempt.blockedUntil() != null
-                    ) {
-                        updatedAttempt = failedAttempt(1, now, now);
-                    } else {
-                        updatedAttempt = failedAttempt(
-                                currentAttempt.failedAttempts() + 1,
-                                currentAttempt.windowStartedAt(),
-                                now
-                        );
-                    }
-
-                    if (updatedAttempt.blockedUntil() != null) {
-                        blockedEvent.set(
-                                new LoginTemporarilyBlockedEvent(
-                                        key.email(),
-                                        key.ipAddress(),
-                                        now,
-                                        updatedAttempt.blockedUntil()
-                                )
-                        );
-                    }
-
-                    return updatedAttempt;
+                if (currentAttempt != null && currentAttempt.isBlockedAt(now)) {
+                    return currentAttempt;
                 }
+
+                LoginAttempt updatedAttempt;
+
+                // TODO: Extraer a shouldStartNewWindow la condición que reinicia el recuento.
+                if (
+                        currentAttempt == null
+                                || !now.isBefore(
+                                currentAttempt.windowStartedAt().plus(
+                                        properties.failureWindow()
+                                )
+                        )
+                                || currentAttempt.blockedUntil() != null
+                ) {
+                    updatedAttempt = failedAttempt(1, now, now);
+                } else {
+                    updatedAttempt = failedAttempt(
+                            currentAttempt.failedAttempts() + 1,
+                            currentAttempt.windowStartedAt(),
+                            now
+                    );
+                }
+
+                if (updatedAttempt.blockedUntil() != null) {
+                    blockedEvent.set(
+                            new LoginTemporarilyBlockedEvent(
+                                    key.email(),
+                                    key.ipAddress(),
+                                    now,
+                                    updatedAttempt.blockedUntil()
+                            )
+                    );
+                }
+
+                return updatedAttempt;
+            }
         );
 
         LoginTemporarilyBlockedEvent event = blockedEvent.get();
@@ -131,14 +129,8 @@ public class LoginProtectionService {
      * @return clave de caché correspondiente al intento
      */
     @Contract("_, _ -> new")
-    private @NonNull LoginAttemptKey loginAttemptKey(
-            @NonNull String email,
-            String ipAddress
-    ) {
-        return new LoginAttemptKey(
-                email.strip().toLowerCase(Locale.ROOT),
-                ipAddress
-        );
+    private @NonNull LoginAttemptKey loginAttemptKey(@NonNull String email, String ipAddress) {
+        return new LoginAttemptKey(email.strip().toLowerCase(Locale.ROOT), ipAddress);
     }
 
     /**
