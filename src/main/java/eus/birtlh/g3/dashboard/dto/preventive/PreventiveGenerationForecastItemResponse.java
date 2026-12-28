@@ -40,10 +40,8 @@ public record PreventiveGenerationForecastItemResponse(
         LocalDate dueDate,
 
         @Schema(
-                description = """ 
-                        Primer día en que puede generarse el preventivo, calculado restando
-                        los días de aviso al vencimiento.", example = "2026-12-20")
-                        """
+                description = "Primer día en que puede generarse el preventivo, calculado restando los días de aviso al vencimiento.",
+                example = "2026-12-20"
         )
         LocalDate eligibleFrom
 ) {

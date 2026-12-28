@@ -29,18 +29,14 @@ public record PreventiveGenerationForecastResponse(
         LocalDate to,
 
         @Schema(
-                description = """ 
-                        Asignaciones ya elegibles, incluidas las que se vuelven elegibles hoy.
-                        La lista se ordena por la primera fecha elegible y puede estar vacía.
-                        """
+                description = "Asignaciones ya elegibles, incluidas las que se vuelven elegibles hoy."
+                        + " La lista se ordena por la primera fecha elegible y puede estar vacía."
         )
         List<PreventiveGenerationForecastItemResponse> eligibleNow,
 
         @Schema(
-                description = """ 
-                        Asignaciones que se vuelven elegibles entre mañana y la fecha final, ambas incluidas.
-                        La lista se ordena por la primera fecha elegible y puede estar vacía.
-                        """
+                description = "Asignaciones que se vuelven elegibles entre mañana y la fecha final, ambas incluidas."
+                        + " La lista se ordena por la primera fecha elegible y puede estar vacía."
         )
         List<PreventiveGenerationForecastItemResponse> upcoming
 ) {

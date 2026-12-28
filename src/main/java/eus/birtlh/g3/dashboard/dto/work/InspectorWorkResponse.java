@@ -26,10 +26,8 @@ public record InspectorWorkResponse(
         long inProgressPreventives,
 
         @Schema(
-                description = """
-                        Preventivos sin completar cuyo vencimiento es anterior a hoy
-                        en la zona horaria configurada. Pueden contar también como asignados o en curso.
-                        """,
+                description = "Preventivos sin completar cuyo vencimiento es anterior a hoy en la zona horaria configurada."
+                        + " Pueden contar también como asignados o en curso.",
                 example = "3"
         )
         long overduePreventives,

@@ -106,15 +106,12 @@ public class DashboardService {
         // TODO: Medir el coste de las consultas del resumen y valorar agrupar los recuentos en la base de datos.
         LocalDate today = LocalDate.now(ZoneId.of(preventiveZone));
 
-        long unassignedPreventives = preventiveRepository.countByStatus(
-                PreventiveStatus.PENDING
-        );
+        long unassignedPreventives = preventiveRepository.countByStatus(PreventiveStatus.PENDING);
         long overduePreventives = preventiveRepository.countByDueDateBeforeAndStatusNot(
-                today, PreventiveStatus.COMPLETED
+                today,
+                PreventiveStatus.COMPLETED
         );
-        long unassignedIncidents = incidentRepository.countByAssignedTechnicianIsNullAndStatusNot(
-                IncidentStatus.CLOSED
-        );
+        long unassignedIncidents = incidentRepository.countByAssignedTechnicianIsNullAndStatusNot(IncidentStatus.CLOSED);
         IncidentsBySeverityResponse incidentsBySeverity = new IncidentsBySeverityResponse(
                 countIncidentsPendingClosure(IncidentSeverity.LOW),
                 countIncidentsPendingClosure(IncidentSeverity.MEDIUM),
@@ -243,13 +240,20 @@ public class DashboardService {
         ActivityPeriod period = resolveActivityPeriod(from, to);
 
         long reportedCount = incidentRepository.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                period.fromInclusive(), period.toExclusive()
+                period.fromInclusive(),
+                period.toExclusive()
         );
         long closedCount = incidentRepository.countByClosedAtGreaterThanEqualAndClosedAtLessThan(
-                period.fromInclusive(), period.toExclusive()
+                period.fromInclusive(),
+                period.toExclusive()
         );
 
-        return new WeeklyIncidentActivityResponse(period.from(), period.to(), reportedCount, closedCount);
+        return new WeeklyIncidentActivityResponse(
+                period.from(),
+                period.to(),
+                reportedCount,
+                closedCount
+        );
     }
 
     /**
@@ -268,7 +272,8 @@ public class DashboardService {
         // TODO: Valorar un límite para el rango o calcular la mediana en la base de datos.
         long[] durationsInMillis = incidentRepository
                 .findByClosedAtGreaterThanEqualAndClosedAtLessThan(
-                        period.fromInclusive(), period.toExclusive()
+                        period.fromInclusive(),
+                        period.toExclusive()
                 )
                 .stream()
                 .mapToLong(row -> Duration.between(row.getCreatedAt(), row.getClosedAt()).toMillis())
@@ -276,7 +281,10 @@ public class DashboardService {
                 .toArray();
 
         return new IncidentClosureTimeResponse(
-                period.from(), period.to(), durationsInMillis.length, calculateMedianMinutes(durationsInMillis)
+                period.from(),
+                period.to(),
+                durationsInMillis.length,
+                calculateMedianMinutes(durationsInMillis)
         );
     }
 
@@ -304,7 +312,11 @@ public class DashboardService {
                 ))
                 .toList();
 
-        return new MachineIncidentActivityResponse(period.from(), period.to(), machines);
+        return new MachineIncidentActivityResponse(
+                period.from(),
+                period.to(),
+                machines
+        );
     }
 
     /**
@@ -326,7 +338,8 @@ public class DashboardService {
 
         do {
             assignments = preventivePlanAssignmentRepository.findByActive(
-                    true, PageRequest.of(pageNumber, 100, Sort.by("id"))
+                    true,
+                    PageRequest.of(pageNumber, 100, Sort.by("id"))
             );
 
             for (PreventivePlanAssignment assignment : assignments) {
@@ -362,7 +375,12 @@ public class DashboardService {
         eligibleNow.sort(byEligibleDate);
         upcoming.sort(byEligibleDate);
 
-        return new PreventiveGenerationForecastResponse(from, to, eligibleNow, upcoming);
+        return new PreventiveGenerationForecastResponse(
+                from,
+                to,
+                eligibleNow,
+                upcoming
+        );
     }
 
     /**
@@ -392,13 +410,20 @@ public class DashboardService {
         ActivityPeriod period = resolveActivityPeriod(from, to);
 
         long generatedCount = preventiveRepository.countByCreatedAtGreaterThanEqualAndCreatedAtLessThan(
-                period.fromInclusive(), period.toExclusive()
+                period.fromInclusive(),
+                period.toExclusive()
         );
         long completedCount = preventiveRepository.countByCompletedAtGreaterThanEqualAndCompletedAtLessThan(
-                period.fromInclusive(), period.toExclusive()
+                period.fromInclusive(),
+                period.toExclusive()
         );
 
-        return new WeeklyPreventiveActivityResponse(period.from(), period.to(), generatedCount, completedCount);
+        return new WeeklyPreventiveActivityResponse(
+                period.from(),
+                period.to(),
+                generatedCount,
+                completedCount
+        );
     }
 
     /**
@@ -419,7 +444,12 @@ public class DashboardService {
         List<MonthlyPreventiveComplianceResponse> result = new ArrayList<>();
 
         for (YearMonth month = firstMonth; !month.isAfter(lastMonth); month = month.plusMonths(1)) {
-            result.add(calculatePreventiveCompliance(month, zone, machineId, preventivePlanId));
+            result.add(calculatePreventiveCompliance(
+                    month,
+                    zone,
+                    machineId,
+                    preventivePlanId
+            ));
         }
 
         return result;
@@ -435,19 +465,25 @@ public class DashboardService {
         LocalDate today = LocalDate.now(ZoneId.of(preventiveZone));
 
         long assignedPreventives = preventiveRepository.countByAssignedInspectorEmailAndStatus(
-                email, PreventiveStatus.ASSIGNED
+                email,
+                PreventiveStatus.ASSIGNED
         );
         long inProgressPreventives = preventiveRepository.countByAssignedInspectorEmailAndStatus(
-                email, PreventiveStatus.IN_PROGRESS
+                email,
+                PreventiveStatus.IN_PROGRESS
         );
         long overduePreventives = preventiveRepository.countByAssignedInspectorEmailAndDueDateBeforeAndStatusNot(
-                email, today, PreventiveStatus.COMPLETED
+                email,
+                today,
+                PreventiveStatus.COMPLETED
         );
         long incidentsAwaitingTechnician = incidentRepository.countByResponsibleInspectorEmailAndStatus(
-                email, IncidentStatus.OPEN
+                email,
+                IncidentStatus.OPEN
         );
         long incidentsAwaitingReview = incidentRepository.countByResponsibleInspectorEmailAndStatus(
-                email, IncidentStatus.RESOLVED
+                email,
+                IncidentStatus.RESOLVED
         );
 
         return new InspectorWorkResponse(
@@ -470,14 +506,17 @@ public class DashboardService {
      */
     private @NonNull TechnicianWorkResponse getTechnicianWork(String email) {
         long assignedIncidents = incidentRepository.countByAssignedTechnicianEmailAndStatus(
-                email, IncidentStatus.ASSIGNED
+                email,
+                IncidentStatus.ASSIGNED
         );
         long inProgressIncidents = incidentRepository.countByAssignedTechnicianEmailAndStatus(
-                email, IncidentStatus.IN_PROGRESS
+                email,
+                IncidentStatus.IN_PROGRESS
         );
         long incidentsAwaitingActionAfterRejection =
                 incidentRepository.countIncidentsAwaitingActionAfterRejection(
-                        email, IncidentStatus.IN_PROGRESS
+                        email,
+                        IncidentStatus.IN_PROGRESS
                 );
 
         return new TechnicianWorkResponse(
@@ -608,7 +647,12 @@ public class DashboardService {
         LocalDate toExclusive = month.plusMonths(1).atDay(1);
 
         List<PreventiveRepository.PreventiveComplianceRow> preventives = preventiveRepository
-                .findForMonthlyCompliance(fromInclusive, toExclusive, machineId, preventivePlanId);
+                .findForMonthlyCompliance(
+                        fromInclusive,
+                        toExclusive,
+                        machineId,
+                        preventivePlanId
+                );
 
         long dueCount = preventives.size();
         long completedOnTimeCount = 0;

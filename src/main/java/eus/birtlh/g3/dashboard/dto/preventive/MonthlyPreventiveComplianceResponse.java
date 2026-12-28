@@ -48,10 +48,8 @@ public record MonthlyPreventiveComplianceResponse(
         long overdueIncompleteCount,
 
         @Schema(
-                description = """
-                        Porcentaje del total completado a tiempo, redondeado a dos decimales.
-                        Es nulo si no hubo vencimientos.
-                        """,
+                description = "Porcentaje del total completado a tiempo, redondeado a dos decimales."
+                        + " Es nulo si no hubo vencimientos.",
                 types = {"number", "null"},
                 example = "75.00"
         )

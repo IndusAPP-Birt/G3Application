@@ -61,20 +61,16 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta Mi trabajo",
-            description = """
-                    "Devuelve al inspector sus preventivos y las incidencias a su cargo.
-                    Al técnico de mantenimiento le devuelve las incidencias que tiene asignadas.
-                    La identidad y el rol se obtienen del JWT."
-                    """
+            description = "Devuelve al inspector sus preventivos y las incidencias a su cargo."
+                    + " Al técnico de mantenimiento le devuelve las incidencias que tiene asignadas."
+                    + " La identidad y el rol se obtienen del JWT."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve los recuentos del rol autenticado en inspector o technician.
-                                    El otro bloque es nulo y cada recuento puede ser cero.
-                                    """
+                            description = "Devuelve los recuentos del rol autenticado en inspector o technician."
+                                    + " El otro bloque es nulo y cada recuento puede ser cero."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -97,14 +93,19 @@ public class DashboardController {
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<MyWorkResponse>> getMyWork(
             @Parameter(hidden = true)
-            @AuthenticationPrincipal @NonNull Jwt jwt
+            @AuthenticationPrincipal
+            @NonNull
+            Jwt jwt
     ) {
         String email = jwt.getSubject();
         Role role = Role.valueOf(jwt.getClaimAsString("role"));
         MyWorkResponse work = dashboardService.getMyWork(email, role);
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(work, "Resumen de Mi trabajo obtenido correctamente.")
+                ApiSuccessResponse.success(
+                        work,
+                        "Resumen de Mi trabajo obtenido correctamente."
+                )
         );
     }
 
@@ -116,22 +117,15 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta el resumen de administración",
-            description = """
-                    Permite al administrador consultar los preventivos sin inspector o vencidos sin completar
-                    y las incidencias sin cerrar que carecen de técnico o son de gravedad alta o crítica.
-                    Incluye los desgloses de preventivos e incidencias por estado, "
-                    el desglose de incidencias sin cerrar por gravedad y la carga de trabajo por inspector y técnico.
-                    """
+            description = "Permite al administrador consultar los preventivos sin inspector o vencidos sin completar y las incidencias sin cerrar que carecen de técnico o son de gravedad alta o crítica."
+                    + " Incluye los desgloses de preventivos e incidencias por estado, el desglose de incidencias sin cerrar por gravedad y la carga de trabajo por inspector y técnico."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    "Devuelve los indicadores de atención, los desgloses por estado y gravedad
-                                    y la carga de trabajo por inspector y técnico. Cada recuento puede ser cero
-                                    y las listas de carga pueden estar vacías.
-                                    """
+                            description = "Devuelve los indicadores de atención, los desgloses por estado y gravedad y la carga de trabajo por inspector y técnico."
+                                    + " Cada recuento puede ser cero y las listas de carga pueden estar vacías."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -156,7 +150,10 @@ public class DashboardController {
         AdminDashboardResponse dashboard = dashboardService.getAdminDashboard();
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(dashboard, "Resumen de administración obtenido correctamente.")
+                ApiSuccessResponse.success(
+                        dashboard,
+                        "Resumen de administración obtenido correctamente."
+                )
         );
     }
 
@@ -167,20 +164,15 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta las máquinas por ubicación",
-            description = """ 
-                    Disponible para administradores. Incluye todas las máquinas y sus totales históricos
-                    de preventivos e incidencias. Las máquinas sin ubicación aparecen al final con location
-                    igual a null.
-                    """
+            description = "Disponible para administradores."
+                    + " Incluye todas las máquinas y sus totales históricos de preventivos e incidencias."
+                    + " Las máquinas sin ubicación aparecen al final con location igual a null."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve las máquinas agrupadas por ubicación con sus totales de preventivos
-                                    e incidencias.
-                                    """
+                            description = "Devuelve las máquinas agrupadas por ubicación con sus totales de preventivos e incidencias."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -219,19 +211,14 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta las incidencias cerradas por mes",
-            description = """ 
-                    Permite al administrador consultar los cierres por mes según la fecha de cierre
-                    y la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Permite al administrador consultar los cierres por mes según la fecha de cierre y la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual.
-                                    Los meses sin cierres tienen un recuento de cero.
-                                    """
+                            description = "Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual."
+                                    + " Los meses sin cierres tienen un recuento de cero."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -256,7 +243,10 @@ public class DashboardController {
         List<MonthlyClosedIncidentsResponse> monthlyClosures = dashboardService.getMonthlyClosedIncidents();
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(monthlyClosures, "Recuento mensual de incidencias cerradas obtenido correctamente.")
+                ApiSuccessResponse.success(
+                        monthlyClosures,
+                        "Recuento mensual de incidencias cerradas obtenido correctamente."
+                )
         );
     }
 
@@ -270,27 +260,19 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta la actividad semanal de incidencias",
-            description = """
-                    Consulta las incidencias comunicadas y cerradas en la semana laboral actual,
-                    de lunes a viernes, o en el rango inclusivo indicado con from y to.
-                    Usa la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Consulta las incidencias comunicadas y cerradas en la semana laboral actual, de lunes a viernes, o en el rango inclusivo indicado con from y to."
+                    + " Usa la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos.
-                                    Una incidencia puede contar en ambos si se comunicó y cerró dentro del periodo.
-                                    """
+                            description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos."
+                                    + " Una incidencia puede contar en ambos si se comunicó y cerró dentro del periodo."
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = """
-                                    Se ha enviado una sola fecha, la fecha inicial es posterior a la final
-                                    o alguna fecha tiene un formato inválido.
-                                    """,
+                            description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final o alguna fecha tiene un formato inválido.",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                                     schema = @Schema(implementation = ApiErrorResponse.class)
@@ -358,27 +340,19 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta el tiempo mediano de cierre de incidencias",
-            description = """ 
-                    Calcula el tiempo transcurrido entre la comunicación y el cierre de cada incidencia
-                    cerrada en el periodo. Usa la semana laboral actual, de lunes a viernes, o el rango
-                    inclusivo indicado con from y to, en la zona horaria configurada.
-                    """
+            description = "Calcula el tiempo transcurrido entre la comunicación y el cierre de cada incidencia cerrada en el periodo."
+                    + " Usa la semana laboral actual, de lunes a viernes, o el rango inclusivo indicado con from y to, en la zona horaria configurada."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve las fechas del periodo, el número de cierres y la mediana en minutos
-                                    redondeada a dos decimales. Si no hubo cierres, la mediana es nula.
-                                    """
+                            description = "Devuelve las fechas del periodo, el número de cierres y la mediana en minutos redondeada a dos decimales."
+                                    + " Si no hubo cierres, la mediana es nula."
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = """ 
-                                    Se ha enviado una sola fecha, la fecha inicial es posterior a la final
-                                    o alguna fecha tiene un formato inválido.
-                                    """,
+                            description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final o alguna fecha tiene un formato inválido.",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                                     schema = @Schema(implementation = ApiErrorResponse.class)
@@ -430,7 +404,10 @@ public class DashboardController {
         IncidentClosureTimeResponse closureTime = dashboardService.getIncidentClosureTime(from, to);
 
         return ResponseEntity.ok(
-                ApiSuccessResponse.success(closureTime, "Tiempo mediano de cierre obtenido correctamente.")
+                ApiSuccessResponse.success(
+                        closureTime,
+                        "Tiempo mediano de cierre obtenido correctamente."
+                )
         );
     }
 
@@ -444,27 +421,19 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta el recuento de incidencias por máquina",
-            description = """
-                    Cuenta las incidencias por fecha de comunicación para todas las máquinas del inventario.
-                    Usa la semana laboral actual, de lunes a viernes, o el rango inclusivo indicado con from y to,
-                    en la zona horaria configurada.
-                    """
+            description = "Cuenta las incidencias por fecha de comunicación para todas las máquinas del inventario."
+                    + " Usa la semana laboral actual, de lunes a viernes, o el rango inclusivo indicado con from y to, en la zona horaria configurada."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve las fechas del periodo y todas las máquinas, incluidas las que tienen
-                                    cero incidencias. Ordena por recuento descendente y, en caso de empate, por ID ascendente.
-                                    """
+                            description = "Devuelve las fechas del periodo y todas las máquinas, incluidas las que tienen cero incidencias."
+                                    + " Ordena por recuento descendente y, en caso de empate, por ID ascendente."
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = """ 
-                                    Se ha enviado una sola fecha, la fecha inicial es posterior a la final
-                                    o alguna fecha tiene un formato inválido.
-                                    """,
+                            description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final o alguna fecha tiene un formato inválido.",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                                     schema = @Schema(implementation = ApiErrorResponse.class)
@@ -516,7 +485,8 @@ public class DashboardController {
 
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        activity, "Recuento de incidencias por máquina obtenido correctamente."
+                        activity,
+                        "Recuento de incidencias por máquina obtenido correctamente."
                 )
         );
     }
@@ -528,21 +498,17 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta la previsión de generación de preventivos",
-            description = """ 
-                    Permite al administrador consultar el próximo vencimiento de cada asignación activa
-                    con plan y máquina activos. La primera fecha elegible es el vencimiento menos los días de aviso.
-                    La consulta usa la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Permite al administrador consultar el próximo vencimiento de cada asignación activa con plan y máquina activos."
+                    + " La primera fecha elegible es el vencimiento menos los días de aviso."
+                    + " La consulta usa la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """ 
-                                    Devuelve las fechas del periodo y dos listas. Una contiene las asignaciones
-                                    ya elegibles, incluidas las que se vuelven elegibles hoy, y la otra las que se vuelven
-                                    elegibles durante los seis días siguientes. Ambas listas pueden estar vacías.
-                                    """
+                            description = "Devuelve las fechas del periodo y dos listas."
+                                    + " Una contiene las asignaciones ya elegibles, incluidas las que se vuelven elegibles hoy, y la otra las que se vuelven elegibles durante los seis días siguientes."
+                                    + " Ambas listas pueden estar vacías."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -581,19 +547,14 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta los preventivos completados por mes",
-            description = """ 
-                    Permite al administrador consultar las finalizaciones por mes según la fecha de finalización
-                    y la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Permite al administrador consultar las finalizaciones por mes según la fecha de finalización y la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """ 
-                                    Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual.
-                                    Los meses sin finalizaciones tienen un recuento de cero.
-                                    """
+                            description = "Devuelve doce meses consecutivos en orden cronológico, incluido el mes actual."
+                                    + " Los meses sin finalizaciones tienen un recuento de cero."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -637,27 +598,19 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta la actividad semanal de preventivos",
-            description = """ 
-                    Consulta los preventivos generados y completados en la semana laboral actual,
-                    de lunes a viernes, o en el rango inclusivo indicado con from y to.
-                    Usa la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Consulta los preventivos generados y completados en la semana laboral actual, de lunes a viernes, o en el rango inclusivo indicado con from y to."
+                    + " Usa la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """ 
-                                    Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos.
-                                    Un preventivo puede contar en ambos si se generó y completó dentro del periodo.
-                                    """
+                            description = "Devuelve las fechas del periodo, ambas incluidas, y los dos recuentos."
+                                    + " Un preventivo puede contar en ambos si se generó y completó dentro del periodo."
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = """ 
-                                    Se ha enviado una sola fecha, la fecha inicial es posterior a la final
-                                    o alguna fecha tiene un formato inválido.
-                                    """,
+                            description = "Se ha enviado una sola fecha, la fecha inicial es posterior a la final o alguna fecha tiene un formato inválido.",
                             content = @Content(
                                     mediaType = MediaType.APPLICATION_JSON_VALUE,
                                     schema = @Schema(implementation = ApiErrorResponse.class)
@@ -724,23 +677,17 @@ public class DashboardController {
      */
     @Operation(
             summary = "Consulta el cumplimiento preventivo mensual",
-            description = """
-                    "Permite al administrador consultar los preventivos que vencían en los doce meses anteriores
-                    al actual. Puede filtrar por máquina, por plan preventivo o por ambos a la vez.
-                    Se considera completado a tiempo el que finalizó el día del vencimiento o antes,
-                    según la zona horaria configurada para la generación de preventivos.
-                    """
+            description = "Permite al administrador consultar los preventivos que vencían en los doce meses anteriores al actual."
+                    + " Puede filtrar por máquina, por plan preventivo o por ambos a la vez."
+                    + " Se considera completado a tiempo el que finalizó el día del vencimiento o antes, según la zona horaria configurada para la generación de preventivos."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    "Devuelve doce filas en orden cronológico. Cada fila incluye el total de vencimientos,
-                                    los completados a tiempo, los completados tarde, los vencidos sin completar
-                                    y el porcentaje a tiempo. Si los filtros no dejan vencimientos en un mes,
-                                    sus recuentos son cero y el porcentaje es nulo."
-                                    """
+                            description = "Devuelve doce filas en orden cronológico."
+                                    + " Cada fila incluye el total de vencimientos, los completados a tiempo, los completados tarde, los vencidos sin completar y el porcentaje a tiempo."
+                                    + " Si los filtros no dejan vencimientos en un mes, sus recuentos son cero y el porcentaje es nulo."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -778,9 +725,7 @@ public class DashboardController {
                     name = "machineId",
                     required = false
             )
-            @Positive(
-                    message = "El ID debe ser mayor que cero."
-            )
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long machineId,
 
             @Parameter(
@@ -791,9 +736,7 @@ public class DashboardController {
                     name = "preventivePlanId",
                     required = false
             )
-            @Positive(
-                    message = "El ID debe ser mayor que cero."
-            )
+            @Positive(message = "El ID debe ser mayor que cero.")
             Long preventivePlanId
     ) {
         List<MonthlyPreventiveComplianceResponse> monthlyCompliance =

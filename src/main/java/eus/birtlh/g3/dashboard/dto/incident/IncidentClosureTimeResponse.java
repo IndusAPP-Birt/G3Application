@@ -35,10 +35,8 @@ public record IncidentClosureTimeResponse(
         long closedCount,
 
         @Schema(
-                description = """ 
-                        Mediana del tiempo entre comunicación y cierre, en minutos y redondeada a dos decimales.
-                        Es nula si no hubo cierres.
-                        """,
+                description = "Mediana del tiempo entre comunicación y cierre, en minutos y redondeada a dos decimales."
+                        + " Es nula si no hubo cierres.",
                 types = {"number", "null"},
                 example = "4320.50"
         )

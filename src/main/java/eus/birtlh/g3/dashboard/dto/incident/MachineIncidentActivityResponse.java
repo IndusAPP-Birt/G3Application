@@ -27,10 +27,8 @@ public record MachineIncidentActivityResponse(
         LocalDate to,
 
         @Schema(
-                description = """ 
-                        Todas las máquinas, incluidas las que tienen cero incidencias.
-                        La lista se ordena por recuento descendente y, en caso de empate, por ID ascendente.
-                        """
+                description = "Todas las máquinas, incluidas las que tienen cero incidencias."
+                        + " La lista se ordena por recuento descendente y, en caso de empate, por ID ascendente."
         )
         List<MachineIncidentCountResponse> machines
 ) {

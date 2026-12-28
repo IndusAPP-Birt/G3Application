@@ -28,26 +28,20 @@ public record AdminDashboardResponse(
         long unassignedPreventives,
 
         @Schema(
-                description = """
-                        Número de preventivos sin completar cuyo vencimiento es anterior a hoy
-                        en la zona horaria configurada.
-                        """,
+                description = "Número de preventivos sin completar cuyo vencimiento es anterior a hoy en la zona horaria configurada.",
                 example = "0"
         )
         long overduePreventives,
 
         @Schema(
-                description =
-                        "Número de incidencias sin técnico asignado que siguen sin cerrar.",
+                description = "Número de incidencias sin técnico asignado que siguen sin cerrar.",
                 example = "0"
         )
         long unassignedIncidents,
 
         @Schema(
-                description = """
-                        Número de incidencias de gravedad alta (HIGH) o crítica (CRITICAL) que siguen sin cerrar.
-                        Incluye las resueltas pendientes de revisión.
-                        """,
+                description = "Número de incidencias de gravedad alta (HIGH) o crítica (CRITICAL) que siguen sin cerrar."
+                        + " Incluye las resueltas pendientes de revisión.",
                 example = "0"
         )
         long severeIncidentsPendingClosure,
@@ -56,34 +50,26 @@ public record AdminDashboardResponse(
         PreventivesByStatusResponse preventivesByStatus,
 
         @Schema(
-                description = """
-                        "Recuentos de incidencias por estado, incluidas las cerradas. Cada recuento puede
-                        ser cero.
-                        """
+                description = "Recuentos de incidencias por estado, incluidas las cerradas."
+                        + " Cada recuento puede ser cero."
         )
         IncidentsByStatusResponse incidentsByStatus,
 
         @Schema(
-                description = """
-                        Recuentos por gravedad de las incidencias sin cerrar. Incluye las resueltas pendientes
-                        de revisión.
-                        """
+                description = "Recuentos por gravedad de las incidencias sin cerrar."
+                        + " Incluye las resueltas pendientes de revisión."
         )
         IncidentsBySeverityResponse incidentsBySeverity,
 
         @Schema(
-                description = """
-                        Preventivos asignados sin iniciar y en curso por inspector.
-                        La lista solo incluye a quienes tienen preventivos en alguno de esos estados y puede estar vacía.
-                        """
+                description = "Preventivos asignados sin iniciar y en curso por inspector."
+                        + " La lista solo incluye a quienes tienen preventivos en alguno de esos estados y puede estar vacía."
         )
         List<InspectorPreventiveWorkloadResponse> inspectorPreventiveWorkload,
 
         @Schema(
-                description = """
-                        Incidencias asignadas sin iniciar y en curso por técnico.
-                        La lista solo incluye a quienes tienen incidencias en alguno de esos estados y puede estar vacía.
-                        """
+                description = "Incidencias asignadas sin iniciar y en curso por técnico."
+                        + " La lista solo incluye a quienes tienen incidencias en alguno de esos estados y puede estar vacía."
         )
         List<TechnicianIncidentWorkloadResponse> technicianIncidentWorkload
 ) {
