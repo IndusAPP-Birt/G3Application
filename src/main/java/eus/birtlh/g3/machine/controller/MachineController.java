@@ -24,6 +24,7 @@ import io.swagger.v3.oas.annotations.tags.Tag;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
@@ -75,10 +76,13 @@ public class MachineController {
         );
     }
 
+    // TODO: Validar el desplazamiento (long) page * size en todos los listados paginados
+    //  y devolver HTTP 400 si supera Integer.MAX_VALUE.
+
     /**
      * Obtiene una página de máquinas registradas.
      *
-     * @param page Número de página. La primera página es la 0.
+     * @param page número de página. La primera página es la 0.
      * @param size número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas registradas
      */
@@ -86,20 +90,22 @@ public class MachineController {
             summary = "Lista máquinas",
             description = "Permite consultar las máquinas registradas por ID descendente."
     )
-    @ApiResponses(value = {
-            @ApiResponse(
-                    responseCode = "200",
-                    description = "Devuelve una página de máquinas registradas."
-            ),
-            @ApiResponse(
-                    responseCode = "400",
-                    description = "Los parámetros de paginación no son válidos."
-            ),
-            @ApiResponse(
-                    responseCode = "401",
-                    description = "No se ha proporcionado un JWT válido."
-            )
-    })
+    @ApiResponses(
+            value = {
+                    @ApiResponse(
+                            responseCode = "200",
+                            description = "Devuelve una página de máquinas, que puede estar vacía."
+                    ),
+                    @ApiResponse(
+                            responseCode = "400",
+                            description = "Los parámetros de paginación no son válidos."
+                    ),
+                    @ApiResponse(
+                            responseCode = "401",
+                            description = "No se ha proporcionado un JWT válido."
+                    )
+            }
+    )
     @GetMapping
     public ResponseEntity<ApiSuccessResponse<PageResponse<MachineResponse>>> findAllMachines(
             @Parameter(
@@ -108,7 +114,8 @@ public class MachineController {
             )
             @RequestParam(
                     name = "page",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE)
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_VALUE
+            )
             @Min(
                     value = PaginationConstants.MIN_PAGE,
                     message = "La página debe ser {value} o mayor."
@@ -119,8 +126,10 @@ public class MachineController {
                     description = "Número de máquinas por página.",
                     example = "20"
             )
-            @RequestParam(name = "size",
-                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE)
+            @RequestParam(
+                    name = "size",
+                    defaultValue = PaginationConstants.DEFAULT_PAGE_SIZE_VALUE
+            )
             @Min(
                     value = PaginationConstants.MIN_PAGE_SIZE,
                     message = "El tamaño de página debe ser {value} o mayor."
@@ -195,23 +204,20 @@ public class MachineController {
      * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
      * @param assetCode texto de búsqueda del código patrimonial
-     * @param page      Número de página. La primera página es la 0.
+     * @param page      número de página. La primera página es la 0.
      * @param size      número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Busca máquinas por código patrimonial",
-            description = """
-                    Devuelve una página de máquinas cuyo código patrimonial contiene el texto indicado,
-                    sin distinguir entre mayúsculas y minúsculas.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de máquinas cuyo código patrimonial contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                            description = "Devuelve una página de máquinas, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -240,6 +246,7 @@ public class MachineController {
                     max = MachineValidationConstraints.MAX_ASSET_CODE_LENGTH,
                     message = "El texto de búsqueda del código patrimonial debe tener entre {min} y {max} caracteres."
             )
+            @NonNull
             String assetCode,
 
             @Parameter(
@@ -276,7 +283,11 @@ public class MachineController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        machineService.getMachinesByAssetCode(page, size, assetCode.strip()),
+                        machineService.getMachinesByAssetCode(
+                                page,
+                                size,
+                                assetCode.strip()
+                        ),
                         "Máquinas obtenidas correctamente."
                 )
         );
@@ -289,23 +300,20 @@ public class MachineController {
      * La búsqueda no distingue entre mayúsculas y minúsculas.</p>
      *
      * @param serialNumber texto de búsqueda del número de serie
-     * @param page         Número de página. La primera página es la 0.
+     * @param page         número de página. La primera página es la 0.
      * @param size         número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas coincidentes, que puede estar vacía
      */
     @Operation(
             summary = "Busca máquinas por número de serie",
-            description = """
-                    Devuelve una página de máquinas cuyo número de serie contiene el texto indicado,
-                    sin distinguir entre mayúsculas y minúsculas.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de máquinas cuyo número de serie contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                            description = "Devuelve una página de máquinas, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -330,6 +338,7 @@ public class MachineController {
                     max = MachineValidationConstraints.MAX_SERIAL_NUMBER_LENGTH,
                     message = "El texto de búsqueda del número de serie debe tener entre {min} y {max} caracteres."
             )
+            @NonNull
             String serialNumber,
 
             @Parameter(
@@ -366,7 +375,11 @@ public class MachineController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        machineService.getMachinesBySerialNumber(page, size, serialNumber.strip()),
+                        machineService.getMachinesBySerialNumber(
+                                page,
+                                size,
+                                serialNumber.strip()
+                        ),
                         "Máquinas obtenidas correctamente."
                 )
         );
@@ -376,7 +389,7 @@ public class MachineController {
      * Obtiene una página de máquinas según su estado operativo.
      *
      * @param status estado obligatorio con el que filtrar las máquinas
-     * @param page   Número de página. La primera página es la 0.
+     * @param page   número de página. La primera página es la 0.
      * @param size   número de máquinas por página
      * @return respuesta HTTP 200 con una página de máquinas con el estado indicado, que puede estar vacía
      */
@@ -389,7 +402,7 @@ public class MachineController {
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve la página de resultados. Si no hay coincidencias, la página está vacía."
+                            description = "Devuelve una página de máquinas, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -444,7 +457,11 @@ public class MachineController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        machineService.getMachinesByStatus(page, size, status),
+                        machineService.getMachinesByStatus(
+                                page,
+                                size,
+                                status
+                        ),
                         "Máquinas obtenidas correctamente."
                 )
         );
@@ -453,17 +470,16 @@ public class MachineController {
     /**
      * Registra una máquina industrial en estado inicial {@link MachineStatus#ACTIVE}.
      *
-     * @param request código patrimonial, nombre, fecha de puesta en servicio y datos opcionales de la máquina
+     * @param createMachineRequest código patrimonial, nombre, fecha de puesta en servicio y datos opcionales de la máquina
      * @return respuesta HTTP 201 con la máquina creada y la cabecera {@code Location} del recurso
      * @throws AssetCodeAlreadyInUseException    si el código patrimonial ya está en uso
      * @throws SerialNumberAlreadyInUseException si el número de serie ya está en uso
      */
     @Operation(
             summary = "Registra una máquina",
-            description = """
-                    Un administrador registra una máquina con un código patrimonial único.
-                    La máquina se crea en estado `ACTIVE`. El código patrimonial se normaliza a mayúsculas.
-                    """
+            description = "Un administrador registra una máquina con un código patrimonial único. "
+                    + "La máquina se crea en estado `ACTIVE`. "
+                    + "El código patrimonial se normaliza a mayúsculas."
     )
     @ApiResponses(
             value = {
@@ -497,9 +513,10 @@ public class MachineController {
     @PostMapping
     public ResponseEntity<ApiSuccessResponse<MachineResponse>> createMachine(
             @Valid
-            @RequestBody CreateMachineRequest request
+            @RequestBody
+            CreateMachineRequest createMachineRequest
     ) {
-        MachineResponse machine = machineService.createMachine(request);
+        MachineResponse machine = machineService.createMachine(createMachineRequest);
 
         return ResponseEntity.created(
                 ServletUriComponentsBuilder.fromCurrentRequest()
@@ -520,19 +537,17 @@ public class MachineController {
      *
      * <p>Se conservan el código patrimonial y la fecha de puesta en servicio.</p>
      *
-     * @param id      ID positivo de la máquina que se actualiza
-     * @param request nombre, fabricante, modelo, número de serie, ubicación y estado operativo
+     * @param id                   ID positivo de la máquina que se actualiza
+     * @param updateMachineRequest nombre, fabricante, modelo, número de serie, ubicación y estado operativo
      * @return respuesta HTTP 200 con los datos de la máquina actualizada
      * @throws MachineNotFoundException          si no existe una máquina con el ID indicado
      * @throws SerialNumberAlreadyInUseException si el número de serie ya está en uso
      */
     @Operation(
             summary = "Actualiza una máquina",
-            description = """
-                    Actualiza el nombre, el fabricante, el modelo, el número de serie, la ubicación
-                    y el estado operativo de la máquina. Los campos opcionales omitidos quedan sin valor.
-                    Se conservan el código patrimonial y la fecha de puesta en servicio.
-                    """
+            description = "Actualiza el nombre, el fabricante, el modelo, el número de serie, la ubicación y el estado operativo de la máquina. "
+                    + "Los campos opcionales omitidos quedan sin valor. "
+                    + "Se conservan el código patrimonial y la fecha de puesta en servicio."
     )
     @ApiResponses(
             value = {
@@ -573,11 +588,12 @@ public class MachineController {
             Long id,
 
             @Valid
-            @RequestBody UpdateMachineRequest request
+            @RequestBody
+            UpdateMachineRequest updateMachineRequest
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        machineService.updateMachine(id, request),
+                        machineService.updateMachine(id, updateMachineRequest),
                         "Máquina actualizada correctamente."
                 )
         );
@@ -586,18 +602,16 @@ public class MachineController {
     /**
      * Corrige el código patrimonial de una máquina.
      *
-     * @param id      ID positivo de la máquina cuyo código patrimonial se corrige
-     * @param request nuevo código patrimonial de la máquina
+     * @param id                     ID positivo de la máquina cuyo código patrimonial se corrige
+     * @param updateAssetCodeRequest nuevo código patrimonial de la máquina
      * @return respuesta HTTP 200 con los datos de la máquina y su código patrimonial actualizado
      * @throws MachineNotFoundException       si no existe una máquina con el ID indicado
      * @throws AssetCodeAlreadyInUseException si el código patrimonial ya está en uso
      */
     @Operation(
             summary = "Corrige el código patrimonial de una máquina",
-            description = """
-                    Actualiza únicamente el código patrimonial de la máquina.
-                    El código recibido se normaliza a mayúsculas.
-                    """
+            description = "Actualiza únicamente el código patrimonial de la máquina. "
+                    + "El código recibido se normaliza a mayúsculas."
     )
     @ApiResponses(
             value = {
@@ -638,11 +652,12 @@ public class MachineController {
             Long id,
 
             @Valid
-            @RequestBody UpdateAssetCodeRequest request
+            @RequestBody
+            UpdateAssetCodeRequest updateAssetCodeRequest
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        machineService.updateMachineAssetCode(id, request),
+                        machineService.updateMachineAssetCode(id, updateAssetCodeRequest),
                         "Código patrimonial de la máquina actualizado correctamente."
                 )
         );

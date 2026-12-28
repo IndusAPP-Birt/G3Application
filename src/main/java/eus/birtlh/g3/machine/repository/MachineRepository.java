@@ -82,20 +82,19 @@ public interface MachineRepository extends JpaRepository<Machine, Long> {
      *
      * @return una fila por máquina, incluidas las que tienen ambos recuentos a cero, ordenada por ID ascendente
      */
-    @Query("""
-            select machine.id as machineId,
-                   machine.assetCode as assetCode,
-                   machine.name as machineName,
-                   machine.location as location,
-                   count(distinct preventive.id) as preventiveCount,
-                   count(incident.id) as incidentCount
-            from Machine machine
-            left join PreventivePlanAssignment assignment on assignment.machine = machine
-            left join Preventive preventive on preventive.preventivePlanAssignment = assignment
-            left join Incident incident on incident.preventive = preventive
-            group by machine.id, machine.assetCode, machine.name, machine.location
-            order by machine.id asc
-            """)
+    @Query("\n"
+            + "select machine.id as machineId,\n"
+            + "       machine.assetCode as assetCode,\n"
+            + "       machine.name as machineName,\n"
+            + "       machine.location as location,\n"
+            + "       count(distinct preventive.id) as preventiveCount,\n"
+            + "       count(incident.id) as incidentCount\n"
+            + "from Machine machine\n"
+            + "left join PreventivePlanAssignment assignment on assignment.machine = machine\n"
+            + "left join Preventive preventive on preventive.preventivePlanAssignment = assignment\n"
+            + "left join Incident incident on incident.preventive = preventive\n"
+            + "group by machine.id, machine.assetCode, machine.name, machine.location\n"
+            + "order by machine.id asc\n")
     List<MachineMaintenanceCount> findMaintenanceCountsByMachine();
 
     /**

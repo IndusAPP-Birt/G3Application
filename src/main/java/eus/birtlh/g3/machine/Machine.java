@@ -1,9 +1,20 @@
 package eus.birtlh.g3.machine;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -31,11 +42,17 @@ import java.time.LocalDate;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Machine {
 
+    // TODO: Valorar añadir @Version para detectar actualizaciones concurrentes de la misma máquina.
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "asset_code", nullable = false, length = MachineValidationConstraints.MAX_ASSET_CODE_LENGTH)
+    @Column(
+            name = "asset_code",
+            nullable = false,
+            length = MachineValidationConstraints.MAX_ASSET_CODE_LENGTH
+    )
     private String assetCode;
 
     @Column(nullable = false, length = MachineValidationConstraints.MAX_NAME_LENGTH)
@@ -53,14 +70,22 @@ public class Machine {
     @Column(length = MachineValidationConstraints.MAX_LOCATION_LENGTH)
     private String location;
 
-    @Column(name = "commissioned_at", nullable = false, updatable = false)
+    @Column(
+            name = "commissioned_at",
+            nullable = false,
+            updatable = false
+    )
     private LocalDate commissionedAt;
 
     @Column(nullable = false)
     @Enumerated(EnumType.STRING)
     private MachineStatus status;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -77,6 +102,7 @@ public class Machine {
      * @param location       ubicación de la máquina, opcional
      * @param commissionedAt fecha de puesta en servicio, que se conserva tras el alta
      */
+    @Contract(pure = true)
     Machine(
             String assetCode,
             String name,
@@ -94,24 +120,6 @@ public class Machine {
         this.location = location;
         this.commissionedAt = commissionedAt;
         this.status = MachineStatus.ACTIVE;
-    }
-
-    /**
-     * Establece el mismo instante de creación y de última actualización al guardar la máquina
-     * por primera vez.
-     */
-    @PrePersist
-    private void onPersist() {
-        this.createdAt = Instant.now();
-        this.updatedAt = this.createdAt;
-    }
-
-    /**
-     * Registra el instante de la última actualización de la máquina.
-     */
-    @PreUpdate
-    private void onUpdate() {
-        this.updatedAt = Instant.now();
     }
 
     /**
@@ -175,5 +183,23 @@ public class Machine {
      */
     void changeStatus(MachineStatus status) {
         this.status = status;
+    }
+
+    /**
+     * Establece el mismo instante de creación y de última actualización al guardar la máquina
+     * por primera vez.
+     */
+    @PrePersist
+    private void onPersist() {
+        this.createdAt = Instant.now();
+        this.updatedAt = this.createdAt;
+    }
+
+    /**
+     * Registra el instante de la última actualización de la máquina.
+     */
+    @PreUpdate
+    private void onUpdate() {
+        this.updatedAt = Instant.now();
     }
 }

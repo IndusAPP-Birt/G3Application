@@ -19,7 +19,8 @@ import java.util.Locale;
 )
 public record UpdateAssetCodeRequest(
         @Schema(
-                description = "Nuevo código patrimonial de la máquina. Debe estar libre o pertenecer a la propia máquina.",
+                description = "Nuevo código patrimonial de la máquina. "
+                        + "Debe estar libre o pertenecer a la propia máquina.",
                 example = "MAQ-0001-A",
                 requiredMode = Schema.RequiredMode.REQUIRED
         )
@@ -31,6 +32,7 @@ public record UpdateAssetCodeRequest(
         )
         String assetCode
 ) {
+
     public UpdateAssetCodeRequest {
         if (assetCode != null) {
             assetCode = assetCode.strip().toUpperCase(Locale.ROOT);

@@ -1,5 +1,7 @@
 package eus.birtlh.g3.machine;
 
+import org.jetbrains.annotations.Contract;
+
 /**
  * Límites de longitud para los datos de las máquinas.
  */
@@ -44,6 +46,7 @@ public final class MachineValidationConstraints {
     /**
      * Impide la instanciación de esta clase de constantes.
      */
+    @Contract(pure = true)
     private MachineValidationConstraints() {
     }
 }

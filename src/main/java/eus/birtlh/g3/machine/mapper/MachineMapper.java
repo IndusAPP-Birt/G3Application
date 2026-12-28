@@ -4,6 +4,8 @@ import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.dto.MachineResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte máquinas en respuestas de la API.
@@ -18,7 +20,8 @@ public final class MachineMapper {
      * @return datos de la máquina con el código y la descripción de su estado operativo
      * @throws IllegalArgumentException si la máquina es nula, carece de ID o carece de estado operativo
      */
-    public static MachineResponse toResponse(Machine machine) {
+    @Contract("null -> fail")
+    public static @NonNull MachineResponse toResponse(Machine machine) {
         if (machine == null) {
             throw new IllegalArgumentException("La máquina es obligatoria.");
         }
