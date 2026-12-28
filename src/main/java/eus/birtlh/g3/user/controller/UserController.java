@@ -64,9 +64,7 @@ public class UserController {
      */
     @Operation(
             summary = "Obtiene los roles disponibles",
-            description = """
-                    Permite a un administrador consultar los roles que puede asignar al crear o editar un usuario.
-                    """
+            description = "Permite a un administrador consultar los roles que puede asignar al crear o editar un usuario."
     )
     @ApiResponses(
             value = {
@@ -113,7 +111,7 @@ public class UserController {
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve una página de usuarios registrados."
+                            description = "Devuelve una página de usuarios, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -181,19 +179,14 @@ public class UserController {
      */
     @Operation(
             summary = "Busca usuarios por código funcional",
-            description = """
-                    Devuelve una página de usuarios cuyo código funcional contiene el texto indicado,
-                    sin distinguir entre mayúsculas y minúsculas.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de usuarios cuyo código funcional contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve la página de resultados. Si no hay coincidencias, la página está vacía.
-                                    """
+                            description = "Devuelve una página de usuarios, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -259,7 +252,11 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByCode(page, size, codeFragment),
+                        userService.getUsersByCode(
+                                page,
+                                size,
+                                codeFragment
+                        ),
                         "Usuarios obtenidos correctamente."
                 )
         );
@@ -278,19 +275,14 @@ public class UserController {
      */
     @Operation(
             summary = "Busca usuarios por correo electrónico",
-            description = """
-                    Devuelve una página de usuarios cuyo correo electrónico contiene el texto indicado,
-                    sin distinguir entre mayúsculas y minúsculas.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de usuarios cuyo correo electrónico contiene el texto indicado, sin distinguir entre mayúsculas y minúsculas. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = """
-                                    Devuelve la página de resultados. Si no hay coincidencias, la página está vacía.
-                                    """
+                            description = "Devuelve una página de usuarios, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -356,7 +348,11 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByEmail(page, size, emailFragment),
+                        userService.getUsersByEmail(
+                                page,
+                                size,
+                                emailFragment
+                        ),
                         "Usuarios obtenidos correctamente."
                 )
         );
@@ -372,16 +368,14 @@ public class UserController {
      */
     @Operation(
             summary = "Filtra usuarios por estado de habilitación",
-            description = """
-                    Devuelve una página de usuarios habilitados o deshabilitados.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de usuarios habilitados o deshabilitados. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve una página de usuarios con el estado de habilitación solicitado."
+                            description = "Devuelve una página de usuarios con el estado de habilitación solicitado, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -440,7 +434,11 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByEnabled(page, size, enabled),
+                        userService.getUsersByEnabled(
+                                page,
+                                size,
+                                enabled
+                        ),
                         "Usuarios obtenidos correctamente."
                 )
         );
@@ -456,16 +454,14 @@ public class UserController {
      */
     @Operation(
             summary = "Filtra usuarios por rol",
-            description = """
-                    La consulta incluye usuarios habilitados y deshabilitados con el rol indicado.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "La consulta incluye usuarios habilitados y deshabilitados con el rol indicado. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve una página de usuarios con el rol solicitado."
+                            description = "Devuelve una página de usuarios con el rol solicitado, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -524,7 +520,11 @@ public class UserController {
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
-                        userService.getUsersByRole(page, size, role),
+                        userService.getUsersByRole(
+                                page,
+                                size,
+                                role
+                        ),
                         "Usuarios obtenidos correctamente."
                 )
         );
@@ -610,7 +610,9 @@ public class UserController {
     )
     @GetMapping("/me")
     public ResponseEntity<ApiSuccessResponse<UserResponse>> getAuthenticatedUser(
-            @AuthenticationPrincipal @NonNull Jwt jwt
+            @AuthenticationPrincipal
+            @NonNull
+            Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
@@ -634,18 +636,16 @@ public class UserController {
      */
     @Operation(
             summary = "Obtiene usuarios habilitados por rol",
-            description = """
-                    Devuelve una página de usuarios habilitados.
-                    Un administrador puede consultar cualquier rol.
-                    Un inspector solo puede consultar técnicos de mantenimiento.
-                    Los resultados se ordenan por ID descendente.
-                    """
+            description = "Devuelve una página de usuarios habilitados. "
+                    + "Un administrador puede consultar cualquier rol. "
+                    + "Un inspector solo puede consultar técnicos de mantenimiento. "
+                    + "Los resultados se ordenan por ID descendente."
     )
     @ApiResponses(
             value = {
                     @ApiResponse(
                             responseCode = "200",
-                            description = "Devuelve una página de usuarios habilitados del rol solicitado."
+                            description = "Devuelve una página de usuarios habilitados del rol solicitado, que puede estar vacía."
                     ),
                     @ApiResponse(
                             responseCode = "400",
@@ -657,10 +657,8 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "403",
-                            description = """
-                                    La operación requiere el rol de administrador o inspector.
-                                    Los inspectores solo pueden consultar técnicos de mantenimiento.
-                                    """
+                            description = "La operación requiere el rol de administrador o inspector. "
+                                    + "Los inspectores solo pueden consultar técnicos de mantenimiento."
                     ),
                     @ApiResponse(
                             responseCode = "404",
@@ -709,7 +707,9 @@ public class UserController {
             )
             int size,
 
-            @AuthenticationPrincipal @NonNull Jwt jwt
+            @AuthenticationPrincipal
+            @NonNull
+            Jwt jwt
     ) {
         return ResponseEntity.ok(
                 ApiSuccessResponse.success(
@@ -750,7 +750,7 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "400",
-                            description = "El cuerpo de la solicitud contiene datos inválidos."
+                            description = "El cuerpo de la solicitud no es válido."
                     ),
                     @ApiResponse(
                             responseCode = "401",
@@ -800,12 +800,10 @@ public class UserController {
      */
     @Operation(
             summary = "Actualiza un usuario",
-            description = """
-                    Actualiza el nombre, los apellidos, el correo electrónico, el rol y el estado
-                    de habilitación del usuario. La contraseña se conserva.
-                    El administrador autenticado debe conservar su rol y seguir habilitado.
-                    Debe permanecer al menos un administrador habilitado.
-                    """
+            description = "Actualiza el nombre, los apellidos, el correo electrónico, el rol y el estado de habilitación del usuario. "
+                    + "La contraseña se conserva. "
+                    + "El administrador autenticado debe conservar su rol y seguir habilitado. "
+                    + "Debe permanecer al menos un administrador habilitado."
     )
     @ApiResponses(
             value = {
@@ -831,11 +829,8 @@ public class UserController {
                     ),
                     @ApiResponse(
                             responseCode = "409",
-                            description = """
-                                    El correo electrónico indicado ya está en uso.
-                                    También se devuelve este error si el administrador autenticado intenta deshabilitarse
-                                    o cambiar su propio rol, o si la actualización dejaría al sistema sin administradores habilitados.
-                                    """
+                            description = "El correo electrónico indicado ya está en uso. "
+                                    + "También se devuelve este error si el administrador autenticado intenta deshabilitarse o cambiar su propio rol, o si la actualización dejaría al sistema sin administradores habilitados."
                     )
             }
     )

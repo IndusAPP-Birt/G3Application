@@ -9,7 +9,7 @@ public class AdministrativeAccountProtectionException extends RuntimeException {
     /**
      * Crea la excepción con el detalle de la regla administrativa vulnerada.
      *
-     * @param message descripción del conflicto detectado
+     * @param message detalle del error
      */
     public AdministrativeAccountProtectionException(String message) {
         super(message);

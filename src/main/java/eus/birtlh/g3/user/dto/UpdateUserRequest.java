@@ -79,6 +79,7 @@ public record UpdateUserRequest(
         @NotNull(message = "El estado de habilitación es obligatorio.")
         Boolean enabled
 ) {
+
     public UpdateUserRequest {
         if (name != null) {
             name = name.strip();

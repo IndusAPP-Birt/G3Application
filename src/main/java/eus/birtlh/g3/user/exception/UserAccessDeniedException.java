@@ -8,7 +8,7 @@ public class UserAccessDeniedException extends RuntimeException {
     /**
      * Crea la excepción con el detalle de la autorización denegada.
      *
-     * @param message detalle del acceso denegado
+     * @param message detalle del error
      */
     public UserAccessDeniedException(String message) {
         super(message);

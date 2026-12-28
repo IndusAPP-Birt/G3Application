@@ -48,7 +48,12 @@ public class User {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "user_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "user_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String userCode;
 
     @Column(nullable = false, length = UserValidationConstraints.MAX_NAME_LENGTH)
@@ -60,7 +65,11 @@ public class User {
     @Column(nullable = false, length = UserValidationConstraints.MAX_EMAIL_LENGTH)
     private String email;
 
-    @Column(name = "password_hash", nullable = false, length = UserValidationConstraints.MAX_PASSWORD_HASH_LENGTH)
+    @Column(
+            name = "password_hash",
+            nullable = false,
+            length = UserValidationConstraints.MAX_PASSWORD_HASH_LENGTH
+    )
     @Getter(AccessLevel.NONE)
     private String passwordHash;
 
@@ -71,7 +80,11 @@ public class User {
     @Column(nullable = false)
     private boolean enabled = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)

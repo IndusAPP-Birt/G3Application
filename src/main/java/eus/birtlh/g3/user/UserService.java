@@ -62,7 +62,11 @@ public class UserService {
     @Transactional(readOnly = true)
     public PageResponse<UserResponse> getAllUsers(int page, int size) {
         Page<User> users = userRepository.findAll(
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(
@@ -97,7 +101,11 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByUserCodeContainingIgnoreCase(
                 codeFragment.strip(),
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(
@@ -132,7 +140,11 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByEmailContainingIgnoreCase(
                 emailFragment.strip().toLowerCase(Locale.ROOT),
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(
@@ -165,7 +177,11 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByEnabled(
                 enabled,
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(
@@ -198,7 +214,11 @@ public class UserService {
     ) {
         Page<User> users = userRepository.findByRole(
                 role,
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(
@@ -278,7 +298,11 @@ public class UserService {
 
         Page<User> users = userRepository.findByRoleAndEnabledTrue(
                 role,
-                PageRequest.of(page, size, Sort.by("id").descending())
+                PageRequest.of(
+                        page,
+                        size,
+                        Sort.by("id").descending()
+                )
         );
 
         return new PageResponse<>(

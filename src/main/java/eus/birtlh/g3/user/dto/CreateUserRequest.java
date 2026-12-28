@@ -88,6 +88,7 @@ public record CreateUserRequest(
         @NotNull(message = "El rol es obligatorio.")
         Role role
 ) {
+
     public CreateUserRequest {
         if (name != null) {
             name = name.strip();

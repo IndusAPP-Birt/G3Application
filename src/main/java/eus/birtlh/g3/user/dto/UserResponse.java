@@ -23,11 +23,13 @@ import java.time.Instant;
  */
 public record UserResponse(
         long id,
+
         @Schema(
                 description = "Código funcional único e inmutable del usuario.",
                 example = "USR0000001"
         )
         String userCode,
+
         String name,
         String lastName,
         String email,
