@@ -1,0 +1,26 @@
+---
+config:
+  layout: dagre
+title: Planificación y generación de un preventivo
+---
+flowchart LR
+    PLAN["Plan preventivo<br/><small>Describe la revisión</small>"]
+    MACHINE["Máquina<br/><small>Activo que se revisa</small>"]
+    ASSIGN["Asignación<br/><small>Plan, máquina y calendario</small>"]
+    GEN["Generación<br/><small>Comprueba las condiciones</small>"]
+    PREV["Preventivo<br/><small>Ejecución concreta</small>"]
+
+    PLAN --> ASSIGN
+    MACHINE --> ASSIGN
+    ASSIGN --> GEN --> PREV
+    GEN -.->|"Avanza el próximo vencimiento"| ASSIGN
+
+    classDef base fill:#eef6ff,stroke:#2563eb,color:#1e3a8a
+    classDef planning fill:#f0fdf4,stroke:#16a34a,color:#14532d
+    classDef generation fill:#fff7ed,stroke:#c2410c,color:#7c2d12
+    classDef execution fill:#f5f3ff,stroke:#7c3aed,color:#4c1d95
+
+    class PLAN,MACHINE base
+    class ASSIGN planning
+    class GEN generation
+    class PREV execution
