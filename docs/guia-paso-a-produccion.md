@@ -271,3 +271,11 @@ export MAIL_USERNAME MAIL_PASSWORD
 ```
 
 La configuración predeterminada usa `smtp.gmail.com` y el puerto `587`. Si el proyecto utiliza otro servidor, proporcionar también `MAIL_HOST` y `MAIL_PORT` en el mismo bloque. Repetir el `curl` con el puerto HTTP del nuevo arranque. Esta prueba comprueba la conexión SMTP; la entrega de mensajes se verifica por separado.
+
+## Paso 15. Comprobar Swagger UI y OpenAPI
+
+**Estado:** completado el 31 de diciembre de 2026. Swagger UI cargó correctamente en el navegador durante el arranque local con el perfil `prod`. El registro de SpringDoc confirmó la inicialización de OpenAPI en 691 ms.
+
+Con el mismo proceso del paso 14 en ejecución, abrir `http://127.0.0.1:51071/swagger-ui/index.html` en el navegador. Si se ha reiniciado la aplicación, usar el puerto del nuevo arranque.
+
+**Criterio de cierre:** Swagger UI carga el documento OpenAPI y muestra el título **G3 — API de IndusAPP** y los grupos de operaciones sin solicitar inicio de sesión. Basta con visualizar la página. Si aparece un error de carga, abrir `http://127.0.0.1:51071/v3/api-docs` en el mismo puerto para comprobar la respuesta del documento.
