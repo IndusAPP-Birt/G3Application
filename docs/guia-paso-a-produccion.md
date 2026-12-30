@@ -246,3 +246,28 @@ spring.h2.console.enabled=false
 Repetir el arranque local del paso 12. Comprobar que la aplicación arranca con PostgreSQL y que desaparece el mensaje `H2 console available`. Finalizar con **Ctrl+C**.
 
 Se mantienen habilitados Swagger UI y el documento OpenAPI en el perfil `prod` para poder consultar la API. Los avisos de SpringDoc reflejan esta decisión.
+
+## Paso 14. Comprobar la respuesta HTTP de salud
+
+**Estado:** completado el 31 de diciembre de 2026. Tras arrancar el backend local con el perfil `prod` y las credenciales SMTP, `GET /actuator/health` devolvió HTTP `200` y estado global `UP`.
+
+En el primer intento, el endpoint devolvió HTTP `503` y estado `DOWN`. El registro identificó la causa: `MailHealthIndicator` recibió una `AuthenticationFailedException` por falta de contraseña SMTP.
+
+Con el proceso local del paso 12 en ejecución, localizar el puerto en la línea `Tomcat started on port`. Si se detuvo el proceso, repetir el arranque del paso 12 y usar el nuevo puerto. Desde una segunda terminal, consultar el endpoint público de salud. Sustituir `51002` por el puerto del arranque actual:
+
+```bash
+curl -i --max-time 20 http://127.0.0.1:51002/actuator/health
+```
+
+**Criterio de cierre:** recibir HTTP `200` y el estado global `UP`. Si se recibe `503` o `DOWN`, revisar los indicadores de salud en el registro del backend antes de atribuir el fallo a una dependencia concreta.
+
+Para repetir la prueba, detener el proceso con **Ctrl+C**. En el bloque zsh del paso 12, añadir estas líneas justo antes de `./mvnw spring-boot:run`. Introducir las credenciales de la cuenta de envío del proyecto:
+
+```zsh
+read -r 'MAIL_USERNAME?Usuario SMTP: '
+read -rs 'MAIL_PASSWORD?Contraseña SMTP: '
+echo
+export MAIL_USERNAME MAIL_PASSWORD
+```
+
+La configuración predeterminada usa `smtp.gmail.com` y el puerto `587`. Si el proyecto utiliza otro servidor, proporcionar también `MAIL_HOST` y `MAIL_PORT` en el mismo bloque. Repetir el `curl` con el puerto HTTP del nuevo arranque. Esta prueba comprueba la conexión SMTP; la entrega de mensajes se verifica por separado.
