@@ -120,16 +120,90 @@ ORDER BY installed_rank;
 
 **Criterio de cierre:** registrar las entradas en orden de aplicación, su tipo y su resultado, o indicar que la tabla está vacía.
 
-## Paso 5. Contrastar la V1 de Neon con la copia de Git
+**Verificación de la V1.** El checksum de la [migración del repositorio](../src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql) coincide con el registrado por Flyway en Neon: `1373031023`.
 
-**Estado:** completado. La consulta en Neon devolvió `1373031023`, el mismo checksum que la copia recuperada de Git.
+## Paso 5. Comprobar la estructura de `incident_actions` en Neon
 
-Se recuperó el [script V1](../src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql) en su ruta original y se verificó que coincide byte a byte con la copia del commit `d2ba9f8`. El checksum calculado para esa copia es `1373031023`. En la misma sesión de `psql`, consultar el valor registrado por Flyway:
+**Estado:** completado. Las siete columnas y los índices coinciden con la entidad. La restricción de `action_type` admite los dos valores previstos en la V1. La clave foránea de `recorded_by_id` conserva en su nombre la referencia histórica a `performed_by_technician_id`, pero su definición enlaza correctamente con `users(id)`. La de `incident_id` enlaza con `incidents(id)`.
 
-```sql
-SELECT checksum
-FROM public.flyway_schema_history
-WHERE version = '1' AND type = 'SQL';
+Desde el indicador de `psql`, ejecutar este comando de solo lectura para consultar las columnas, índices y restricciones de la tabla modificada por la V1:
+
+```text
+\d public.incident_actions
 ```
 
-**Criterio de cierre:** comparar ambos valores. Una coincidencia permite identificar la revisión del script compatible con el registro de Flyway. La estructura actual de las tablas se comprobará por separado.
+**Criterio de cierre:** comprobar que `recorded_by_id` sustituyó a `performed_by_technician_id` y referencia a `users`, y que `action_type` es `varchar(255) NOT NULL` con una restricción que admite únicamente `WORK_PERFORMED` y `RESOLUTION_REJECTED`. Contrastar el resultado con la [migración V1](../src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql) y la [entidad IncidentAction](../src/main/java/eus/birtlh/g3/incident/IncidentAction.java).
+
+## Paso 6. Comprobar la estructura de `incidents` en Neon
+
+**Estado:** completado. Las 17 columnas, su nulabilidad, la clave primaria y los tres índices declarados concuerdan con la entidad. Las dos restricciones de comprobación admiten las cuatro gravedades y los cinco estados del modelo. Las cuatro claves foráneas enlazan con el preventivo y los usuarios previstos. La referencia entrante desde `incident_actions` se verificó en el paso 5.
+
+Desde la misma sesión de `psql`, consultar la tabla a la que pertenece cada actuación:
+
+```text
+\d public.incidents
+```
+
+Comparar las columnas, su nulabilidad, los índices y las relaciones con la [entidad Incident](../src/main/java/eus/birtlh/g3/incident/Incident.java). Registrar las diferencias que afecten al funcionamiento del backend.
+
+## Paso 7. Comprobar la estructura de `preventives` en Neon
+
+**Estado:** completado. Las 15 columnas coinciden en tipo, longitud y nulabilidad con la entidad. La restricción de estado admite los cuatro valores de `PreventiveStatus`. Se verificaron la clave primaria, los tres índices declarados y las tres claves foráneas. El índice único sobre `(preventive_plan_assignment_id, due_date)` impide generar dos preventivos para la misma asignación y fecha de vencimiento.
+
+En la misma sesión de `psql`, consultar la definición del preventivo al que se vincula cada incidencia:
+
+```text
+\d public.preventives
+```
+
+Contrastar las columnas, restricciones e índices con la [entidad Preventive](../src/main/java/eus/birtlh/g3/preventive/Preventive.java).
+
+## Paso 8. Comprobar la estructura de `preventive_plan_assignments` en Neon
+
+**Estado:** completado. Las diez columnas son obligatorias y sus tipos coinciden con la entidad. La clave primaria es `id`; tanto el código de asignación como el par `(preventive_plan_id, machine_id)` son únicos. Las claves foráneas apuntan a `preventive_plans(id)` y `machines(id)`, y `preventives` referencia la asignación.
+
+Desde la misma sesión de `psql`, consultar la tabla que vincula cada plan con la máquina y su calendario:
+
+```text
+\d public.preventive_plan_assignments
+```
+
+Comparar las columnas, los índices y las claves foráneas con la [entidad PreventivePlanAssignment](../src/main/java/eus/birtlh/g3/preventive/PreventivePlanAssignment.java).
+
+## Paso 9. Comprobar la estructura de `preventive_plans` en Neon
+
+**Estado:** completado. Las siete columnas coinciden con la entidad. El código es obligatorio, único y de hasta 10 caracteres; el nombre es obligatorio y admite hasta 150. La descripción es opcional y admite hasta 1.000 caracteres. Se confirmó que `preventive_plan_assignments.preventive_plan_id` referencia la clave primaria del plan.
+
+Desde la misma sesión de `psql`, consultar la tabla de planes:
+
+```text
+\d public.preventive_plans
+```
+
+Contrastar las columnas, su nulabilidad y la unicidad del código con la [entidad PreventivePlan](../src/main/java/eus/birtlh/g3/preventive/PreventivePlan.java).
+
+## Paso 10. Comprobar la estructura de `machines` en Neon
+
+**Estado:** completado. Las once columnas coinciden en tipo, longitud y nulabilidad con la entidad. El código patrimonial es obligatorio y único. El número de serie es opcional y único cuando se informa. La restricción de estado admite `ACTIVE`, `INACTIVE` y `RETIRED`. La clave foránea de `preventive_plan_assignments.machine_id` referencia a `machines.id`.
+
+Desde la misma sesión de `psql`, consultar la definición del inventario de máquinas:
+
+```text
+\d public.machines
+```
+
+Comparar las columnas, los índices y las restricciones con la [entidad Machine](../src/main/java/eus/birtlh/g3/machine/Machine.java).
+
+## Paso 11. Comprobar la estructura de `users` en Neon
+
+**Estado:** completado. Las diez columnas coinciden en tipo, longitud y nulabilidad con la entidad. Solo `last_name` admite nulos. Los índices garantizan por separado la unicidad de `user_code` y `email`. La restricción `users_role_check` admite los tres valores de `Role`. Las seis referencias entrantes desde `incident_actions`, `incidents` y `preventives` apuntan a `users(id)`.
+
+En la misma sesión de `psql`, consultar la definición de la última tabla de la aplicación:
+
+```text
+\d public.users
+```
+
+Contrastar las columnas, los índices y los roles permitidos con la [entidad User](../src/main/java/eus/birtlh/g3/user/User.java) y la [enumeración Role](../src/main/java/eus/birtlh/g3/user/Role.java).
+
+**Cierre de la revisión del esquema.** Se han contrastado las siete tablas de la aplicación con las entidades JPA. La comprobación de la conexión desde Spring Boot y la validación del esquema por Hibernate con el perfil `prod` siguen pendientes.
