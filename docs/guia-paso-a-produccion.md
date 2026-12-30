@@ -59,7 +59,7 @@ La compilación debe terminar con `BUILD SUCCESS`. El árbol de dependencias deb
 
 ## Paso 2. Comprobar el acceso a Neon desde el equipo local
 
-**Estado:** credenciales disponibles. Conexión pendiente de verificar.
+**Estado:** completado el 30 de diciembre de 2026. La consulta ejecutada desde el Mac con `psql` devolvió una fila: base `neondb`, servidor PostgreSQL `18.7 (70668ff2)`. La sesión utilizó TLS 1.3.
 
 La comprobación se realiza desde un cliente PostgreSQL con el host, la base de datos, el usuario y la contraseña facilitados. El host identifica el endpoint de Neon. Si se ha recibido una URL, el nombre de la base aparece después del host y antes de los parámetros de conexión.
 
@@ -67,10 +67,10 @@ La comprobación se realiza desde un cliente PostgreSQL con el host, la base de 
 2. Sustituir los tres marcadores del comando por los datos facilitados. Conservar el host completo y los parámetros de conexión facilitados por Neon. El siguiente ejemplo exige TLS. Introducir la contraseña cuando la solicite el cliente.
 
 ```bash
-psql "host=HOST_NEON port=5432 dbname=NOMBRE_BD user=USUARIO sslmode=require" -W
+psql "host=HOST_NEON port=5432 dbname=NOMBRE_BD user=USUARIO sslmode=require channel_binding=require" -W
 ```
 
-3. En el indicador de PostgreSQL, ejecutar la consulta y salir con `\q`.
+3. En el indicador de PostgreSQL, ejecutar la consulta. Se puede continuar en la misma sesión para el paso 3.
 
 ```sql
 SELECT current_database() AS base_de_datos,
@@ -78,3 +78,58 @@ SELECT current_database() AS base_de_datos,
 ```
 
 **Criterio de cierre:** la consulta devuelve una fila con la base y la versión de PostgreSQL. Registrar el resultado en esta guía. Las credenciales se conservan fuera del repositorio. La comprobación de Spring Boot y del esquema corresponde a un paso posterior.
+
+## Paso 3. Identificar las tablas existentes
+
+**Estado:** completado. La consulta devolvió ocho tablas en `public`.
+
+- Usuarios y máquinas: `users`, `machines`.
+- Preventivos: `preventive_plans`, `preventive_plan_assignments`, `preventives`.
+- Incidencias: `incidents`, `incident_actions`.
+- Historial de migraciones: `flyway_schema_history`.
+
+En la misma sesión de `psql`, ejecutar esta consulta de solo lectura para listar las tablas visibles para el usuario conectado en los esquemas de aplicación:
+
+```sql
+SELECT table_schema, table_name
+FROM information_schema.tables
+WHERE table_type = 'BASE TABLE'
+  AND table_schema <> 'information_schema'
+  AND table_schema !~ '^pg_'
+ORDER BY table_schema, table_name;
+```
+
+El inventario confirma que la base ya contiene tablas de la aplicación. La compatibilidad de sus columnas y restricciones con el backend queda pendiente de comprobar.
+
+## Paso 4. Consultar el historial de Flyway
+
+**Estado:** completado. Neon registra dos entradas correctas en este orden.
+
+| Orden | Versión | Tipo | Registro |
+|---|---|---|---|
+| 1 | 0 | BASELINE | Punto de partida del esquema existente |
+| 2 | 1 | SQL | `V1__adaptar_historial_de_incidencias.sql` |
+
+Desde la misma sesión de `psql`, consultar qué entradas contiene el historial antes de decidir si hace falta una migración.
+
+```sql
+SELECT installed_rank, version, description, type, script, success
+FROM public.flyway_schema_history
+ORDER BY installed_rank;
+```
+
+**Criterio de cierre:** registrar las entradas en orden de aplicación, su tipo y su resultado, o indicar que la tabla está vacía.
+
+## Paso 5. Contrastar la V1 de Neon con la copia de Git
+
+**Estado:** completado. La consulta en Neon devolvió `1373031023`, el mismo checksum que la copia recuperada de Git.
+
+Se recuperó el [script V1](../src/main/resources/db/migration/V1__adaptar_historial_de_incidencias.sql) en su ruta original y se verificó que coincide byte a byte con la copia del commit `d2ba9f8`. El checksum calculado para esa copia es `1373031023`. En la misma sesión de `psql`, consultar el valor registrado por Flyway:
+
+```sql
+SELECT checksum
+FROM public.flyway_schema_history
+WHERE version = '1' AND type = 'SQL';
+```
+
+**Criterio de cierre:** comparar ambos valores. Una coincidencia permite identificar la revisión del script compatible con el registro de Flyway. La estructura actual de las tablas se comprobará por separado.
