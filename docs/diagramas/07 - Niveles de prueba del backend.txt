@@ -1,0 +1,14 @@
+---
+title: Niveles de prueba del backend
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart LR
+    ROOT["Pruebas del backend"]
+    ROOT --- UNIT["Unitarias<br/>Reglas de una clase aislada"]
+    ROOT --- REPO["Repositorio<br/>Consultas y persistencia"]
+    ROOT --- CTRL["Controlador<br/>Contrato HTTP, validación y permisos"]
+    ROOT --- INTEG["Integración<br/>Recorridos entre componentes"]

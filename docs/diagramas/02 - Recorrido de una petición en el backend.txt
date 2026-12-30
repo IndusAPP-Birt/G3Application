@@ -1,0 +1,22 @@
+---
+title: Recorrido de una petición en el backend
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart TB
+    UI["Interfaz web"]
+    subgraph BACK["Backend · Spring Boot"]
+        SEC["Seguridad<br/>Autenticación y permisos"]
+        CTRL["Controlador REST<br/>Recibe y valida la petición"]
+        SVC["Servicio<br/>Aplica las reglas de negocio"]
+        REPO["Repositorio<br/>Lee o guarda entidades"]
+        SEC <--> CTRL
+        CTRL <--> SVC
+        SVC <--> REPO
+    end
+    UI -->|Petición HTTP| SEC
+    SEC -->|Respuesta JSON| UI
+    REPO <--> DB[("Base de datos")]

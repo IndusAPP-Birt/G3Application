@@ -1,0 +1,14 @@
+---
+title: Planificación y generación de un preventivo
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart TB
+    PLAN["Plan preventivo<br/>Define la revisión"] --> ASSIGN["Asignación del plan a la máquina<br/>con su calendario"]
+    MACHINE["Máquina<br/>Identifica el activo"] --> ASSIGN
+    ASSIGN --> GEN["Generación<br/>Comprueba si corresponde generar"]
+    GEN --> PREV["Preventivo generado"]
+    GEN -.->|Actualiza el próximo vencimiento| ASSIGN

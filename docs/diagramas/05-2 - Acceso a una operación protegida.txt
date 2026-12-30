@@ -1,0 +1,14 @@
+---
+title: Acceso a una operación protegida
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart TB
+    A["Petición a una ruta protegida"] --> B{"¿Presenta un JWT válido?"}
+    B -->|No| U["Autenticación requerida · HTTP 401"]
+    B -->|Sí| C{"¿El rol permite<br/>acceder a la ruta?"}
+    C -->|No| E["Acceso denegado · HTTP 403"]
+    C -->|Sí| D["El controlador delega en el servicio<br/>para procesar la operación"]

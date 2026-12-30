@@ -1,0 +1,13 @@
+---
+title: El backend dentro de IndusApp
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart LR
+    UI["Interfaz web"] -->|Petición HTTP| API["Backend · API REST<br/>Aplica las reglas de negocio"]
+    API -->|Respuesta JSON| UI
+    API -->|Consulta o escritura| DB[("Base de datos")]
+    DB -->|Resultado| API

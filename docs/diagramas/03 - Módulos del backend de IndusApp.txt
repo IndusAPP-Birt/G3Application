@@ -1,0 +1,24 @@
+---
+title: Módulos del backend de IndusApp
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart LR
+    APP["Backend de IndusApp"]
+    APP --- BASE["Acceso y recursos"]
+    APP --- MANT["Mantenimiento"]
+    APP --- INFO["Información"]
+    APP --- SUPPORT["Soporte técnico"]
+
+    BASE --- AUTH["Autenticación · JWT"]
+    BASE --- USER["Usuarios · Cuentas y roles"]
+    BASE --- MACHINE["Máquinas · Inventario"]
+    MANT --- PREV["Preventivos · Planificación y ejecución"]
+    MANT --- INC["Incidencias · Reparación y seguimiento"]
+    INFO --- DASH["Dashboard · Indicadores"]
+    INFO --- NOTIF["Notificaciones · Correo y Telegram"]
+    SUPPORT --- COMMON["Componentes comunes · Respuestas y errores"]
+    SUPPORT --- CONFIG["Configuración · Seguridad y OpenAPI"]

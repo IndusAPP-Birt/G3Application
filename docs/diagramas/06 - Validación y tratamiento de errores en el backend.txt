@@ -1,0 +1,19 @@
+---
+title: Validación y tratamiento de errores en el backend
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart TB
+    A["Petición HTTP"] --> B["Validación de entrada<br/>Controlador y DTO"]
+    B --> C{"¿Datos válidos?"}
+    C -->|Sí| D["Servicio<br/>Comprueba las reglas de negocio"]
+    D --> E{"¿Se cumplen las reglas?"}
+    E -->|Sí| F["Procesar la operación"] --> G["Respuesta de éxito"]
+    C -->|No| H["Error de validación"]
+    E -->|No| I["Excepción de negocio"]
+    H --> J["Gestor global de excepciones"]
+    I --> J
+    J --> K["Respuesta de error<br/>Estado HTTP y cuerpo JSON"]

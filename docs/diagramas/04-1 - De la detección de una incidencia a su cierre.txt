@@ -1,0 +1,17 @@
+---
+title: De la detección de una incidencia a su cierre
+config:
+  flowchart:
+    curve: linear
+    nodeSpacing: 30
+    rankSpacing: 42
+---
+flowchart TB
+    A["Preventivo en ejecución"] --> B["El inspector comunica<br/>la incidencia"]
+    B --> C["El inspector asigna<br/>un técnico"]
+    C --> D["El técnico registra<br/>el trabajo realizado"]
+    D --> E["El técnico marca<br/>la incidencia como resuelta"]
+    E --> F{"¿El inspector acepta<br/>la resolución?"}
+    F -->|Sí| G["Incidencia cerrada"]
+    F -->|No| H["Rechazo registrado<br/>en el historial · REJ"]
+    H -->|Nueva actuación| D
