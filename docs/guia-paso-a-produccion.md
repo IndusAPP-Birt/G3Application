@@ -206,4 +206,43 @@ En la misma sesión de `psql`, consultar la definición de la última tabla de l
 
 Contrastar las columnas, los índices y los roles permitidos con la [entidad User](../src/main/java/eus/birtlh/g3/user/User.java) y la [enumeración Role](../src/main/java/eus/birtlh/g3/user/Role.java).
 
-**Cierre de la revisión del esquema.** Se han contrastado las siete tablas de la aplicación con las entidades JPA. La comprobación de la conexión desde Spring Boot y la validación del esquema por Hibernate con el perfil `prod` siguen pendientes.
+**Cierre de la revisión del esquema.** Se han contrastado las siete tablas de la aplicación con las entidades JPA. La comprobación desde Spring Boot se recoge en el paso 12.
+
+## Paso 12. Validar el esquema de Neon desde Spring Boot
+
+**Estado:** completado el 31 de diciembre de 2026. En el arranque local con Java 26.0.2.1 y el perfil `prod`, Hikari abrió una conexión PostgreSQL a `neondb/public` (18.7). Hibernate completó la validación e inicializó JPA. El registro confirmó `Started G3Application`.
+
+Salir de `psql` con `\q`. Desde la raíz del proyecto, ejecutar este bloque en zsh. Introducir la URL JDBC de Neon con sus parámetros TLS, el usuario y la contraseña cuando el terminal los solicite. Usar una URL sin credenciales incrustadas. El paréntesis limita las variables a esta ejecución.
+
+```zsh
+(
+  read -r 'DB_URL?URL JDBC de Neon: '
+  read -r 'DB_USERNAME?Usuario de Neon: '
+  read -rs 'DB_PASSWORD?Contraseña de Neon: '
+  echo
+  export DB_URL DB_USERNAME DB_PASSWORD
+  export SPRING_PROFILES_ACTIVE=prod PREVENTIVE_GENERATION_CRON='-'
+  export SERVER_ADDRESS=127.0.0.1 SERVER_PORT=0
+  export JWT_SIGNING_KEY="$(openssl rand -base64 32)"
+  export TELEGRAM_BOT_TOKEN=prueba-local TELEGRAM_CHAT_ID=0
+  ./mvnw spring-boot:run
+)
+```
+
+Este arranque utiliza la configuración de persistencia del perfil `prod`: Hibernate valida el esquema y Spring omite `data.sql`. La generación programada está desactivada y el servidor escucha en un puerto local libre. La clave JWT efímera y los valores de Telegram sirven solo para esta comprobación.
+
+**Criterio de cierre:** comprobar en el registro que se activa `prod`, que la conexión corresponde a PostgreSQL y que aparece `Started G3Application`. Detener con **Ctrl+C**. Si falla, conservar el primer error relevante y su causa, ocultando las credenciales.
+
+## Paso 13. Desactivar la consola H2 en producción
+
+**Estado:** completado el 31 de diciembre de 2026. En el segundo arranque local con DevTools y el perfil `prod`, la aplicación inició con PostgreSQL 18.7 en `neondb/public` y desapareció el mensaje `H2 console available`.
+
+Añadir la siguiente propiedad a [application-prod.properties](../src/main/resources/application-prod.properties):
+
+```properties
+spring.h2.console.enabled=false
+```
+
+Repetir el arranque local del paso 12. Comprobar que la aplicación arranca con PostgreSQL y que desaparece el mensaje `H2 console available`. Finalizar con **Ctrl+C**.
+
+Se mantienen habilitados Swagger UI y el documento OpenAPI en el perfil `prod` para poder consultar la API. Los avisos de SpringDoc reflejan esta decisión.
