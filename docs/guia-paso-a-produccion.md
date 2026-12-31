@@ -331,7 +331,7 @@ El proyecto y el Dockerfile usan Java 21. El arranque local con Neon se verific�
 
 **Criterio de cierre:** Maven indica Java 21 y la suite termina con `BUILD SUCCESS`. Registrar el recuento final de pruebas, fallos, errores y casos omitidos. El perfil `test` utiliza H2 en memoria.
 
-## Paso 20. Generar el JAR ejecutable con Java 21
+## Paso 20. Generar el JAR ejecutable de la versión 0.8.0 con Java 21
 
 **Estado:** completado el 31 de diciembre de 2026. Maven finalizó con `BUILD SUCCESS` y Spring Boot reempaquetó `target/g3-0.8.0.jar` con sus dependencias en `BOOT-INF/`. El manifiesto declara `org.springframework.boot.loader.launch.JarLauncher` como `Main-Class` y `eus.birtlh.g3.G3Application` como `Start-Class`.
 
@@ -348,7 +348,7 @@ Desde la raíz del proyecto, empaquetar el backend con el mismo JDK del paso 19.
 
 **Criterio de cierre:** Maven termina con `BUILD SUCCESS`. El manifiesto de `target/g3-0.8.0.jar` declara el lanzador de Spring Boot como `Main-Class` y `eus.birtlh.g3.G3Application` como `Start-Class`. El Dockerfile también genera el JAR con Maven y lo arranca mediante `java -jar`.
 
-## Paso 21. Arrancar el JAR con Java 21 y comprobar su salud
+## Paso 21. Arrancar el JAR de la versión 0.8.0 con Java 21 y comprobar su salud
 
 **Estado:** completado el 31 de diciembre de 2026. La línea de arranque identifica el artefacto `target/g3-0.8.0.jar` y Java 21.0.13.1. Se confirmó localmente el uso del perfil `prod` y PostgreSQL. En el puerto asignado al JAR (`51608`), `GET /actuator/health` devolvió HTTP `200` y estado global `UP`.
 
@@ -441,3 +441,9 @@ El arranque local desde el terminal con `.env` y el perfil `dev` está verificad
 | `PREVENTIVE_GENERATION_CRON` | Para un primer arranque controlado se propone `-`. La activación del calendario se decidirá tras verificar el despliegue. |
 
 **Criterio de cierre:** confirmar los valores en Render sin publicar secretos en Git ni en el chat. Este paso se limita a preparar el entorno; el despliegue manual se iniciará después.
+
+## Paso 25. Preparar la versión 1.0.0
+
+**Estado:** primera versión preparada para producción y verificada en local con Java 21.0.13.1. Surefire registró 1.483 pruebas, sin fallos, errores ni omisiones. El manifiesto de `target/g3-1.0.0.jar` confirma la versión `1.0.0` y el lanzador de Spring Boot. Quedan pendientes la integración en `main`, el tag y el despliegue.
+
+Desde la raíz del proyecto, con Java 21, ejecutar `./mvnw clean verify`. La compilación debe terminar con `BUILD SUCCESS` y generar `target/g3-1.0.0.jar`. Tras integrar la versión en `main`, crear el tag anotado `v1.0.0` sobre el commit de publicación. La versión que muestra OpenAPI se obtiene de los metadatos de compilación de Maven.
