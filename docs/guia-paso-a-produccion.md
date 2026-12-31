@@ -330,3 +330,20 @@ El proyecto y el Dockerfile usan Java 21. El arranque local con Neon se verific�
 ```
 
 **Criterio de cierre:** Maven indica Java 21 y la suite termina con `BUILD SUCCESS`. Registrar el recuento final de pruebas, fallos, errores y casos omitidos. El perfil `test` utiliza H2 en memoria.
+
+## Paso 20. Generar el JAR ejecutable con Java 21
+
+**Estado:** completado el 31 de diciembre de 2026. Maven finalizó con `BUILD SUCCESS` y Spring Boot reempaquetó `target/g3-0.8.0.jar` con sus dependencias en `BOOT-INF/`. El manifiesto declara `org.springframework.boot.loader.launch.JarLauncher` como `Main-Class` y `eus.birtlh.g3.G3Application` como `Start-Class`.
+
+Desde la raíz del proyecto, empaquetar el backend con el mismo JDK del paso 19. Se omite la ejecución de las pruebas porque ya se verificaron sobre esta revisión. Este paso se realiza en local y no requiere credenciales de Neon.
+
+```zsh
+(
+  export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+  ./mvnw -DskipTests package &&
+    unzip -p target/g3-0.8.0.jar META-INF/MANIFEST.MF | grep -E '^(Main-Class|Start-Class):'
+)
+```
+
+**Criterio de cierre:** Maven termina con `BUILD SUCCESS`. El manifiesto de `target/g3-0.8.0.jar` declara el lanzador de Spring Boot como `Main-Class` y `eus.birtlh.g3.G3Application` como `Start-Class`. El Dockerfile también genera el JAR con Maven y lo arranca mediante `java -jar`.
