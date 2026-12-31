@@ -379,3 +379,57 @@ curl -i --max-time 20 http://127.0.0.1:PUERTO/actuator/health
 ```
 
 **Criterio de cierre:** el registro identifica Java 21, el perfil `prod`, PostgreSQL y el arranque de `G3Application`. El endpoint del puerto asignado al JAR devuelve HTTP `200` y estado `UP`. Detener el proceso con **Ctrl+C** al terminar.
+
+## Paso 22. Poblar el escenario de demostración
+
+**Estado:** scripts verificados en H2 y PostgreSQL locales. La carga en Neon queda pendiente.
+
+Desarrollo carga [data.sql](../src/main/resources/data.sql) al arrancar. Para la base de la defensa se utiliza el [seed manual de PostgreSQL](../scripts/sql/seed_demo_postgresql.sql), separado del arranque del backend y de las migraciones de Flyway. El perfil `prod` conserva `spring.sql.init.mode=never`.
+
+### Cuentas y acceso
+
+Las 13 cuentas están habilitadas. El orden de alta se consulta con `ORDER BY id` y agrupa las cuentas por rol:
+
+1. **Administradores:** Ane García y Luis Arnaldo Palma Toledo.
+2. **Inspectores:** Koldobika Gorka Marzana y Leire Etxeberria.
+3. **Técnicos de mantenimiento:** Jesus Angel Ruiz Gonzalez, Alexander San Jose, Unai, Maialen, Iker, Nerea, Jon, Ainhoa y Mikel.
+
+En Neon se localiza a Ane por correo y se conservan su ID, código y contraseña. Las otras doce cuentas se crean con hashes BCrypt individuales de claves aleatorias descartadas. Antes de que una de ellas necesite iniciar sesión, Ane puede asignarle una contraseña mediante `PUT /api/users/{id}/password`. En H2 se mantiene la contraseña de demostración.
+
+### Carga manual y comprobación
+
+Ejecutar una vez desde la raíz del proyecto con la generación automática detenida. El seed exige que Ane sea la única usuaria y que las tablas de mantenimiento estén vacías. Usa una transacción y rechaza una segunda ejecución para evitar duplicados. Copiar el host del endpoint de Neon en lugar de `HOST_NEON`; `psql` solicita la contraseña.
+
+```bash
+psql -X -W "host=HOST_NEON port=5432 dbname=neondb user=neondb_owner sslmode=require channel_binding=require" -f scripts/sql/seed_demo_postgresql.sql
+```
+
+El `COMMIT` final de `psql` confirma la transacción en Neon. Si aparece `ERROR`, conservar el mensaje y revisar la causa antes de repetir la carga.
+
+Tras el `COMMIT`, contrastar el recuento en la base de destino:
+
+```sql
+SELECT (SELECT count(*) FROM public.users) AS usuarios,
+       (SELECT count(*) FROM public.machines) AS maquinas,
+       (SELECT count(*) FROM public.preventive_plans) AS planes,
+       (SELECT count(*) FROM public.preventive_plan_assignments) AS asignaciones,
+       (SELECT count(*) FROM public.preventives) AS preventivos,
+       (SELECT count(*) FROM public.incidents) AS incidencias,
+       (SELECT count(*) FROM public.incident_actions) AS actuaciones;
+```
+
+La prueba local del 31 de diciembre de 2026 produjo las mismas cantidades en ambos motores: 13 usuarios, 125 máquinas, 6 planes, 238 asignaciones, 2.200 preventivos, 526 incidencias y 1.105 actuaciones. En PostgreSQL se comprobó también que la cuenta original de Ane seguía intacta y que repetir la carga conservaba los datos.
+
+## Paso 23. Confirmar el destino del despliegue
+
+**Estado:** pendiente.
+
+El [entorno de Postman para Render](../postman/G3-Render.postman_environment.json) apunta a `g3application.onrender.com`. Esta referencia identifica un posible servicio existente. Conviene verificar con el equipo si es el destino de producción antes de crear otro servicio o cambiar su configuración.
+
+En el panel del proveedor, o mediante la persona que administra el servicio, confirmar:
+
+- El servicio y el repositorio vinculados.
+- La rama que se despliega y si los envíos a esa rama activan un despliegue automático.
+- Si el servicio utiliza el [Dockerfile del repositorio](../Dockerfile).
+
+**Criterio de cierre:** dejar identificados el destino, la rama, el modo de compilación y el comportamiento del despliegue automático. Este paso es de consulta.
