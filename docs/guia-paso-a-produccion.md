@@ -347,3 +347,35 @@ Desde la raíz del proyecto, empaquetar el backend con el mismo JDK del paso 19.
 ```
 
 **Criterio de cierre:** Maven termina con `BUILD SUCCESS`. El manifiesto de `target/g3-0.8.0.jar` declara el lanzador de Spring Boot como `Main-Class` y `eus.birtlh.g3.G3Application` como `Start-Class`. El Dockerfile también genera el JAR con Maven y lo arranca mediante `java -jar`.
+
+## Paso 21. Arrancar el JAR con Java 21 y comprobar su salud
+
+**Estado:** completado el 31 de diciembre de 2026. La línea de arranque identifica el artefacto `target/g3-0.8.0.jar` y Java 21.0.13.1. Se confirmó localmente el uso del perfil `prod` y PostgreSQL. En el puerto asignado al JAR (`51608`), `GET /actuator/health` devolvió HTTP `200` y estado global `UP`.
+
+Desde la raíz del proyecto, ejecutar el artefacto del paso 20 con las mismas credenciales de Neon y SMTP usadas en el paso 14. La generación programada permanece desactivada durante la prueba. El backend escucha solo en el equipo local.
+
+```zsh
+(
+  read -r 'DB_URL?URL JDBC de Neon: '
+  read -r 'DB_USERNAME?Usuario de Neon: '
+  read -rs 'DB_PASSWORD?Contraseña de Neon: '
+  echo
+  read -r 'MAIL_USERNAME?Usuario SMTP: '
+  read -rs 'MAIL_PASSWORD?Contraseña SMTP: '
+  echo
+  export DB_URL DB_USERNAME DB_PASSWORD MAIL_USERNAME MAIL_PASSWORD
+  export SPRING_PROFILES_ACTIVE=prod PREVENTIVE_GENERATION_CRON='-'
+  export SERVER_ADDRESS=127.0.0.1 SERVER_PORT=0
+  export JWT_SIGNING_KEY="$(openssl rand -base64 32)"
+  export TELEGRAM_BOT_TOKEN=prueba-local TELEGRAM_CHAT_ID=0
+  "$(brew --prefix openjdk@21)/bin/java" -jar target/g3-0.8.0.jar
+)
+```
+
+Con el JAR en ejecución, localizar el puerto en la línea `Tomcat started on port`. En otra terminal, sustituir `PUERTO` por ese número:
+
+```bash
+curl -i --max-time 20 http://127.0.0.1:PUERTO/actuator/health
+```
+
+**Criterio de cierre:** el registro identifica Java 21, el perfil `prod`, PostgreSQL y el arranque de `G3Application`. El endpoint del puerto asignado al JAR devuelve HTTP `200` y estado `UP`. Detener el proceso con **Ctrl+C** al terminar.
