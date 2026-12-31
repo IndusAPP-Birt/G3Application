@@ -2,10 +2,24 @@ package eus.birtlh.g3.incident;
 
 import eus.birtlh.g3.preventive.Preventive;
 import eus.birtlh.g3.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 
 import java.time.Instant;
 
@@ -16,8 +30,15 @@ import java.time.Instant;
 @Table(
         name = "incidents",
         indexes = {
-                @Index(name = "incidents_incident_code_key", columnList = "incident_code", unique = true),
-                @Index(name = "incidents_preventive_key", columnList = "preventive_id"),
+                @Index(
+                        name = "incidents_incident_code_key",
+                        columnList = "incident_code",
+                        unique = true
+                ),
+                @Index(
+                        name = "incidents_preventive_key",
+                        columnList = "preventive_id"
+                ),
                 @Index(
                         name = "incidents_technician_status_key",
                         columnList = "assigned_technician_id, status"
@@ -28,11 +49,19 @@ import java.time.Instant;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Incident {
 
+    // TODO: Valorar añadir @Version para detectar actualizaciones concurrentes. Aunque sea poco
+    //  probable, un cierre y un rechazo simultáneos pueden partir de RESOLVED y sobrescribirse.
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "incident_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "incident_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String incidentCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -80,7 +109,11 @@ public class Incident {
     @Column(name = "closed_at")
     private Instant closedAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -95,6 +128,7 @@ public class Incident {
      * @param severity            gravedad asignada a la incidencia
      * @param reportedByInspector inspector que comunica la incidencia
      */
+    @Contract(pure = true)
     Incident(
             String incidentCode,
             Preventive preventive,
@@ -108,23 +142,6 @@ public class Incident {
         this.severity = severity;
         this.reportedByInspector = reportedByInspector;
         this.responsibleInspector = reportedByInspector;
-    }
-
-    /**
-     * Establece el mismo instante de creación y de última actualización al guardar la incidencia por primera vez.
-     */
-    @PrePersist
-    private void onPersist() {
-        createdAt = Instant.now();
-        updatedAt = createdAt;
-    }
-
-    /**
-     * Registra el instante de la última actualización de la incidencia.
-     */
-    @PreUpdate
-    private void onUpdate() {
-        updatedAt = Instant.now();
     }
 
     /**
@@ -169,6 +186,7 @@ public class Incident {
     /**
      * Registra el instante de resolución, cambia el estado a {@link IncidentStatus#RESOLVED}
      * y limpia el motivo y la fecha de cualquier rechazo vigente.
+     * La entrada {@code REJ} se conserva en el historial.
      */
     void resolve() {
         resolvedAt = Instant.now();
@@ -196,5 +214,22 @@ public class Incident {
     void close() {
         closedAt = Instant.now();
         status = IncidentStatus.CLOSED;
+    }
+
+    /**
+     * Establece el mismo instante de creación y de última actualización al guardar la incidencia por primera vez.
+     */
+    @PrePersist
+    private void onPersist() {
+        createdAt = Instant.now();
+        updatedAt = createdAt;
+    }
+
+    /**
+     * Registra el instante de la última actualización de la incidencia.
+     */
+    @PreUpdate
+    private void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

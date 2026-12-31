@@ -15,12 +15,12 @@ import java.util.Optional;
 public interface UserRepository extends JpaRepository<User, Long> {
 
     /**
-     * Comprueba si ya existe un usuario con el código funcional indicado.
+     * Busca un usuario por coincidencia exacta de su dirección de correo electrónico.
      *
-     * @param userCode código funcional normalizado que se desea comprobar
-     * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
+     * @param email dirección de correo electrónico ya normalizada por el solicitante
+     * @return usuario encontrado o un {@link Optional} vacío si no existe
      */
-    boolean existsByUserCode(String userCode);
+    Optional<User> findByEmail(String email);
 
     /**
      * Busca usuarios cuyo código funcional contiene el texto indicado, sin distinguir entre
@@ -33,20 +33,12 @@ public interface UserRepository extends JpaRepository<User, Long> {
     Page<User> findByUserCodeContainingIgnoreCase(String code, Pageable pageable);
 
     /**
-     * Busca un usuario por su dirección de correo electrónico normalizada.
-     *
-     * @param email dirección de correo electrónico que identifica al usuario
-     * @return usuario encontrado o un {@link Optional} vacío si no existe
-     */
-    Optional<User> findByEmail(String email);
-
-    /**
      * Busca usuarios cuyo correo electrónico contiene el texto indicado, sin distinguir
-     * mayúsculas de minúsculas.
+     * entre mayúsculas y minúsculas.
      *
      * @param email    texto que debe contener el correo electrónico
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de usuarios coincidentes; puede no contener resultados
+     * @return página de usuarios coincidentes, que puede estar vacía
      */
     Page<User> findByEmailContainingIgnoreCase(String email, Pageable pageable);
 
@@ -55,7 +47,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      *
      * @param enabled  {@code true} para cuentas habilitadas y {@code false} para cuentas deshabilitadas
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de usuarios con el estado indicado; puede no contener resultados
+     * @return página de usuarios con el estado indicado, que puede estar vacía
      */
     Page<User> findByEnabled(boolean enabled, Pageable pageable);
 
@@ -64,7 +56,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      *
      * @param role     rol con el que filtrar los usuarios
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de usuarios con el rol indicado; puede no contener resultados
+     * @return página de usuarios con el rol indicado, que puede estar vacía
      */
     Page<User> findByRole(Role role, Pageable pageable);
 
@@ -73,7 +65,7 @@ public interface UserRepository extends JpaRepository<User, Long> {
      *
      * @param role     rol con el que filtrar los usuarios habilitados
      * @param pageable configuración de página, tamaño y orden solicitados
-     * @return página de usuarios habilitados con el rol indicado; puede no contener resultados
+     * @return página de usuarios habilitados con el rol indicado, que puede estar vacía
      */
     Page<User> findByRoleAndEnabledTrue(Role role, Pageable pageable);
 
@@ -94,11 +86,19 @@ public interface UserRepository extends JpaRepository<User, Long> {
     long countByRoleAndEnabledTrue(Role role);
 
     /**
+     * Comprueba si ya existe un usuario con el código funcional indicado.
+     *
+     * @param userCode código funcional normalizado que se desea comprobar
+     * @return {@code true} si el código ya está asignado; {@code false} en caso contrario
+     */
+    boolean existsByUserCode(String userCode);
+
+    /**
      * Comprueba si ya existe un usuario con la dirección de correo electrónico indicada.
      *
      * @param email dirección de correo electrónico normalizada que se desea comprobar
      * @return {@code true} si el correo ya está asignado a un usuario; {@code false} en caso
-     * contrario
+     *         contrario
      */
     boolean existsByEmail(String email);
 

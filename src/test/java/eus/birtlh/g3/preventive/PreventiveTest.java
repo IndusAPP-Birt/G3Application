@@ -1,6 +1,6 @@
 package eus.birtlh.g3.preventive;
 
-import eus.birtlh.g3.preventive.exceptions.execution.PreventiveWorkReportRequiredException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveWorkReportRequiredException;
 import eus.birtlh.g3.user.User;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.DisplayName;
@@ -15,7 +15,6 @@ import static eus.birtlh.g3.preventive.PreventiveTestData.ADMINISTRADOR;
 import static eus.birtlh.g3.preventive.PreventiveTestData.INSPECTOR;
 import static eus.birtlh.g3.preventive.PreventiveTestData.TRABAJO;
 import static eus.birtlh.g3.preventive.PreventiveTestData.VENCIMIENTO;
-import static eus.birtlh.g3.preventive.PreventiveTestData.plan;
 import static eus.birtlh.g3.preventive.PreventiveTestData.preventivo;
 import static eus.birtlh.g3.preventive.PreventiveTestData.usuario;
 import static eus.birtlh.g3.user.Role.ROLE_ADMINISTRATOR;

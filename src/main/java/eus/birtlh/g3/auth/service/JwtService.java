@@ -3,14 +3,22 @@ package eus.birtlh.g3.auth.service;
 import eus.birtlh.g3.auth.config.JwtProperties;
 import eus.birtlh.g3.user.UserPrincipal;
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwsHeader;
+import org.springframework.security.oauth2.jwt.JwtClaimsSet;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtEncoderParameters;
+import org.springframework.security.oauth2.jwt.JwtEncodingException;
 import org.springframework.stereotype.Service;
 
 import java.time.Instant;
 
 /**
  * Genera tokens de acceso JWT para usuarios autenticados.
+ *
+ * <p>El token conserva el rol que tenía el usuario al emitirse. Los cambios de rol
+ * y la deshabilitación de la cuenta no invalidan los tokens ya emitidos.</p>
  */
 @Service
 @RequiredArgsConstructor
@@ -29,7 +37,7 @@ public class JwtService {
      * @return representación compacta del JWT firmado
      * @throws JwtEncodingException si no es posible codificar o firmar el token
      */
-    public String generateAccessToken(UserPrincipal principal) {
+    public String generateAccessToken(@NonNull UserPrincipal principal) {
         Instant issuedAt = Instant.now();
         Instant expiresAt = issuedAt.plus(jwtProperties.accessTokenTtl());
 
@@ -45,8 +53,6 @@ public class JwtService {
                 .type("JWT")
                 .build();
 
-        return jwtEncoder.encode(
-                JwtEncoderParameters.from(header, claims)
-        ).getTokenValue();
+        return jwtEncoder.encode(JwtEncoderParameters.from(header, claims)).getTokenValue();
     }
 }

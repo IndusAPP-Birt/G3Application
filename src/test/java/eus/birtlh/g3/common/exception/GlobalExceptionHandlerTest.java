@@ -99,7 +99,7 @@ class GlobalExceptionHandlerTest {
                 .andExpect(status().isMethodNotAllowed())
                 .andExpect(header().string(HttpHeaders.ALLOW, containsString("POST")))
                 .andExpect(header().string(HttpHeaders.ALLOW, containsString("PATCH")))
-                .andExpect(jsonPath("$.message").value("El método HTTP solicitado no está permitido para este recurso."));
+                .andExpect(jsonPath("$.message").value("El metodo HTTP solicitado no está permitido para este recurso."));
     }
 
     @Test

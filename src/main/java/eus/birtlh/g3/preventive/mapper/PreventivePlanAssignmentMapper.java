@@ -5,6 +5,8 @@ import eus.birtlh.g3.preventive.PreventivePlanAssignment;
 import eus.birtlh.g3.preventive.dto.assignment.PreventivePlanAssignmentResponse;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte asignaciones de planes preventivos en respuestas de la API.
@@ -17,9 +19,12 @@ public final class PreventivePlanAssignmentMapper {
      *
      * @param preventivePlanAssignment asignación de plan preventivo con ID
      * @return datos de la asignación con el plan y la máquina asociados
-     * @throws IllegalArgumentException si la asignación es nula o carece de ID
+     * @throws IllegalArgumentException si la asignación, su plan o su máquina son nulos o carecen de ID
      */
-    public static PreventivePlanAssignmentResponse toResponse(PreventivePlanAssignment preventivePlanAssignment) {
+    @Contract("null -> fail")
+    public static @NonNull PreventivePlanAssignmentResponse toResponse(
+            PreventivePlanAssignment preventivePlanAssignment
+    ) {
         if (preventivePlanAssignment == null) {
             throw new IllegalArgumentException("La asignación del plan preventivo es obligatoria.");
         }

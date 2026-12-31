@@ -21,7 +21,8 @@ import jakarta.validation.constraints.Size;
  * @param status       estado operativo que tendrá la máquina tras la actualización
  */
 @Schema(
-        description = "Datos para actualizar una máquina y su estado operativo. Los campos opcionales omitidos quedan sin valor."
+        description = "Datos para actualizar una máquina y su estado operativo. "
+                + "Los campos opcionales omitidos quedan sin valor."
 )
 public record UpdateMachineRequest(
         @Schema(
@@ -60,7 +61,8 @@ public record UpdateMachineRequest(
         String model,
 
         @Schema(
-                description = "Número de serie de la máquina. Si se indica, debe ser único.",
+                description = "Número de serie de la máquina. "
+                        + "Si se indica, debe ser único.",
                 example = "SN-MAQ-0101"
         )
         @Size(
@@ -89,6 +91,7 @@ public record UpdateMachineRequest(
         @NotNull(message = "El estado operativo es obligatorio.")
         MachineStatus status
 ) {
+
     public UpdateMachineRequest {
         if (name != null) {
             name = name.strip();

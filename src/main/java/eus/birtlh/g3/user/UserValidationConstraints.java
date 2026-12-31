@@ -1,21 +1,24 @@
 package eus.birtlh.g3.user;
 
+import org.jetbrains.annotations.Contract;
+
 /**
- * Límites de longitud para los datos de usuario.
+ * Límites de longitud para la validación de los datos de usuario y para las columnas
+ * que los almacenan.
  */
 public final class UserValidationConstraints {
-
-    /** Longitud máxima permitida para el nombre. */
-    public static final int MAX_NAME_LENGTH = 100;
 
     /** Longitud mínima permitida para el nombre. */
     public static final int MIN_NAME_LENGTH = 2;
 
-    /** Longitud máxima permitida para los apellidos. */
-    public static final int MAX_LAST_NAME_LENGTH = 100;
+    /** Longitud máxima permitida para el nombre. */
+    public static final int MAX_NAME_LENGTH = 100;
 
     /** Longitud mínima permitida para los apellidos, si se indican. */
     public static final int MIN_LAST_NAME_LENGTH = 2;
+
+    /** Longitud máxima permitida para los apellidos. */
+    public static final int MAX_LAST_NAME_LENGTH = 100;
 
     /** Longitud máxima permitida para la dirección de correo electrónico. */
     public static final int MAX_EMAIL_LENGTH = 254;
@@ -32,6 +35,7 @@ public final class UserValidationConstraints {
     /**
      * Impide la instanciación de esta clase de constantes.
      */
+    @Contract(pure = true)
     private UserValidationConstraints() {
     }
 }

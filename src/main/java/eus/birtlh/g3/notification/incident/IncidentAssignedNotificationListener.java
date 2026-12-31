@@ -11,6 +11,7 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
@@ -34,6 +35,7 @@ public class IncidentAssignedNotificationListener {
             loadTemplate("notifications/email/incident-assigned.txt");
     private static final String TELEGRAM_BODY_TEMPLATE =
             loadTemplate("notifications/telegram/incident-assigned.txt");
+
     private final IncidentRepository incidentRepository;
     private final UserRepository userRepository;
     private final EmailNotificationService emailNotificationService;
@@ -50,7 +52,7 @@ public class IncidentAssignedNotificationListener {
      *              la asignación y tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handle(IncidentAssignedEvent event) {
+    public void handle(@NonNull IncidentAssignedEvent event) {
         Incident incident = incidentRepository
                 .findForAssignmentNotificationById(event.incidentId())
                 .orElse(null);
@@ -125,7 +127,7 @@ public class IncidentAssignedNotificationListener {
      * Envía el correo al técnico y registra el error si falla el envío.
      *
      * @param notification correo que se envía al técnico
-     * @param event datos de la asignación para el registro de errores
+     * @param event        datos de la asignación para el registro de errores
      */
     private void sendEmail(EmailNotification notification, IncidentAssignedEvent event) {
         try {
@@ -144,7 +146,7 @@ public class IncidentAssignedNotificationListener {
      * Envía el aviso al chat central y registra el error si falla el envío.
      *
      * @param message texto del aviso de Telegram
-     * @param event datos de la asignación para el registro de errores
+     * @param event   datos de la asignación para el registro de errores
      */
     private void sendTelegram(String message, IncidentAssignedEvent event) {
         try {
@@ -166,7 +168,7 @@ public class IncidentAssignedNotificationListener {
      * @return contenido de la plantilla
      * @throws UncheckedIOException si no se puede leer la plantilla
      */
-    private static String loadTemplate(String path) {
+    private static @NonNull String loadTemplate(String path) {
         var resource = new ClassPathResource(path);
 
         try {

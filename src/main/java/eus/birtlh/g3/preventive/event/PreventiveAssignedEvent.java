@@ -1,7 +1,7 @@
 package eus.birtlh.g3.preventive.event;
 
 /**
- * Evento de dominio publicado al asignar por primera vez un preventivo o cambiar su inspector.
+ * Evento publicado al asignar o reasignar un preventivo a un inspector.
  *
  * @param preventiveId ID del preventivo
  * @param inspectorId  ID del inspector asignado

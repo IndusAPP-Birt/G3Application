@@ -8,6 +8,7 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
@@ -43,7 +44,7 @@ public class IncidentResolutionRejectedNotificationListener {
      * @param event códigos funcionales de la incidencia y del rechazo, ID del técnico asignado y motivo del rechazo
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handle(IncidentResolutionRejectedEvent event) {
+    public void handle(@NonNull IncidentResolutionRejectedEvent event) {
         User technician = userRepository.findById(event.technicianId())
                 .orElse(null);
 
@@ -56,6 +57,7 @@ public class IncidentResolutionRejectedNotificationListener {
             return;
         }
 
+        // TODO: Omitir los apellidos cuando no estén disponibles para evitar mostrar null en Telegram.
         String technicianName = "%s %s".formatted(technician.getName(), technician.getLastName());
         String subject = "Resolución rechazada · Incidencia %s".formatted(event.incidentCode());
         String emailBody = EMAIL_BODY_TEMPLATE.formatted(
@@ -73,16 +75,28 @@ public class IncidentResolutionRejectedNotificationListener {
 
         try {
             emailNotificationService.sendEmail(
-                    new EmailNotification(technician.getEmail(), subject, emailBody)
+                    new EmailNotification(
+                            technician.getEmail(),
+                            subject,
+                            emailBody
+                    )
             );
         } catch (MailException exception) {
-            log.error("No se pudo enviar el correo de rechazo de la incidencia {}.", event.incidentCode(), exception);
+            log.error(
+                    "No se ha podido enviar el correo de rechazo de la incidencia {}.",
+                    event.incidentCode(),
+                    exception
+            );
         }
 
         try {
             telegramNotificationService.sendMessage(telegramBody);
         } catch (RestClientException exception) {
-            log.error("No se pudo enviar a Telegram el rechazo de la incidencia {}.", event.incidentCode(), exception);
+            log.error(
+                    "No se ha podido enviar a Telegram el rechazo de la incidencia {}.",
+                    event.incidentCode(),
+                    exception
+            );
         }
     }
 
@@ -93,7 +107,7 @@ public class IncidentResolutionRejectedNotificationListener {
      * @return contenido de la plantilla
      * @throws UncheckedIOException si no se puede leer la plantilla
      */
-    private static String loadTemplate(String path) {
+    private static @NonNull String loadTemplate(String path) {
         var resource = new ClassPathResource(path);
 
         try {

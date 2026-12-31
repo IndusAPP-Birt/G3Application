@@ -10,6 +10,8 @@ import org.springframework.stereotype.Component;
 import java.util.Collection;
 import java.util.List;
 
+// TODO: Renombrar la clase a JwtRoleConverter y actualizar sus referencias.
+
 /**
  * Convierte el claim {@code role} de un JWT en la autoridad de Spring Security correspondiente.
  *

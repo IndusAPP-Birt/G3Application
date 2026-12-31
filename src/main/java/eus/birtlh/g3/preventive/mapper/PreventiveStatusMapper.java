@@ -4,6 +4,8 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.preventive.PreventiveStatus;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte estados de preventivos en opciones del catálogo de la API.
@@ -18,7 +20,8 @@ public final class PreventiveStatusMapper {
      * @return opción de catálogo correspondiente al estado
      * @throws IllegalArgumentException si el estado es {@code null}
      */
-    public static CatalogOptionResponse toResponse(PreventiveStatus status) {
+    @Contract("null -> fail; !null -> new")
+    public static @NonNull CatalogOptionResponse toResponse(PreventiveStatus status) {
         if (status == null) {
             throw new IllegalArgumentException("El estado del preventivo es obligatorio.");
         }

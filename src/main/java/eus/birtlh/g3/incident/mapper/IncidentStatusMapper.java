@@ -4,6 +4,8 @@ import eus.birtlh.g3.common.dto.CatalogOptionResponse;
 import eus.birtlh.g3.incident.IncidentStatus;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 /**
  * Convierte estados de incidencias en opciones de catálogo.
@@ -18,7 +20,8 @@ public final class IncidentStatusMapper {
      * @return opción de catálogo correspondiente al estado
      * @throws IllegalArgumentException si el estado es {@code null}
      */
-    public static CatalogOptionResponse toResponse(IncidentStatus status) {
+    @Contract("null -> fail; !null -> new")
+    public static @NonNull CatalogOptionResponse toResponse(IncidentStatus status) {
         if (status == null) {
             throw new IllegalArgumentException("El estado de la incidencia es obligatorio.");
         }

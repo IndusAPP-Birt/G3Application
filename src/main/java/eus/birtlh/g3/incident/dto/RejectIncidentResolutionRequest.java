@@ -11,6 +11,8 @@ import jakarta.validation.constraints.Size;
  */
 @Schema(description = "Motivo por el que el inspector responsable rechaza la resolución.")
 public record RejectIncidentResolutionRequest(
+        // TODO: Compartir el límite de 500 caracteres con Incident para alinear OpenAPI,
+        //  la validación y la longitud de la columna del rechazo vigente.
         @Schema(
                 description = "Motivo del rechazo.",
                 example = "La válvula sigue perdiendo presión tras la reparación.",

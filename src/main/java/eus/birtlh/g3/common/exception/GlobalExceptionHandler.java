@@ -3,42 +3,59 @@ package eus.birtlh.g3.common.exception;
 import eus.birtlh.g3.auth.exception.LoginTemporarilyBlockedException;
 import eus.birtlh.g3.common.dto.ApiErrorResponse;
 import eus.birtlh.g3.dashboard.exception.InvalidDashboardDateRangeException;
-import eus.birtlh.g3.incident.exception.*;
+import eus.birtlh.g3.incident.exception.IncidentAccessDeniedException;
+import eus.birtlh.g3.incident.exception.IncidentActionNotFoundException;
+import eus.birtlh.g3.incident.exception.IncidentActionRequiredException;
+import eus.birtlh.g3.incident.exception.IncidentNotFoundException;
+import eus.birtlh.g3.incident.exception.InvalidIncidentStatusTransitionException;
+import eus.birtlh.g3.incident.exception.MaintenanceTechnicianNotAssignedToIncidentException;
+import eus.birtlh.g3.incident.exception.UserIsNotMaintenanceTechnicianException;
 import eus.birtlh.g3.machine.exception.AssetCodeAlreadyInUseException;
 import eus.birtlh.g3.machine.exception.MachineNotActiveException;
 import eus.birtlh.g3.machine.exception.MachineNotFoundException;
 import eus.birtlh.g3.machine.exception.SerialNumberAlreadyInUseException;
-import eus.birtlh.g3.preventive.exceptions.assignment.InspectorDisabledException;
-import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
-import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentAlreadyExistsException;
-import eus.birtlh.g3.preventive.exceptions.assignment.PreventivePlanAssignmentNotFoundException;
-import eus.birtlh.g3.preventive.exceptions.execution.*;
-import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanInactiveException;
-import eus.birtlh.g3.preventive.exceptions.plan.PreventivePlanNotFoundException;
+import eus.birtlh.g3.preventive.exception.assignment.InspectorDisabledException;
+import eus.birtlh.g3.preventive.exception.assignment.InspectorNotAssignedToPreventiveException;
+import eus.birtlh.g3.preventive.exception.assignment.PreventivePlanAssignmentAlreadyExistsException;
+import eus.birtlh.g3.preventive.exception.assignment.PreventivePlanAssignmentNotFoundException;
+import eus.birtlh.g3.preventive.exception.execution.InvalidPreventiveDateRangeException;
+import eus.birtlh.g3.preventive.exception.execution.InvalidPreventiveStatusTransitionException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveNotFoundException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveWorkReportRequiredException;
+import eus.birtlh.g3.preventive.exception.execution.UserIsNotInspectorException;
+import eus.birtlh.g3.preventive.exception.plan.PreventivePlanInactiveException;
+import eus.birtlh.g3.preventive.exception.plan.PreventivePlanNotFoundException;
 import eus.birtlh.g3.user.exception.AdministrativeAccountProtectionException;
 import eus.birtlh.g3.user.exception.EmailAlreadyInUseException;
 import eus.birtlh.g3.user.exception.UserAccessDeniedException;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.validation.FieldError;
+import org.springframework.validation.method.ParameterErrors;
 import org.springframework.web.HttpMediaTypeNotAcceptableException;
 import org.springframework.web.HttpMediaTypeNotSupportedException;
 import org.springframework.web.HttpRequestMethodNotSupportedException;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.MissingServletRequestParameterException;
 import org.springframework.web.bind.annotation.ExceptionHandler;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.method.annotation.HandlerMethodValidationException;
 import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 
 import java.time.Duration;
 import java.time.Instant;
-import java.util.*;
+import java.util.ArrayList;
+import java.util.LinkedHashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.stream.Collectors;
 
 /**
@@ -46,105 +63,11 @@ import java.util.stream.Collectors;
  */
 @RestControllerAdvice
 @Slf4j
+@SuppressWarnings("unused")
 public class GlobalExceptionHandler {
 
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe el usuario solicitado.
-     *
-     * @param ex excepción que identifica el usuario no encontrado
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(UserNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleUserNotFoundException(
-            UserNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe la máquina solicitada.
-     *
-     * @param ex excepción que identifica la máquina no encontrada
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(MachineNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleMachineNotFoundException(
-            MachineNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe el plan preventivo solicitado.
-     *
-     * @param ex excepción que identifica el plan preventivo no encontrado
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(PreventivePlanNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handlePreventivePlanNotFoundException(
-            PreventivePlanNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe la asignación preventiva solicitada.
-     *
-     * @param ex excepción que identifica la asignación preventiva no encontrada
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(PreventivePlanAssignmentNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handlePreventivePlanAssignmentNotFoundException(
-            PreventivePlanAssignmentNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe el preventivo solicitado.
-     *
-     * @param ex excepción que identifica el preventivo no encontrado
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(PreventiveNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handlePreventiveNotFoundException(
-            PreventiveNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no existe la incidencia solicitada.
-     *
-     * @param ex excepción que identifica la incidencia no encontrada
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(IncidentNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleIncidentNotFoundException(
-            IncidentNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 404 cuando no se encuentra la actuación solicitada.
-     *
-     * @param ex excepción que identifica la actuación buscada
-     * @return respuesta de error con estado HTTP 404
-     */
-    @ExceptionHandler(IncidentActionNotFoundException.class)
-    public ResponseEntity<ApiErrorResponse> handleIncidentActionNotFoundException(
-            IncidentActionNotFoundException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.NOT_FOUND)
-                .body(ApiErrorResponse.error(ex.getMessage()));
-    }
+    // Excepciones de dominio.
+    // TODO: Extraer un auxiliar privado para generar la respuesta a partir del estado HTTP y el mensaje.
 
     /**
      * Devuelve una respuesta HTTP 400 cuando el rango de fechas de una consulta preventiva no es
@@ -155,7 +78,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InvalidPreventiveDateRangeException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidPreventiveDateRangeException(
-            InvalidPreventiveDateRangeException ex
+            @NonNull InvalidPreventiveDateRangeException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -169,7 +92,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InvalidDashboardDateRangeException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidDashboardDateRangeException(
-            InvalidDashboardDateRangeException ex
+            @NonNull InvalidDashboardDateRangeException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -184,7 +107,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(UserIsNotInspectorException.class)
     public ResponseEntity<ApiErrorResponse> handleUserIsNotInspectorException(
-            UserIsNotInspectorException ex
+            @NonNull UserIsNotInspectorException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -199,7 +122,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InspectorDisabledException.class)
     public ResponseEntity<ApiErrorResponse> handleInspectorDisabledException(
-            InspectorDisabledException ex
+            @NonNull InspectorDisabledException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -212,9 +135,39 @@ public class GlobalExceptionHandler {
      * @param ex excepción que identifica el rol o estado no válido del técnico
      * @return respuesta de error con estado HTTP 400
      */
+    // TODO: Adaptar el manejador al renombrado a MaintenanceTechnicianNotEligibleException.
     @ExceptionHandler(UserIsNotMaintenanceTechnicianException.class)
     public ResponseEntity<ApiErrorResponse> handleUserIsNotMaintenanceTechnicianException(
-            UserIsNotMaintenanceTechnicianException ex
+            @NonNull UserIsNotMaintenanceTechnicianException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 400 cuando se intenta completar un preventivo sin registrar
+     * el trabajo realizado.
+     *
+     * @param ex excepción que identifica la ausencia del informe de trabajo
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(PreventiveWorkReportRequiredException.class)
+    public ResponseEntity<ApiErrorResponse> handlePreventiveWorkReportRequiredException(
+            @NonNull PreventiveWorkReportRequiredException ex
+    ) {
+        return ResponseEntity.badRequest()
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve HTTP 400 si falta una actuación para la primera resolución o una posterior al rechazo.
+     *
+     * @param ex excepción que identifica la actuación requerida para resolver la incidencia
+     * @return respuesta de error con estado HTTP 400
+     */
+    @ExceptionHandler(IncidentActionRequiredException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentActionRequiredException(
+            @NonNull IncidentActionRequiredException ex
     ) {
         return ResponseEntity.status(HttpStatus.BAD_REQUEST)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -229,7 +182,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(UserAccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> handleUserAccessDeniedException(
-            UserAccessDeniedException ex
+            @NonNull UserAccessDeniedException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -244,7 +197,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InspectorNotAssignedToPreventiveException.class)
     public ResponseEntity<ApiErrorResponse> handleInspectorNotAssignedToPreventiveException(
-            InspectorNotAssignedToPreventiveException ex
+            @NonNull InspectorNotAssignedToPreventiveException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -259,7 +212,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(IncidentAccessDeniedException.class)
     public ResponseEntity<ApiErrorResponse> handleIncidentAccessDeniedException(
-            IncidentAccessDeniedException ex
+            @NonNull IncidentAccessDeniedException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -274,38 +227,107 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MaintenanceTechnicianNotAssignedToIncidentException.class)
     public ResponseEntity<ApiErrorResponse> handleMaintenanceTechnicianNotAssignedToIncidentException(
-            MaintenanceTechnicianNotAssignedToIncidentException ex
+            @NonNull MaintenanceTechnicianNotAssignedToIncidentException ex
     ) {
         return ResponseEntity.status(HttpStatus.FORBIDDEN)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 cuando se intenta completar un preventivo sin registrar
-     * el trabajo realizado.
+     * Devuelve una respuesta HTTP 404 cuando no existe el usuario solicitado.
      *
-     * @param ex excepción que identifica la ausencia del informe de trabajo
-     * @return respuesta de error con estado HTTP 400
+     * @param ex excepción que identifica el usuario no encontrado
+     * @return respuesta de error con estado HTTP 404
      */
-    @ExceptionHandler(PreventiveWorkReportRequiredException.class)
-    public ResponseEntity<ApiErrorResponse> handlePreventiveWorkReportRequiredException(
-            PreventiveWorkReportRequiredException ex
+    @ExceptionHandler(UserNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleUserNotFoundException(
+            @NonNull UserNotFoundException ex
     ) {
-        return ResponseEntity.badRequest()
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
     /**
-     * Devuelve HTTP 400 si falta una actuación para la primera resolución o una posterior al rechazo.
+     * Devuelve una respuesta HTTP 404 cuando no existe la máquina solicitada.
      *
-     * @param ex excepción que identifica la actuación requerida para resolver la incidencia
-     * @return respuesta de error con estado HTTP 400
+     * @param ex excepción que identifica la máquina no encontrada
+     * @return respuesta de error con estado HTTP 404
      */
-    @ExceptionHandler(IncidentActionRequiredException.class)
-    public ResponseEntity<ApiErrorResponse> handleIncidentActionRequiredException(
-            IncidentActionRequiredException ex
+    @ExceptionHandler(MachineNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleMachineNotFoundException(
+            @NonNull MachineNotFoundException ex
     ) {
-        return ResponseEntity.status(HttpStatus.BAD_REQUEST)
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 404 cuando no existe el plan preventivo solicitado.
+     *
+     * @param ex excepción que identifica el plan preventivo no encontrado
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(PreventivePlanNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePreventivePlanNotFoundException(
+            @NonNull PreventivePlanNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 404 cuando no existe la asignación preventiva solicitada.
+     *
+     * @param ex excepción que identifica la asignación preventiva no encontrada
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(PreventivePlanAssignmentNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePreventivePlanAssignmentNotFoundException(
+            @NonNull PreventivePlanAssignmentNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 404 cuando no existe el preventivo solicitado.
+     *
+     * @param ex excepción que identifica el preventivo no encontrado
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(PreventiveNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handlePreventiveNotFoundException(
+            @NonNull PreventiveNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 404 cuando no existe la incidencia solicitada.
+     *
+     * @param ex excepción que identifica la incidencia no encontrada
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(IncidentNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentNotFoundException(
+            @NonNull IncidentNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    /**
+     * Devuelve una respuesta HTTP 404 cuando no se encuentra la actuación solicitada.
+     *
+     * @param ex excepción que identifica la actuación buscada
+     * @return respuesta de error con estado HTTP 404
+     */
+    @ExceptionHandler(IncidentActionNotFoundException.class)
+    public ResponseEntity<ApiErrorResponse> handleIncidentActionNotFoundException(
+            @NonNull IncidentActionNotFoundException ex
+    ) {
+        return ResponseEntity.status(HttpStatus.NOT_FOUND)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
 
@@ -318,7 +340,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InvalidPreventiveStatusTransitionException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidPreventiveStatusTransitionException(
-            InvalidPreventiveStatusTransitionException ex
+            @NonNull InvalidPreventiveStatusTransitionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -333,7 +355,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(InvalidIncidentStatusTransitionException.class)
     public ResponseEntity<ApiErrorResponse> handleInvalidIncidentStatusTransitionException(
-            InvalidIncidentStatusTransitionException ex
+            @NonNull InvalidIncidentStatusTransitionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -348,7 +370,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(AdministrativeAccountProtectionException.class)
     public ResponseEntity<ApiErrorResponse> handleAdministrativeAccountProtectionException(
-            AdministrativeAccountProtectionException ex
+            @NonNull AdministrativeAccountProtectionException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -363,7 +385,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(PreventivePlanInactiveException.class)
     public ResponseEntity<ApiErrorResponse> handlePreventivePlanInactiveException(
-            PreventivePlanInactiveException ex
+            @NonNull PreventivePlanInactiveException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -378,7 +400,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MachineNotActiveException.class)
     public ResponseEntity<ApiErrorResponse> handleMachineNotActiveException(
-            MachineNotActiveException ex
+            @NonNull MachineNotActiveException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -393,7 +415,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(PreventivePlanAssignmentAlreadyExistsException.class)
     public ResponseEntity<ApiErrorResponse> handlePreventivePlanAssignmentAlreadyExistsException(
-            PreventivePlanAssignmentAlreadyExistsException ex
+            @NonNull PreventivePlanAssignmentAlreadyExistsException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -407,7 +429,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(EmailAlreadyInUseException.class)
     public ResponseEntity<ApiErrorResponse> handleEmailAlreadyInUseException(
-            EmailAlreadyInUseException ex
+            @NonNull EmailAlreadyInUseException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -421,7 +443,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(AssetCodeAlreadyInUseException.class)
     public ResponseEntity<ApiErrorResponse> handleAssetCodeAlreadyInUseException(
-            AssetCodeAlreadyInUseException ex
+            @NonNull AssetCodeAlreadyInUseException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
@@ -435,11 +457,14 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(SerialNumberAlreadyInUseException.class)
     public ResponseEntity<ApiErrorResponse> handleSerialNumberAlreadyInUseException(
-            SerialNumberAlreadyInUseException ex
+            @NonNull SerialNumberAlreadyInUseException ex
     ) {
         return ResponseEntity.status(HttpStatus.CONFLICT)
                 .body(ApiErrorResponse.error(ex.getMessage()));
     }
+
+    // Errores de Spring MVC.
+    // TODO: Tratar NoHandlerFoundException y NoResourceFoundException como 404 con el formato de la API.
 
     /**
      * Devuelve una respuesta HTTP 400 con los errores de validación de un cuerpo de solicitud.
@@ -449,7 +474,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentNotValidException.class)
     public ResponseEntity<ApiErrorResponse> handleMethodArgumentNotValidException(
-            MethodArgumentNotValidException ex
+            @NonNull MethodArgumentNotValidException ex
     ) {
         Map<String, List<String>> errors = ex.getBindingResult()
                 .getFieldErrors()
@@ -470,24 +495,47 @@ public class GlobalExceptionHandler {
     }
 
     /**
-     * Devuelve una respuesta HTTP 400 con los errores de validación agrupados por parámetro
-     * del método del controlador.
+     * Devuelve una respuesta HTTP 400 con los errores de validación agrupados por campo del cuerpo
+     * o por nombre público del parámetro de la solicitud.
      *
      * @param ex excepción con los errores de los parámetros de ruta, de consulta o del cuerpo
-     *           de la solicitud, según la firma del método
-     * @return respuesta de error con estado HTTP 400 y mensajes agrupados por parámetro
+     *           de la solicitud, según la firma del metodo
+     * @return respuesta de error con estado HTTP 400 y mensajes agrupados por campo o parámetro
      */
     @ExceptionHandler(HandlerMethodValidationException.class)
     public ResponseEntity<ApiErrorResponse> handleHandlerMethodValidationException(
-            HandlerMethodValidationException ex
+            @NonNull HandlerMethodValidationException ex
     ) {
+        // TODO: Distinguir la validación del retorno (500) de la validación de la entrada (400).
         Map<String, List<String>> errors = new LinkedHashMap<>();
 
         ex.getParameterValidationResults().forEach(result -> {
-            String parameter = result.getMethodParameter().getParameterName();
+            if (result instanceof ParameterErrors parameterErrors) {
+                parameterErrors.getFieldErrors().forEach(error ->
+                        errors.computeIfAbsent(error.getField(), key -> new ArrayList<>())
+                                .add(error.getDefaultMessage())
+                );
+                return;
+            }
 
+            var methodParameter = result.getMethodParameter();
+            String parameter = methodParameter.getParameterName();
+            RequestParam requestParam = methodParameter.getParameterAnnotation(RequestParam.class);
+            PathVariable pathVariable = methodParameter.getParameterAnnotation(PathVariable.class);
+
+            if (requestParam != null && !requestParam.name().isBlank()) {
+                parameter = requestParam.name();
+            } else if (requestParam != null && !requestParam.value().isBlank()) {
+                parameter = requestParam.value();
+            } else if (pathVariable != null && !pathVariable.name().isBlank()) {
+                parameter = pathVariable.name();
+            } else if (pathVariable != null && !pathVariable.value().isBlank()) {
+                parameter = pathVariable.value();
+            }
+
+            String parameterName = parameter;
             result.getResolvableErrors().forEach(error ->
-                    errors.computeIfAbsent(parameter, key -> new ArrayList<>())
+                    errors.computeIfAbsent(parameterName, key -> new ArrayList<>())
                             .add(error.getDefaultMessage())
             );
         });
@@ -507,7 +555,7 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MissingServletRequestParameterException.class)
     public ResponseEntity<ApiErrorResponse> handleMissingServletRequestParameterException(
-            MissingServletRequestParameterException ex
+            @NonNull MissingServletRequestParameterException ex
     ) {
         return ResponseEntity.badRequest()
                 .body(ApiErrorResponse.validation(
@@ -527,12 +575,10 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(MethodArgumentTypeMismatchException.class)
     public ResponseEntity<ApiErrorResponse> handleMethodArgumentTypeMismatchException(
-            MethodArgumentTypeMismatchException ex
+            @NonNull MethodArgumentTypeMismatchException ex
     ) {
         return ResponseEntity.badRequest()
-                .body(ApiErrorResponse.error(
-                        "El parámetro '" + ex.getName() + "' tiene un formato inválido."
-                ));
+                .body(ApiErrorResponse.error("El parámetro '" + ex.getName() + "' tiene un formato inválido."));
     }
 
     /**
@@ -547,47 +593,24 @@ public class GlobalExceptionHandler {
             HttpMessageNotReadableException ex
     ) {
         return ResponseEntity.badRequest()
-                .body(ApiErrorResponse.error(
-                        "El cuerpo de la solicitud no tiene un formato válido."
-                ));
+                .body(ApiErrorResponse.error("El cuerpo de la solicitud no tiene un formato válido."));
     }
 
     /**
-     * Devuelve una respuesta HTTP 405 cuando la ruta no admite el método HTTP solicitado.
+     * Devuelve una respuesta HTTP 405 cuando la ruta no admite el metodo HTTP solicitado.
      *
-     * <p>Conserva la cabecera {@code Allow} con los métodos admitidos para el recurso.</p>
+     * <p>Conserva la cabecera {@code Allow} con los metodos admitidos para el recurso.</p>
      *
-     * @param ex excepción que identifica el método no admitido y sus métodos alternativos
+     * @param ex excepción que identifica el metodo no admitido y sus metodos alternativos
      * @return respuesta de error con estado HTTP 405 y cabecera {@code Allow}
      */
     @ExceptionHandler(HttpRequestMethodNotSupportedException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpRequestMethodNotSupportedException(
-            HttpRequestMethodNotSupportedException ex
+            @NonNull HttpRequestMethodNotSupportedException ex
     ) {
         return ResponseEntity.status(HttpStatus.METHOD_NOT_ALLOWED)
                 .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "El método HTTP solicitado no está permitido para este recurso."
-                ));
-    }
-
-    /**
-     * Devuelve una respuesta HTTP 415 cuando el tipo de contenido de la solicitud no es admitido.
-     *
-     * <p>Conserva las cabeceras que Spring proporciona sobre los tipos de contenido admitidos.</p>
-     *
-     * @param ex excepción que identifica el tipo de contenido no admitido
-     * @return respuesta de error con estado HTTP 415 y las cabeceras disponibles
-     */
-    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
-    public ResponseEntity<ApiErrorResponse> handleHttpMediaTypeNotSupportedException(
-            HttpMediaTypeNotSupportedException ex
-    ) {
-        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
-                .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "El tipo de contenido de la solicitud no está admitido."
-                ));
+                .body(ApiErrorResponse.error("El metodo HTTP solicitado no está permitido para este recurso."));
     }
 
     /**
@@ -600,38 +623,31 @@ public class GlobalExceptionHandler {
      */
     @ExceptionHandler(HttpMediaTypeNotAcceptableException.class)
     public ResponseEntity<ApiErrorResponse> handleHttpMediaTypeNotAcceptableException(
-            HttpMediaTypeNotAcceptableException ex
+            @NonNull HttpMediaTypeNotAcceptableException ex
     ) {
         return ResponseEntity.status(HttpStatus.NOT_ACCEPTABLE)
                 .headers(ex.getHeaders())
-                .body(ApiErrorResponse.error(
-                        "La aplicación no puede devolver una respuesta en el formato solicitado."
-                ));
+                .body(ApiErrorResponse.error("La aplicación no puede devolver una respuesta en el formato solicitado."));
     }
 
     /**
-     * Devuelve una respuesta HTTP 429 cuando sigue activo el bloqueo de inicio de sesión
-     * para la combinación de correo electrónico y dirección IP.
+     * Devuelve una respuesta HTTP 415 cuando el tipo de contenido de la solicitud no es admitido.
      *
-     * <p>Incluye la cabecera {@code Retry-After} con el tiempo restante hasta el desbloqueo,
-     * redondeado hacia arriba a segundos y con un mínimo de un segundo.</p>
+     * <p>Conserva las cabeceras que Spring proporciona sobre los tipos de contenido admitidos.</p>
      *
-     * @param ex excepción que identifica el bloqueo temporal y su instante de finalización
-     * @return respuesta de error con estado HTTP 429 y cabecera {@code Retry-After}
+     * @param ex excepción que identifica el tipo de contenido no admitido
+     * @return respuesta de error con estado HTTP 415 y las cabeceras disponibles
      */
-    @ExceptionHandler(LoginTemporarilyBlockedException.class)
-    public ResponseEntity<ApiErrorResponse> handleLoginTemporarilyBlockedException(
-            LoginTemporarilyBlockedException ex
+    @ExceptionHandler(HttpMediaTypeNotSupportedException.class)
+    public ResponseEntity<ApiErrorResponse> handleHttpMediaTypeNotSupportedException(
+            @NonNull HttpMediaTypeNotSupportedException ex
     ) {
-        long retryAfterSeconds = Math.max(
-                1,
-                (Duration.between(Instant.now(), ex.getBlockedUntil()).toMillis() + 999) / 1_000
-        );
-
-        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
-                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds))
-                .body(ApiErrorResponse.error(ex.getMessage()));
+        return ResponseEntity.status(HttpStatus.UNSUPPORTED_MEDIA_TYPE)
+                .headers(ex.getHeaders())
+                .body(ApiErrorResponse.error("El tipo de contenido de la solicitud no está admitido."));
     }
+
+    // Errores de autenticación.
 
     /**
      * Devuelve una respuesta HTTP 401 cuando se rechaza la autenticación durante el inicio de sesión.
@@ -646,9 +662,36 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiErrorResponse> handleAuthenticationException(
             AuthenticationException ex
     ) {
+        // TODO: Tratar InternalAuthenticationServiceException como 5xx y coordinarlo con AuthService.
         return ResponseEntity.status(HttpStatus.UNAUTHORIZED)
                 .body(ApiErrorResponse.error("Credenciales no válidas."));
     }
+
+    /**
+     * Devuelve una respuesta HTTP 429 cuando sigue activo el bloqueo de inicio de sesión
+     * para la combinación de correo electrónico y dirección IP.
+     *
+     * <p>Incluye la cabecera {@code Retry-After} con el tiempo restante hasta el desbloqueo,
+     * redondeado hacia arriba a segundos y con un mínimo de un segundo.</p>
+     *
+     * @param ex excepción que identifica el bloqueo temporal y su instante de finalización
+     * @return respuesta de error con estado HTTP 429 y cabecera {@code Retry-After}
+     */
+    @ExceptionHandler(LoginTemporarilyBlockedException.class)
+    public ResponseEntity<ApiErrorResponse> handleLoginTemporarilyBlockedException(
+            @NonNull LoginTemporarilyBlockedException ex
+    ) {
+        long retryAfterSeconds = Math.max(
+                1,
+                (Duration.between(Instant.now(), ex.getBlockedUntil()).toMillis() + 999) / 1_000
+        );
+
+        return ResponseEntity.status(HttpStatus.TOO_MANY_REQUESTS)
+                .header(HttpHeaders.RETRY_AFTER, Long.toString(retryAfterSeconds))
+                .body(ApiErrorResponse.error(ex.getMessage()));
+    }
+
+    // Errores no previstos.
 
     /**
      * Registra una excepción no prevista y devuelve una respuesta HTTP 500 sin detalles internos.

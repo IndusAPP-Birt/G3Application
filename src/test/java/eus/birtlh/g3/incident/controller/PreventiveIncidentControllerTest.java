@@ -10,9 +10,9 @@ import eus.birtlh.g3.incident.IncidentService;
 import eus.birtlh.g3.incident.IncidentSeverity;
 import eus.birtlh.g3.incident.dto.CreateIncidentRequest;
 import eus.birtlh.g3.incident.dto.IncidentResponse;
-import eus.birtlh.g3.preventive.exceptions.assignment.InspectorNotAssignedToPreventiveException;
-import eus.birtlh.g3.preventive.exceptions.execution.InvalidPreventiveStatusTransitionException;
-import eus.birtlh.g3.preventive.exceptions.execution.PreventiveNotFoundException;
+import eus.birtlh.g3.preventive.exception.assignment.InspectorNotAssignedToPreventiveException;
+import eus.birtlh.g3.preventive.exception.execution.InvalidPreventiveStatusTransitionException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveNotFoundException;
 import eus.birtlh.g3.user.Role;
 import eus.birtlh.g3.user.UserSecurityDetailsService;
 import eus.birtlh.g3.user.exception.UserNotFoundException;
@@ -224,10 +224,10 @@ class PreventiveIncidentControllerTest {
                         "El parámetro 'preventiveId' tiene un formato inválido.", null),
                 arguments("Descripción omitida", json(post(RUTA, PREVENTIVO), """
                         {"severity":"HIGH"}
-                        """), PARAMETROS_INVALIDOS, "request"),
+                        """), PARAMETROS_INVALIDOS, "description"),
                 arguments("Gravedad omitida", json(post(RUTA, PREVENTIVO), """
                         {"description":"La bomba pierde presión."}
-                        """), PARAMETROS_INVALIDOS, "request"),
+                        """), PARAMETROS_INVALIDOS, "severity"),
                 arguments("JSON inválido", json(post(RUTA, PREVENTIVO), "{"),
                         "El cuerpo de la solicitud no tiene un formato válido.", null)
         );

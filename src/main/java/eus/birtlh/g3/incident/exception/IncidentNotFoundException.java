@@ -1,7 +1,7 @@
 package eus.birtlh.g3.incident.exception;
 
 /**
- * Indica que no se ha encontrado la incidencia solicitada por ID o por código funcional.
+ * Indica que no se ha encontrado una incidencia con el ID solicitado.
  */
 public class IncidentNotFoundException extends RuntimeException {
 

@@ -465,8 +465,8 @@ class MachineControllerTest {
                         """, "name"),
                 cuerpoInvalido("Actualización sin estado", put(MACHINES + "/1"), """
                         {"name":"Bomba auxiliar"}
-                        """, "request"),
-                cuerpoInvalido("Corrección sin código", put(MACHINES + "/1/asset-code"), "{}", "request"),
+                        """, "status"),
+                cuerpoInvalido("Corrección sin código", put(MACHINES + "/1/asset-code"), "{}", "assetCode"),
                 errorDeServicio("Detalle de máquina inexistente", get(MACHINES + "/99"), 404, NO_EXISTE,
                         servicio -> when(servicio.getMachineById(99L)).thenThrow(new MachineNotFoundException(NO_EXISTE))),
                 errorDeServicio("Actualización de máquina inexistente", json(put(MACHINES + "/99"), """
@@ -505,7 +505,7 @@ class MachineControllerTest {
     }
 
     private static Arguments cuerpoInvalido(String caso, MockHttpServletRequestBuilder peticion, String cuerpo, String campo) {
-        String mensaje = campo.equals("request")
+        String mensaje = !campo.equals("name")
                 ? "La solicitud contiene parámetros inválidos."
                 : "La solicitud contiene datos inválidos.";
         return arguments(caso, json(peticion, cuerpo), (Consumer<MachineService>) servicio -> {}, 400, mensaje, campo);

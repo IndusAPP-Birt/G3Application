@@ -8,6 +8,8 @@ import eus.birtlh.g3.preventive.mapper.PreventiveMapper;
 import eus.birtlh.g3.user.mapper.UserMapper;
 import lombok.AccessLevel;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 import java.util.List;
 
@@ -20,11 +22,13 @@ public final class IncidentMapper {
     /**
      * Construye la respuesta de la incidencia con sus datos y usuarios vinculados.
      *
-     * @param incident incidencia con ID, estado y nivel de gravedad
+     * @param incident incidencia con ID, estado, nivel de gravedad, preventivo, inspector comunicador
+     *                 e inspector responsable
      * @return datos de la incidencia, con el técnico asignado si lo tiene
      * @throws IllegalArgumentException si la incidencia es nula o carece de ID, estado o gravedad
      */
-    public static IncidentResponse toResponse(Incident incident) {
+    @Contract("null -> fail")
+    public static @NonNull IncidentResponse toResponse(Incident incident) {
         if (incident == null) {
             throw new IllegalArgumentException("La incidencia es obligatoria.");
         }
@@ -59,13 +63,15 @@ public final class IncidentMapper {
     /**
      * Construye el detalle de la incidencia con las actuaciones en el orden recibido.
      *
-     * @param incident        incidencia con ID, estado y nivel de gravedad
+     * @param incident        incidencia con ID, estado, nivel de gravedad, preventivo, inspector comunicador
+     *                        e inspector responsable
      * @param incidentActions actuaciones de la incidencia en orden cronológico
      * @return detalle de la incidencia con su historial de actuaciones
      * @throws IllegalArgumentException si la incidencia es nula o carece de ID, estado o gravedad,
      *                                  si la lista es nula o si contiene una actuación nula o sin ID
      */
-    public static IncidentDetailResponse toDetailResponse(
+    @Contract("_, null -> fail")
+    public static @NonNull IncidentDetailResponse toDetailResponse(
             Incident incident,
             List<IncidentAction> incidentActions
     ) {

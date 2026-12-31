@@ -2,10 +2,23 @@ package eus.birtlh.g3.preventive;
 
 import eus.birtlh.g3.machine.Machine;
 import eus.birtlh.g3.machine.MachineStatus;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
+import jakarta.persistence.UniqueConstraint;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -17,7 +30,11 @@ import java.time.LocalDate;
 @Table(
         name = "preventive_plan_assignments",
         indexes = {
-                @Index(name = "preventive_plan_assignments_code_key", columnList = "preventive_plan_assignment_code", unique = true)
+                @Index(
+                        name = "preventive_plan_assignments_code_key",
+                        columnList = "preventive_plan_assignment_code",
+                        unique = true
+                )
         },
         uniqueConstraints = @UniqueConstraint(
                 name = "preventive_plan_assignments_plan_machine_key",
@@ -28,11 +45,19 @@ import java.time.LocalDate;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class PreventivePlanAssignment {
 
+    // TODO: Valorar control de concurrencia para evitar que una actualización del calendario
+    //  sobrescriba cambios realizados durante la generación de preventivos.
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "preventive_plan_assignment_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "preventive_plan_assignment_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String preventivePlanAssignmentCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
@@ -55,7 +80,11 @@ public class PreventivePlanAssignment {
     @Column(nullable = false)
     private boolean active = true;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -72,6 +101,7 @@ public class PreventivePlanAssignment {
      * @param noticeDays                   días de antelación para generar el mantenimiento preventivo
      * @param nextDueDate                  próximo vencimiento previsto
      */
+    @Contract(pure = true)
     PreventivePlanAssignment(
             String preventivePlanAssignmentCode,
             PreventivePlan preventivePlan,
@@ -86,24 +116,6 @@ public class PreventivePlanAssignment {
         this.intervalDays = intervalDays;
         this.noticeDays = noticeDays;
         this.nextDueDate = nextDueDate;
-    }
-
-    /**
-     * Establece las fechas de creación y de última actualización antes de persistir la
-     * asignación.
-     */
-    @PrePersist
-    private void onPersist() {
-        createdAt = Instant.now();
-        updatedAt = createdAt;
-    }
-
-    /**
-     * Actualiza la fecha de última modificación antes de actualizar la asignación persistida.
-     */
-    @PreUpdate
-    private void onUpdate() {
-        updatedAt = Instant.now();
     }
 
     /**
@@ -125,7 +137,7 @@ public class PreventivePlanAssignment {
     }
 
     /**
-     * Reprograma de forma explícita la próximo vencimiento previsto.
+     * Reprograma de forma explícita el próximo vencimiento previsto.
      *
      * @param nextDueDate nueva fecha ya validada para el próximo mantenimiento preventivo
      */
@@ -153,6 +165,7 @@ public class PreventivePlanAssignment {
 
     /**
      * Calcula el primer día elegible restando los días de aviso al próximo vencimiento.
+     * La generación también depende del estado de la asignación, el plan y la máquina.
      *
      * @return primera fecha en que puede generarse el preventivo si la asignación, el plan y la máquina lo permiten
      */
@@ -172,5 +185,23 @@ public class PreventivePlanAssignment {
      */
     void deactivate() {
         this.active = false;
+    }
+
+    /**
+     * Establece las fechas de creación y de última actualización antes de persistir la
+     * asignación.
+     */
+    @PrePersist
+    private void onPersist() {
+        createdAt = Instant.now();
+        updatedAt = createdAt;
+    }
+
+    /**
+     * Actualiza la fecha de última modificación antes de actualizar la asignación persistida.
+     */
+    @PreUpdate
+    private void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

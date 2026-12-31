@@ -1,11 +1,25 @@
 package eus.birtlh.g3.preventive;
 
-import eus.birtlh.g3.preventive.exceptions.execution.PreventiveWorkReportRequiredException;
+import eus.birtlh.g3.preventive.exception.execution.PreventiveWorkReportRequiredException;
 import eus.birtlh.g3.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.PreUpdate;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jspecify.annotations.NonNull;
 
 import java.time.Instant;
 import java.time.LocalDate;
@@ -27,7 +41,9 @@ import java.time.LocalDate;
                         columnList = "assigned_by_administrator_id"
                 ),
                 @Index(
-                        name = "preventive_code_key", columnList = "preventive_code", unique = true
+                        name = "preventive_code_key",
+                        columnList = "preventive_code",
+                        unique = true
                 )
         }
 )
@@ -35,21 +51,37 @@ import java.time.LocalDate;
 @NoArgsConstructor(access = AccessLevel.PROTECTED)
 public class Preventive {
 
+    // TODO: Valorar añadir @Version para detectar actualizaciones concurrentes del mismo preventivo.
+
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "preventive_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "preventive_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String preventiveCode;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "preventive_plan_assignment_id", nullable = false, updatable = false)
     private PreventivePlanAssignment preventivePlanAssignment;
 
-    @Column(name = "plan_name", nullable = false, length = PreventiveValidationConstraints.MAX_NAME_LENGTH, updatable = false)
+    @Column(
+            name = "plan_name",
+            nullable = false,
+            length = PreventiveValidationConstraints.MAX_NAME_LENGTH,
+            updatable = false
+    )
     private String planName;
 
-    @Column(name = "plan_description", length = PreventiveValidationConstraints.MAX_DESCRIPTION_LENGTH, updatable = false)
+    @Column(
+            name = "plan_description",
+            length = PreventiveValidationConstraints.MAX_DESCRIPTION_LENGTH,
+            updatable = false
+    )
     private String planDescription;
 
     @Column(name = "due_date", nullable = false, updatable = false)
@@ -79,7 +111,11 @@ public class Preventive {
     @Column(name = "completed_at")
     private Instant completedAt;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     @Column(name = "updated_at", nullable = false)
@@ -97,31 +133,14 @@ public class Preventive {
      */
     Preventive(
             String preventiveCode,
-            PreventivePlanAssignment preventivePlanAssignment,
-            LocalDate dueDate) {
+            @NonNull PreventivePlanAssignment preventivePlanAssignment,
+            LocalDate dueDate
+    ) {
         this.preventiveCode = preventiveCode;
         this.preventivePlanAssignment = preventivePlanAssignment;
         this.planName = preventivePlanAssignment.getPreventivePlan().getName();
         this.planDescription = preventivePlanAssignment.getPreventivePlan().getDescription();
         this.dueDate = dueDate;
-    }
-
-    /**
-     * Establece las fechas de creación y de última actualización antes de persistir el
-     * preventivo.
-     */
-    @PrePersist
-    private void onPersist() {
-        createdAt = Instant.now();
-        updatedAt = createdAt;
-    }
-
-    /**
-     * Actualiza la fecha de última modificación antes de actualizar el preventivo persistido.
-     */
-    @PreUpdate
-    private void onUpdate() {
-        updatedAt = Instant.now();
     }
 
     /**
@@ -170,7 +189,7 @@ public class Preventive {
     /**
      * Marca el preventivo como completado y registra la fecha de finalización.
      *
-     * @throws PreventiveWorkReportRequiredException si no se ha registrado el trabajo realizado
+     * @throws PreventiveWorkReportRequiredException si el trabajo realizado es nulo o está en blanco
      */
     void complete() {
         if (workPerformed == null || workPerformed.isBlank()) {
@@ -181,5 +200,23 @@ public class Preventive {
 
         completedAt = Instant.now();
         status = PreventiveStatus.COMPLETED;
+    }
+
+    /**
+     * Establece las fechas de creación y de última actualización antes de persistir el
+     * preventivo.
+     */
+    @PrePersist
+    private void onPersist() {
+        createdAt = Instant.now();
+        updatedAt = createdAt;
+    }
+
+    /**
+     * Actualiza la fecha de última modificación antes de actualizar el preventivo persistido.
+     */
+    @PreUpdate
+    private void onUpdate() {
+        updatedAt = Instant.now();
     }
 }

@@ -1,6 +1,7 @@
 package eus.birtlh.g3.notification.email;
 
 import lombok.RequiredArgsConstructor;
+import org.jspecify.annotations.NonNull;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.mail.SimpleMailMessage;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -27,7 +28,7 @@ public class SmtpEmailNotificationService implements EmailNotificationService {
      * @throws org.springframework.mail.MailException si falla el envío del correo
      */
     @Override
-    public void sendEmail(EmailNotification emailNotification) {
+    public void sendEmail(@NonNull EmailNotification emailNotification) {
         SimpleMailMessage message = new SimpleMailMessage();
         message.setFrom(sender);
         message.setTo(emailNotification.recipient());

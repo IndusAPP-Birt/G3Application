@@ -10,6 +10,7 @@ import eus.birtlh.g3.user.User;
 import eus.birtlh.g3.user.repository.UserRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.jspecify.annotations.NonNull;
 import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.MailException;
 import org.springframework.stereotype.Component;
@@ -36,6 +37,7 @@ public class PreventiveAssignedNotificationListener {
             loadTemplate("notifications/email/preventive-assigned.txt");
     private static final String TELEGRAM_BODY_TEMPLATE =
             loadTemplate("notifications/telegram/preventive-assigned.txt");
+
     private final PreventiveRepository preventiveRepository;
     private final UserRepository userRepository;
     private final EmailNotificationService emailNotificationService;
@@ -51,7 +53,7 @@ public class PreventiveAssignedNotificationListener {
      * @param event ID del preventivo, ID del inspector asignado y tipo de asignación
      */
     @TransactionalEventListener(phase = TransactionPhase.AFTER_COMMIT)
-    public void handle(PreventiveAssignedEvent event) {
+    public void handle(@NonNull PreventiveAssignedEvent event) {
         Preventive preventive = preventiveRepository
                 .findForAssignmentNotificationById(event.preventiveId())
                 .orElse(null);
@@ -122,7 +124,7 @@ public class PreventiveAssignedNotificationListener {
      * Envía el correo al inspector asignado y registra el error si falla el envío.
      *
      * @param notification correo que se envía al inspector asignado
-     * @param event datos de la asignación para el registro de errores
+     * @param event        datos de la asignación para el registro de errores
      */
     private void sendEmail(EmailNotification notification, PreventiveAssignedEvent event) {
         try {
@@ -141,7 +143,7 @@ public class PreventiveAssignedNotificationListener {
      * Envía el aviso al chat central y registra el error si falla el envío.
      *
      * @param message texto del aviso de Telegram
-     * @param event datos de la asignación para el registro de errores
+     * @param event   datos de la asignación para el registro de errores
      */
     private void sendTelegram(String message, PreventiveAssignedEvent event) {
         try {
@@ -163,7 +165,7 @@ public class PreventiveAssignedNotificationListener {
      * @return contenido de la plantilla
      * @throws UncheckedIOException si no se puede leer la plantilla
      */
-    private static String loadTemplate(String path) {
+    private static @NonNull String loadTemplate(String path) {
         var resource = new ClassPathResource(path);
 
         try {

@@ -6,32 +6,32 @@ SELECT today,
        CAST(DATEADD('DAY', -450, today) AS TIMESTAMP WITH TIME ZONE) AS registered_at
 FROM (SELECT CAST(CURRENT_TIMESTAMP AT TIME ZONE 'Europe/Madrid' AS DATE) AS today);
 
--- Se conservan las cinco cuentas iniciales. Las nuevas usan la misma contraseña de demostración.
-INSERT INTO users (user_code, name, last_name, email, password_hash, role, enabled, created_at, updated_at)
-SELECT user_code, name, last_name, email, password_hash, role, enabled, registered_at, registered_at
-FROM (VALUES
-    ('USR4263808', 'Ane', 'García', 'ane.garcia@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_ADMINISTRATOR', TRUE),
-    ('USR4583081', 'Alexander', 'San Jose', 'alsanjose@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE),
-    ('USR7040402', 'Koldobika Gorka', 'Marzana', 'kmarzana@ikaslea.birt.eus', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_INSPECTOR', TRUE),
-    ('USR0484148', 'Unai', 'Fernández', 'unai.fernandez@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE),
-    ('USR8103308', 'Maialen', 'Sanz', 'maialen.sanz@example.com', '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK', 'ROLE_MAINTENANCE_TECHNICIAN', TRUE)
-) AS existing_users(user_code, name, last_name, email, password_hash, role, enabled)
-CROSS JOIN seed_clock;
+-- Cuentas de desarrollo en orden de alta. Todas usan la contraseña local de demostración.
+CREATE LOCAL TEMPORARY TABLE seed_users (
+    display_order INTEGER, user_code VARCHAR(10), name VARCHAR(100), last_name VARCHAR(100),
+    email VARCHAR(254), role VARCHAR(255)
+);
+INSERT INTO seed_users VALUES
+    (1, 'USR4263808', 'Ane', 'García', 'ane.garcia@example.com', 'ROLE_ADMINISTRATOR'),
+    (2, 'USR0001013', 'Luis Arnaldo', 'Palma Toledo', 'lpalma@ikaslea.birt.eus', 'ROLE_ADMINISTRATOR'),
+    (3, 'USR7040402', 'Koldobika Gorka', 'Marzana', 'kmarzana@ikaslea.birt.eus', 'ROLE_INSPECTOR'),
+    (4, 'USR0001006', 'Leire', 'Etxeberria', 'leire.etxeberria@example.com', 'ROLE_INSPECTOR'),
+    (5, 'USR0001012', 'Jesus Angel', 'Ruiz Gonzalez', 'jesuruiz@ikaslea.birt.eus', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (6, 'USR4583081', 'Alexander', 'San Jose', 'alsanjose@ikaslea.birt.eus', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (7, 'USR0484148', 'Unai', 'Fernández', 'unai.fernandez@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (8, 'USR8103308', 'Maialen', 'Sanz', 'maialen.sanz@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (9, 'USR0001007', 'Iker', 'Lasa', 'iker.lasa@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (10, 'USR0001008', 'Nerea', 'Aguirre', 'nerea.aguirre@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (11, 'USR0001009', 'Jon', 'Urrutia', 'jon.urrutia@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (12, 'USR0001010', 'Ainhoa', 'Ruiz', 'ainhoa.ruiz@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
+    (13, 'USR0001011', 'Mikel', 'Arrieta', 'mikel.arrieta@example.com', 'ROLE_MAINTENANCE_TECHNICIAN');
 
 INSERT INTO users (user_code, name, last_name, email, password_hash, role, enabled, created_at, updated_at)
-SELECT sample.user_code, sample.name, sample.last_name, sample.email, administrator.password_hash,
-       sample.role, TRUE, seed_clock.registered_at, seed_clock.registered_at
-FROM (VALUES
-    ('USR0001006', 'Leire', 'Etxeberria', 'leire.etxeberria@example.com', 'ROLE_INSPECTOR'),
-    ('USR0001007', 'Iker', 'Lasa', 'iker.lasa@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
-    ('USR0001008', 'Nerea', 'Aguirre', 'nerea.aguirre@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
-    ('USR0001009', 'Jon', 'Urrutia', 'jon.urrutia@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
-    ('USR0001010', 'Ainhoa', 'Ruiz', 'ainhoa.ruiz@example.com', 'ROLE_MAINTENANCE_TECHNICIAN'),
-    ('USR0001011', 'Mikel', 'Arrieta', 'mikel.arrieta@example.com', 'ROLE_MAINTENANCE_TECHNICIAN')
-) AS sample(user_code, name, last_name, email, role)
+SELECT roster.user_code, roster.name, roster.last_name, roster.email, '$2a$10$r2Ns2KtAA9IfDmuMkXT4fuE4BLUHAhJVjhC2xju4gxH3sKMDdu6yK',
+       roster.role, TRUE, seed_clock.registered_at, seed_clock.registered_at
+FROM seed_users roster
 CROSS JOIN seed_clock
-JOIN users administrator ON administrator.user_code = 'USR4263808'
-ORDER BY sample.user_code;
+ORDER BY roster.display_order;
 
 -- El centro de trabajo se representa en la ubicación de cada máquina.
 CREATE LOCAL TEMPORARY TABLE seed_centers (
@@ -235,9 +235,12 @@ SELECT history_no, schedule_no, cycle_no, asset_no, work_report, variation, due_
 FROM completion;
 
 CREATE LOCAL TEMPORARY TABLE seed_workers AS
-SELECT id, role, ROW_NUMBER() OVER (PARTITION BY role ORDER BY id) - 1 AS worker_no
-FROM users
-WHERE enabled;
+SELECT u.id, u.role,
+       ROW_NUMBER() OVER (PARTITION BY u.role ORDER BY roster.display_order) - 1 AS worker_no,
+       COUNT(*) OVER (PARTITION BY u.role) AS worker_count
+FROM seed_users roster
+JOIN users u ON u.email = roster.email
+WHERE u.enabled;
 
 INSERT INTO preventives (preventive_code, preventive_plan_assignment_id, plan_name, plan_description, due_date,
                          assigned_by_administrator_id, assigned_inspector_id, status, work_performed,
@@ -259,8 +262,9 @@ JOIN preventive_plan_assignments assignment
     ON assignment.preventive_plan_assignment_code = 'PPA' || LPAD(CAST(history.schedule_no AS VARCHAR), 7, '0')
 JOIN preventive_plans plan ON plan.id = assignment.preventive_plan_id
 JOIN seed_workers administrator ON administrator.role = 'ROLE_ADMINISTRATOR'
+    AND administrator.worker_no = MOD(history.asset_no + history.cycle_no, administrator.worker_count)
 JOIN seed_workers inspector ON inspector.role = 'ROLE_INSPECTOR'
-    AND inspector.worker_no = MOD(history.asset_no + history.cycle_no, 3)
+    AND inspector.worker_no = MOD(history.asset_no + history.cycle_no, inspector.worker_count)
 ORDER BY history.created_at, history.history_no;
 
 -- Los hallazgos se comunican durante la ejecución. Se reservan casos recientes en cada fase para las pruebas.
@@ -274,7 +278,7 @@ WITH candidates AS (
     JOIN seed_assets asset ON asset.asset_no = history.asset_no
     JOIN preventives preventive ON preventive.preventive_code = 'PRV' || LPAD(CAST(history.history_no AS VARCHAR), 7, '0')
     JOIN seed_workers technician ON technician.role = 'ROLE_MAINTENANCE_TECHNICIAN'
-        AND technician.worker_no = MOD(history.asset_no + history.cycle_no * 3, 7)
+        AND technician.worker_no = MOD(history.asset_no + history.cycle_no * 3, technician.worker_count)
     CROSS JOIN seed_clock
     WHERE history.started_at IS NOT NULL
 ), queued AS (
@@ -424,4 +428,5 @@ DROP TABLE seed_plans;
 DROP TABLE seed_assets;
 DROP TABLE seed_equipment;
 DROP TABLE seed_centers;
+DROP TABLE seed_users;
 DROP TABLE seed_clock;

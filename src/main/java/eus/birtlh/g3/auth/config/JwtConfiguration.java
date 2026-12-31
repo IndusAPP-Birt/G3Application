@@ -1,11 +1,16 @@
 package eus.birtlh.g3.auth.config;
 
 import com.nimbusds.jose.jwk.source.ImmutableSecret;
+import org.jspecify.annotations.NonNull;
 import org.springframework.boot.context.properties.EnableConfigurationProperties;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.security.oauth2.jose.jws.MacAlgorithm;
-import org.springframework.security.oauth2.jwt.*;
+import org.springframework.security.oauth2.jwt.JwtDecoder;
+import org.springframework.security.oauth2.jwt.JwtEncoder;
+import org.springframework.security.oauth2.jwt.JwtValidators;
+import org.springframework.security.oauth2.jwt.NimbusJwtDecoder;
+import org.springframework.security.oauth2.jwt.NimbusJwtEncoder;
 
 import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
@@ -32,7 +37,7 @@ public class JwtConfiguration {
      * @throws IllegalStateException    si la clave decodificada tiene menos de 32 bytes
      */
     @Bean
-    public SecretKey jwtSigningKey(JwtProperties properties) {
+    public SecretKey jwtSigningKey(@NonNull JwtProperties properties) {
         byte[] keyBytes = Base64.getDecoder().decode(properties.signingKey());
 
         if (keyBytes.length < HS256_MINIMUM_KEY_LENGTH_BYTES) {
@@ -45,16 +50,16 @@ public class JwtConfiguration {
     }
 
     /**
-     * Crea el codificador encargado de firmar nuevos JWT con HS256.
+     * Crea el codificador que firma los JWT con la clave simétrica suministrada.
+     * El algoritmo HS256 se selecciona al construir la cabecera en
+     * {@link eus.birtlh.g3.auth.service.JwtService}.
      *
      * @param jwtSigningKey clave simétrica de firma
      * @return codificador JWT
      */
     @Bean
     public JwtEncoder jwtEncoder(SecretKey jwtSigningKey) {
-        return new NimbusJwtEncoder(
-                new ImmutableSecret<>(jwtSigningKey)
-        );
+        return new NimbusJwtEncoder(new ImmutableSecret<>(jwtSigningKey));
     }
 
     /**
@@ -67,15 +72,13 @@ public class JwtConfiguration {
     @Bean
     public JwtDecoder jwtDecoder(
             SecretKey jwtSigningKey,
-            JwtProperties properties
+            @NonNull JwtProperties properties
     ) {
         NimbusJwtDecoder decoder = NimbusJwtDecoder.withSecretKey(jwtSigningKey)
                 .macAlgorithm(MacAlgorithm.HS256)
                 .build();
 
-        decoder.setJwtValidator(
-                JwtValidators.createDefaultWithIssuer(properties.issuer())
-        );
+        decoder.setJwtValidator(JwtValidators.createDefaultWithIssuer(properties.issuer()));
 
         return decoder;
     }

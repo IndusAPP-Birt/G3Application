@@ -1,10 +1,24 @@
 package eus.birtlh.g3.incident;
 
 import eus.birtlh.g3.user.User;
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.FetchType;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.Index;
+import jakarta.persistence.JoinColumn;
+import jakarta.persistence.ManyToOne;
+import jakarta.persistence.PrePersist;
+import jakarta.persistence.Table;
 import lombok.AccessLevel;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
+import org.jetbrains.annotations.Contract;
+import org.jspecify.annotations.NonNull;
 
 import java.time.Instant;
 
@@ -20,7 +34,9 @@ import java.time.Instant;
                         columnList = "incident_id, created_at"
                 ),
                 @Index(
-                        name = "incident_actions_code_key", columnList = "incident_action_code", unique = true
+                        name = "incident_actions_code_key",
+                        columnList = "incident_action_code",
+                        unique = true
                 )
         }
 )
@@ -32,17 +48,28 @@ public class IncidentAction {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(name = "incident_action_code", nullable = false, updatable = false, length = 10)
+    @Column(
+            name = "incident_action_code",
+            nullable = false,
+            updatable = false,
+            length = 10
+    )
     private String incidentActionCode;
 
     @Enumerated(EnumType.STRING)
-    @Column(name = "action_type", nullable = false, updatable = false)
+    @Column(
+            name = "action_type",
+            nullable = false,
+            updatable = false
+    )
     private IncidentActionType type = IncidentActionType.WORK_PERFORMED;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "incident_id", nullable = false, updatable = false)
     private Incident incident;
 
+    // TODO: Valorar renombrar workPerformed a description, ya que también guarda el motivo del rechazo.
+    //  Conservar el nombre de la columna y el campo workPerformed en la respuesta de la API.
     @Column(nullable = false, length = 2_000)
     private String workPerformed;
 
@@ -50,7 +77,11 @@ public class IncidentAction {
     @JoinColumn(name = "recorded_by_id", nullable = false, updatable = false)
     private User recordedBy;
 
-    @Column(name = "created_at", nullable = false, updatable = false)
+    @Column(
+            name = "created_at",
+            nullable = false,
+            updatable = false
+    )
     private Instant createdAt;
 
     /**
@@ -61,6 +92,7 @@ public class IncidentAction {
      * @param workPerformed         trabajo realizado por el técnico
      * @param recordedBy            técnico que registra la actuación
      */
+    @Contract(pure = true)
     IncidentAction(
             String incidentActionCode,
             Incident incident,
@@ -83,21 +115,27 @@ public class IncidentAction {
      * @param rejectedAt         instante en que se rechazó la resolución
      * @return entrada de historial con el motivo, el autor y el instante del rechazo
      */
-    static IncidentAction resolutionRejected(
+    static @NonNull IncidentAction resolutionRejected(
             String incidentActionCode,
             Incident incident,
             String reason,
             User inspector,
             Instant rejectedAt
     ) {
-        IncidentAction action = new IncidentAction(incidentActionCode, incident, reason, inspector);
+        IncidentAction action = new IncidentAction(
+                incidentActionCode,
+                incident,
+                reason,
+                inspector
+        );
         action.type = IncidentActionType.RESOLUTION_REJECTED;
         action.createdAt = rejectedAt;
         return action;
     }
 
     /**
-     * Registra el instante de creación si la entrada todavía carece de fecha.
+     * Asigna el instante de creación al guardar una entrada {@code ACT} y conserva
+     * la fecha del rechazo ya registrada en una entrada {@code REJ}.
      */
     @PrePersist
     private void onPersist() {

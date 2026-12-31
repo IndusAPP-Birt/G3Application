@@ -13,11 +13,14 @@ import java.time.LocalDate;
  * @param preventivePlanId ID de la plantilla preventiva que se asigna
  * @param machineId        ID de la máquina a la que se aplica la plantilla
  * @param intervalDays     número de días entre vencimientos consecutivos
- * @param noticeDays       días de antelación con respecto al vencimiento a partir de los que puede generarse el preventivo
- * @param nextDueDate      próximo vencimiento previsto
+ * @param noticeDays       días de antelación con respecto al vencimiento
+ *                         a partir de los que puede generarse el preventivo. Con {@code 0},
+ *                         puede generarse desde el día del vencimiento
+ * @param nextDueDate      fecha del primer vencimiento previsto
  */
 @Schema(
-        description = "Datos para crear una asignación activa de un plan a una máquina. El plan debe estar activo y la máquina en estado ACTIVE."
+        description = "Datos para crear una asignación activa de un plan a una máquina. "
+                + "El plan debe estar activo y la máquina en estado ACTIVE."
 )
 public record CreatePreventivePlanAssignmentRequest(
         @Schema(

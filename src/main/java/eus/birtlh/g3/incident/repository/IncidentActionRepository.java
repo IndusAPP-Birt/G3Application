@@ -17,42 +17,31 @@ import java.util.Optional;
  */
 public interface IncidentActionRepository extends JpaRepository<IncidentAction, Long> {
 
-    /**
-     * Comprueba si la incidencia tiene una entrada del tipo indicado.
-     *
-     * @param incidentId ID de la incidencia
-     * @param type       tipo de entrada buscado
-     * @return {@code true} si existe una entrada de ese tipo en la incidencia
-     */
-    boolean existsByIncidentIdAndType(Long incidentId, IncidentActionType type);
+    // TODO: Valorar la carga de recordedBy junto con las entradas en las búsquedas paginadas
+    //  y en la consulta del historial para evitar consultas adicionales por cada autor distinto.
 
     /**
-     * Comprueba si la incidencia tiene una entrada del tipo indicado posterior a un instante.
+     * Obtiene el historial de trabajo y rechazos de una incidencia en orden cronológico ascendente.
      *
-     * @param incidentId ID de la incidencia
-     * @param type       tipo de entrada buscado
-     * @param after      instante que la fecha de la entrada debe superar
-     * @return {@code true} si existe una entrada que cumple los criterios
+     * @param incidentId ID de la incidencia consultada
+     * @return entradas de la incidencia, de la más antigua a la más reciente
      */
-    boolean existsByIncidentIdAndTypeAndCreatedAtAfter(
-            Long incidentId,
-            IncidentActionType type,
-            Instant after
-    );
+    List<IncidentAction> findByIncidentIdOrderByCreatedAtAsc(Long incidentId);
 
     /**
-     * Comprueba si una actuación ya utiliza el código funcional indicado.
+     * Busca una actuación dentro de la incidencia indicada.
      *
-     * @param incidentActionCode código funcional candidato
-     * @return {@code true} si existe una actuación con ese código
+     * @param id         ID de la actuación
+     * @param incidentId ID de la incidencia a la que debe pertenecer
+     * @return actuación encontrada o un {@link Optional} vacío si no existe esa combinación
      */
-    boolean existsByIncidentActionCode(String incidentActionCode);
+    Optional<IncidentAction> findByIdAndIncidentId(Long id, Long incidentId);
 
     /**
-     * Busca actuaciones y rechazos de cualquier incidencia cuyo código funcional contiene el
-     * texto indicado, sin distinguir entre mayúsculas y minúsculas.
+     * Busca actuaciones y rechazos de cualquier incidencia por el código funcional de la entrada
+     * (ACT o REJ), mediante coincidencia parcial sin distinguir entre mayúsculas y minúsculas.
      *
-     * @param code     texto de búsqueda del código funcional
+     * @param code     fragmento del código funcional de la entrada
      * @param pageable paginación y orden de la consulta
      * @return página de coincidencias
      */
@@ -67,16 +56,15 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
      * @param pageable    paginación y orden de la consulta
      * @return página de coincidencias accesibles para el inspector
      */
-    @Query("""
-            select incidentAction
-            from IncidentAction incidentAction
-            join incidentAction.incident incident
-            where (
-                incident.reportedByInspector.id = :inspectorId
-                or incident.responsibleInspector.id = :inspectorId
-            )
-            and locate(lower(:code), lower(incidentAction.incidentActionCode)) > 0
-            """)
+    @Query("\n"
+            + "select incidentAction\n"
+            + "from IncidentAction incidentAction\n"
+            + "join incidentAction.incident incident\n"
+            + "where (\n"
+            + "    incident.reportedByInspector.id = :inspectorId\n"
+            + "    or incident.responsibleInspector.id = :inspectorId\n"
+            + ")\n"
+            + "and locate(lower(:code), lower(incidentAction.incidentActionCode)) > 0\n")
     Page<IncidentAction> findVisibleToInspectorByCode(
             @Param("inspectorId") Long inspectorId,
             @Param("code") String code,
@@ -99,19 +87,33 @@ public interface IncidentActionRepository extends JpaRepository<IncidentAction, 
     );
 
     /**
-     * Busca una actuación dentro de la incidencia indicada.
+     * Comprueba si una actuación ya utiliza el código funcional indicado.
      *
-     * @param id         ID de la actuación
-     * @param incidentId ID de la incidencia a la que debe pertenecer
-     * @return actuación encontrada o un {@link Optional} vacío si no existe esa combinación
+     * @param incidentActionCode código funcional candidato
+     * @return {@code true} si existe una actuación con ese código
      */
-    Optional<IncidentAction> findByIdAndIncidentId(Long id, Long incidentId);
+    boolean existsByIncidentActionCode(String incidentActionCode);
 
     /**
-     * Obtiene el historial de trabajo y rechazos de una incidencia en orden cronológico ascendente.
+     * Comprueba si la incidencia tiene una entrada del tipo indicado.
      *
-     * @param incidentId ID de la incidencia consultada
-     * @return entradas de la incidencia, de la más antigua a la más reciente
+     * @param incidentId ID de la incidencia
+     * @param type       tipo de entrada buscado
+     * @return {@code true} si existe una entrada de ese tipo en la incidencia
      */
-    List<IncidentAction> findByIncidentIdOrderByCreatedAtAsc(Long incidentId);
+    boolean existsByIncidentIdAndType(Long incidentId, IncidentActionType type);
+
+    /**
+     * Comprueba si la incidencia tiene una entrada del tipo indicado posterior a un instante.
+     *
+     * @param incidentId ID de la incidencia
+     * @param type       tipo de entrada buscado
+     * @param after      instante que la fecha de la entrada debe superar
+     * @return {@code true} si existe una entrada que cumple los criterios
+     */
+    boolean existsByIncidentIdAndTypeAndCreatedAtAfter(
+            Long incidentId,
+            IncidentActionType type,
+            Instant after
+    );
 }

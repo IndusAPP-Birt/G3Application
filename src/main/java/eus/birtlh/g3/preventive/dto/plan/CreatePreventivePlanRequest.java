@@ -2,7 +2,8 @@ package eus.birtlh.g3.preventive.dto.plan;
 
 import eus.birtlh.g3.preventive.PreventiveValidationConstraints;
 import io.swagger.v3.oas.annotations.media.Schema;
-import jakarta.validation.constraints.*;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.Size;
 
 /**
  * Datos para crear un plan preventivo activo.
@@ -40,6 +41,7 @@ public record CreatePreventivePlanRequest(
         )
         String description
 ) {
+
     /**
      * Recorta los espacios iniciales y finales del nombre y de la descripción antes de validarlos.
      */

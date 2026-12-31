@@ -15,6 +15,9 @@ import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.oauth2.jwt.JwtEncodingException;
 import org.springframework.stereotype.Service;
 
+import java.time.Instant;
+import java.util.Optional;
+
 /**
  * Coordina la autenticación y la protección del inicio de sesión.
  */
@@ -28,29 +31,34 @@ public class AuthService {
     private final LoginProtectionService loginProtectionService;
 
     /**
-     * Inicia sesión con credenciales válidas para una combinación de correo electrónico y dirección IP sin bloqueo vigente.
+     * Inicia sesión con credenciales válidas para una combinación de correo electrónico y dirección IP sin bloqueo
+     * vigente.
      *
      * <p>Registra los rechazos de autenticación y limpia el recuento después de emitir el token.</p>
      *
-     * @param request  correo electrónico normalizado y contraseña introducida por el usuario
+     * @param loginRequest  correo electrónico normalizado y contraseña introducida por el usuario
      * @param clientIp dirección IP del cliente
      * @return token de acceso JWT, su tipo y su validez en segundos
      * @throws LoginTemporarilyBlockedException si la combinación de correo electrónico e IP está bloqueada
      * @throws AuthenticationException          si las credenciales no son válidas o el usuario está
      *                                          deshabilitado
+     * @throws IllegalStateException            si el gestor de autenticación devuelve un principal distinto de
+     *                                          UserPrincipal
      * @throws JwtEncodingException             si no es posible generar el token para una autenticación válida
      */
-    public AuthResponse login(@NonNull LoginRequest request, String clientIp) {
-        loginProtectionService.blockedUntil(request.email(), clientIp)
-                .ifPresent(blockedUntil -> {
-                    throw new LoginTemporarilyBlockedException(blockedUntil);
-                });
+    public AuthResponse login(@NonNull LoginRequest loginRequest, String clientIp) {
+        Optional<Instant> blockedUntil = loginProtectionService.blockedUntil(loginRequest.email(), clientIp);
 
+        if (blockedUntil.isPresent()) {
+            throw new LoginTemporarilyBlockedException(blockedUntil.get());
+        }
+
+        // TODO: Acotar el try/catch a la llamada a authenticationManager.authenticate(...).
         try {
             Authentication authentication = authenticationManager.authenticate(
                     UsernamePasswordAuthenticationToken.unauthenticated(
-                            request.email(),
-                            request.password()
+                            loginRequest.email(),
+                            loginRequest.password()
                     )
             );
 
@@ -60,17 +68,19 @@ public class AuthService {
 
             String accessToken = jwtService.generateAccessToken(principal);
 
-            AuthResponse response = new AuthResponse(
+            AuthResponse authResponse = new AuthResponse(
                     accessToken,
                     "Bearer",
                     jwtProperties.accessTokenTtl().toSeconds()
             );
 
-            loginProtectionService.registerSuccess(request.email(), clientIp);
+            loginProtectionService.registerSuccess(loginRequest.email(), clientIp);
 
-            return response;
+            return authResponse;
         } catch (AuthenticationException exception) {
-            loginProtectionService.registerFailure(request.email(), clientIp);
+            // TODO: Excluir InternalAuthenticationServiceException del recuento y devolver 5xx desde
+            //  GlobalExceptionHandler.
+            loginProtectionService.registerFailure(loginRequest.email(), clientIp);
             throw exception;
         }
     }

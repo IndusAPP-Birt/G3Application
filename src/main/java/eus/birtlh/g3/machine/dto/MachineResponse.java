@@ -23,16 +23,25 @@ import java.time.LocalDate;
  */
 public record MachineResponse(
         long id,
-        @Schema(description = "Código patrimonial único de la máquina.", example = "MAQ-0001")
+
+        @Schema(
+                description = "Código patrimonial único de la máquina.",
+                example = "MAQ-0001"
+        )
         String assetCode,
+
         String name,
         String manufacturer,
         String model,
         String serialNumber,
         String location,
         LocalDate commissionedAt,
-        @Schema(description = "Estado operativo de la máquina, con su código y descripción.")
+
+        @Schema(
+                description = "Estado operativo de la máquina, con su código y descripción."
+        )
         CatalogOptionResponse status,
+
         Instant createdAt,
         Instant updatedAt
 ) {

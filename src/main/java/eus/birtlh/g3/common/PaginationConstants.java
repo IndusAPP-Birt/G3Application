@@ -1,10 +1,13 @@
 package eus.birtlh.g3.common;
 
+import org.jetbrains.annotations.Contract;
+
 /**
  * Límites y valores predeterminados de la paginación de la API. La primera página es la 0.
  */
 public final class PaginationConstants {
 
+    // TODO: Usar int para MIN_PAGE y MIN_PAGE_SIZE, igual que en los controladores y MAX_PAGE_SIZE.
     /**
      * Número mínimo de página admitido.
      */
@@ -33,6 +36,7 @@ public final class PaginationConstants {
     /**
      * Impide la instanciación de esta clase de constantes.
      */
+    @Contract(pure = true)
     private PaginationConstants() {
     }
 }

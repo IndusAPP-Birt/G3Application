@@ -6,7 +6,7 @@ package eus.birtlh.g3.incident.exception;
 public class InvalidIncidentStatusTransitionException extends RuntimeException {
 
     /**
-     * Crea la excepción con el detalle de la transición de estado no permitida.
+     * Crea la excepción con el detalle de la operación no permitida en el estado actual.
      *
      * @param message mensaje descriptivo del error
      */

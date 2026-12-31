@@ -76,7 +76,8 @@ public record CreateMachineRequest(
         String model,
 
         @Schema(
-                description = "Número de serie de la máquina. Si se indica, debe ser único.",
+                description = "Número de serie de la máquina. "
+                        + "Si se indica, debe ser único.",
                 example = "SN-MAQ-0101"
         )
         @Size(
@@ -106,6 +107,7 @@ public record CreateMachineRequest(
         @PastOrPresent(message = "La fecha de puesta en servicio no puede ser futura.")
         LocalDate commissionedAt
 ) {
+
     public CreateMachineRequest {
         if (assetCode != null) {
             assetCode = assetCode.strip().toUpperCase(Locale.ROOT);

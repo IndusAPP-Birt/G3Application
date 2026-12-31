@@ -10,7 +10,7 @@ public class MachineNotActiveException extends RuntimeException {
     /**
      * Crea la excepción con el detalle del estado requerido para la operación.
      *
-     * @param message mensaje que explica el requisito de estado de la máquina
+     * @param message detalle del error
      */
     public MachineNotActiveException(String message) {
         super(message);

@@ -9,7 +9,7 @@ import java.time.Instant;
  * @param email        correo electrónico normalizado con el que se intentó iniciar sesión
  * @param ipAddress    dirección IP desde la que se realizaron los intentos
  * @param blockedAt    instante en que se activó el bloqueo
- * @param blockedUntil instante en que finaliza el bloqueo
+ * @param blockedUntil instante previsto de finalización del bloqueo
  */
 public record LoginTemporarilyBlockedEvent(
         String email,

@@ -21,12 +21,13 @@ public class TelegramNotificationService {
      * Configura el bot y el chat de destino de los avisos.
      *
      * @param botToken token del bot configurado en {@code telegram.bot-token}
-     * @param chatId ID del chat configurado en {@code telegram.chat-id}
+     * @param chatId   ID del chat configurado en {@code telegram.chat-id}
      */
     public TelegramNotificationService(
             @Value("${telegram.bot-token}") String botToken,
             @Value("${telegram.chat-id}") String chatId
     ) {
+        // TODO: Configurar tiempos de espera de conexión y respuesta para limitar el bloqueo de los envíos.
         this.restClient = RestClient.create("https://api.telegram.org");
         this.botToken = botToken;
         this.chatId = chatId;

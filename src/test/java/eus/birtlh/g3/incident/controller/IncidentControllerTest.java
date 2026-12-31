@@ -532,16 +532,16 @@ class IncidentControllerTest {
         String estadoIncompatible = "Solo se puede cerrar una incidencia resuelta.";
 
         return Stream.of(
-                cuerpoInvalido("Asignación sin técnico", put(BASE + "/1/assignment"), ROLE_INSPECTOR, "{}"),
+                cuerpoInvalido("Asignación sin técnico", put(BASE + "/1/assignment"), ROLE_INSPECTOR, "{}", "maintenanceTechnicianId"),
                 cuerpoInvalido("Traspaso con ID cero", put(BASE + "/1/responsible-inspector"), ROLE_ADMINISTRATOR,
                         """
                         {"inspectorId":0}
-                        """),
-                cuerpoInvalido("Actuación sin trabajo", post(BASE + "/1/actions"), ROLE_MAINTENANCE_TECHNICIAN, "{}"),
+                        """, "inspectorId"),
+                cuerpoInvalido("Actuación sin trabajo", post(BASE + "/1/actions"), ROLE_MAINTENANCE_TECHNICIAN, "{}", "workPerformed"),
                 cuerpoInvalido("Rechazo con motivo en blanco", put(BASE + "/1/reject-resolution"), ROLE_INSPECTOR,
                         """
                         {"reason":"   "}
-                        """),
+                        """, "reason"),
                 errorDeServicio("Falta una actuación de trabajo", put(BASE + "/1/resolve"), ROLE_MAINTENANCE_TECHNICIAN,
                         400, actuacionRequerida, s -> when(s.resolveIncident(1L, CORREO))
                                 .thenThrow(new IncidentActionRequiredException(actuacionRequerida))),
@@ -570,8 +570,8 @@ class IncidentControllerTest {
         );
     }
 
-    private static Arguments cuerpoInvalido(String caso, MockHttpServletRequestBuilder peticion, Role rol, String cuerpo) {
-        return arguments(caso, json(peticion, cuerpo), rol, (Consumer<IncidentService>) s -> {}, 400, PARAMETROS_INVALIDOS, "request");
+    private static Arguments cuerpoInvalido(String caso, MockHttpServletRequestBuilder peticion, Role rol, String cuerpo, String campo) {
+        return arguments(caso, json(peticion, cuerpo), rol, (Consumer<IncidentService>) s -> {}, 400, PARAMETROS_INVALIDOS, campo);
     }
 
     private static Arguments errorDeServicio(
