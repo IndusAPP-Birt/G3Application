@@ -382,7 +382,7 @@ curl -i --max-time 20 http://127.0.0.1:PUERTO/actuator/health
 
 ## Paso 22. Poblar el escenario de demostración
 
-**Estado:** scripts verificados en H2 y PostgreSQL locales. La carga en Neon queda pendiente.
+**Estado:** completado. Tras el `COMMIT`, una consulta en Neon confirmó 13 usuarios (Ane y 12 cuentas nuevas), 125 máquinas, 6 planes, 238 asignaciones, 2.200 preventivos, 526 incidencias y 1.105 actuaciones. Los siete recuentos coinciden con la prueba local. Las actuaciones corresponden a 1.061 trabajos y 44 rechazos.
 
 Desarrollo carga [data.sql](../src/main/resources/data.sql) al arrancar. Para la base de la defensa se utiliza el [seed manual de PostgreSQL](../scripts/sql/seed_demo_postgresql.sql), separado del arranque del backend y de las migraciones de Flyway. El perfil `prod` conserva `spring.sql.init.mode=never`.
 
@@ -422,14 +422,22 @@ La prueba local del 31 de diciembre de 2026 produjo las mismas cantidades en amb
 
 ## Paso 23. Confirmar el destino del despliegue
 
-**Estado:** pendiente.
+**Estado:** destino acordado. El equipo integrará `develop` en `main` y publicará manualmente en Render con el [Dockerfile de la raíz](../Dockerfile). El despliegue automático está desactivado. Antes de publicar, comprobar que el servicio está vinculado a `main` y al repositorio previsto. El [entorno de Postman](../postman/G3-Render.postman_environment.json) identifica el servicio como `g3application.onrender.com`.
 
-El [entorno de Postman para Render](../postman/G3-Render.postman_environment.json) apunta a `g3application.onrender.com`. Esta referencia identifica un posible servicio existente. Conviene verificar con el equipo si es el destino de producción antes de crear otro servicio o cambiar su configuración.
+## Paso 24. Revisar las variables de producción en Render
 
-En el panel del proveedor, o mediante la persona que administra el servicio, confirmar:
+**Estado:** pendiente. Revisar los nombres y los valores en la configuración privada del servicio antes del despliegue manual.
 
-- El servicio y el repositorio vinculados.
-- La rama que se despliega y si los envíos a esa rama activan un despliegue automático.
-- Si el servicio utiliza el [Dockerfile del repositorio](../Dockerfile).
+El arranque local desde el terminal con `.env` y el perfil `dev` está verificado con H2. En Render, configurar las variables de producción por separado en **Environment**, con `SPRING_PROFILES_ACTIVE=prod` explícito, ya que el perfil predeterminado del proyecto es `dev`. Si se modifica alguna variable, elegir **Save only** para guardarla hasta el siguiente despliegue manual. [Documentación de Render](https://render.com/docs/configure-environment-variables)
 
-**Criterio de cierre:** dejar identificados el destino, la rama, el modo de compilación y el comportamiento del despliegue automático. Este paso es de consulta.
+| Variable | Valor o criterio |
+|---|---|
+| `SPRING_PROFILES_ACTIVE` | `prod` |
+| `DB_URL`, `DB_USERNAME`, `DB_PASSWORD` | Conexión JDBC a Neon ya comprobada, con sus parámetros TLS y las credenciales separadas. |
+| `JWT_SIGNING_KEY` | Clave de producción estable en Base64, de al menos 32 bytes decodificados. Mantener la existente si es válida. |
+| `MAIL_USERNAME`, `MAIL_PASSWORD` | Credenciales SMTP verificadas. Ajustar `MAIL_HOST` y `MAIL_PORT` si el proveedor difiere del configurado. |
+| `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID` | Valores del bot y del chat previstos para el despliegue. |
+| `CORS_ALLOWED_ORIGINS` | Origen de la interfaz web que consumirá la API desde el navegador. |
+| `PREVENTIVE_GENERATION_CRON` | Para un primer arranque controlado se propone `-`. La activación del calendario se decidirá tras verificar el despliegue. |
+
+**Criterio de cierre:** confirmar los valores en Render sin publicar secretos en Git ni en el chat. Este paso se limita a preparar el entorno; el despliegue manual se iniciará después.
