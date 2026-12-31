@@ -279,3 +279,34 @@ La configuración predeterminada usa `smtp.gmail.com` y el puerto `587`. Si el p
 Con el mismo proceso del paso 14 en ejecución, abrir `http://127.0.0.1:51071/swagger-ui/index.html` en el navegador. Si se ha reiniciado la aplicación, usar el puerto del nuevo arranque.
 
 **Criterio de cierre:** Swagger UI carga el documento OpenAPI y muestra el título **G3 — API de IndusAPP** y los grupos de operaciones sin solicitar inicio de sesión. Basta con visualizar la página. Si aparece un error de carga, abrir `http://127.0.0.1:51071/v3/api-docs` en el mismo puerto para comprobar la respuesta del documento.
+
+## Paso 16. Comprobar el inicio de sesión con una cuenta de IndusApp
+
+**Estado:** completado. El inicio de sesión desde Swagger UI con el perfil `prod` y Neon devolvió la respuesta de éxito del controlador (HTTP `200`), con un token de tipo `Bearer` y una vigencia de 900 segundos (15 minutos).
+
+Con la aplicación local del paso 15 en ejecución, abrir `POST /api/auth/login` en Swagger UI y pulsar **Try it out**. En los campos `email` y `password`, introducir las credenciales de una cuenta habilitada de IndusApp que exista en Neon. Pulsar **Execute**. Las credenciales de PostgreSQL pertenecen a la conexión del backend y son independientes de las cuentas de la aplicación.
+
+**Criterio de cierre:** recibir HTTP `200` y comprobar que la respuesta contiene un `accessToken` con valor, `tokenType` igual a `Bearer` y un `expiresIn` positivo en segundos. Registrar solo el estado HTTP, el tipo y la vigencia; mantener la contraseña y el token fuera de la guía.
+
+## Paso 17. Verificar la consulta protegida del perfil propio
+
+**Estado:** completado el 31 de diciembre de 2026 según la comprobación local. La consulta autenticada devolvió el perfil de la cuenta utilizada y el mensaje «Perfil obtenido correctamente».
+
+1. Abrir Swagger UI en el puerto del arranque actual. Si hay una autorización guardada, retirarla con **Authorize → Logout**. Ejecutar `GET /api/users/me` sin token y comprobar que devuelve HTTP `401`.
+2. Iniciar sesión con `POST /api/auth/login` en la instancia actual. En **Authorize**, pegar únicamente el valor de `accessToken`, sin comillas ni prefijo `Bearer`, y confirmar la autorización.
+3. Repetir `GET /api/users/me`. Comprobar que devuelve HTTP `200` y que el perfil corresponde a la cuenta utilizada. Al terminar, retirar el token de Swagger UI con **Authorize → Logout**.
+
+**Criterio de cierre:** verificar localmente ambos códigos HTTP y la identidad del perfil. Basta con registrar el resultado, sin copiar el JWT ni los datos personales.
+
+## Paso 18. Comprobar los permisos del administrador en el dashboard
+
+**Estado:** completado el 31 de diciembre de 2026. Con la misma sesión de administrador, `GET /api/dashboard/admin` devolvió HTTP `200` con el resumen y `GET /api/dashboard/me` devolvió HTTP `403` con el mensaje «No tienes permisos para acceder a este recurso».
+
+En Swagger UI, autorizar la sesión con un JWT vigente de la cuenta administradora y utilizar el mismo token para las dos consultas de lectura:
+
+| Petición | Resultado esperado |
+|---|---|
+| `GET /api/dashboard/admin` | HTTP `200` con el resumen de administración. |
+| `GET /api/dashboard/me` | HTTP `403`. El resumen de trabajo personal está reservado a inspectores y técnicos de mantenimiento. |
+
+**Criterio de cierre:** verificar ambos códigos HTTP con la misma sesión, conforme a las reglas de [SecurityConfig](../src/main/java/eus/birtlh/g3/config/SecurityConfig.java). Si aparece `401`, renovar el token antes de repetir la comprobación.
