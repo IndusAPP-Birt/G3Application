@@ -310,3 +310,23 @@ En Swagger UI, autorizar la sesión con un JWT vigente de la cuenta administrado
 | `GET /api/dashboard/me` | HTTP `403`. El resumen de trabajo personal está reservado a inspectores y técnicos de mantenimiento. |
 
 **Criterio de cierre:** verificar ambos códigos HTTP con la misma sesión, conforme a las reglas de [SecurityConfig](../src/main/java/eus/birtlh/g3/config/SecurityConfig.java). Si aparece `401`, renovar el token antes de repetir la comprobación.
+
+## Paso 19. Ejecutar la suite completa con Java 21
+
+**Estado:** completado. Los 87 informes de Surefire registran 1.483 pruebas con Java 21.0.13.1, con cero fallos, cero errores y cero casos omitidos. La excepción deliberada de `GlobalExceptionHandlerTest` comprueba que la API responde con HTTP 500 y mantiene el detalle interno fuera de la respuesta.
+
+El proyecto y el Dockerfile usan Java 21. El arranque local con Neon se verificó con Java 26. Para comprobar también la versión de despliegue, detener el backend local con **Ctrl+C** antes de limpiar `target`. Desde la raíz del proyecto, en macOS con Homebrew:
+
+1. Si falta el JDK 21, instalarlo con `brew install openjdk@21`.
+2. Ejecutar el siguiente bloque. El cambio de JDK y el perfil de pruebas quedan limitados a la subshell:
+
+```zsh
+(
+  export JAVA_HOME="$(brew --prefix openjdk@21)/libexec/openjdk.jdk/Contents/Home"
+  export PATH="$JAVA_HOME/bin:$PATH"
+  export SPRING_PROFILES_ACTIVE=test
+  ./mvnw -version && ./mvnw clean test
+)
+```
+
+**Criterio de cierre:** Maven indica Java 21 y la suite termina con `BUILD SUCCESS`. Registrar el recuento final de pruebas, fallos, errores y casos omitidos. El perfil `test` utiliza H2 en memoria.
