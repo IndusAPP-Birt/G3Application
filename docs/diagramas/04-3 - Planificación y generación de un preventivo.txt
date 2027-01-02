@@ -7,8 +7,14 @@ config:
     rankSpacing: 42
 ---
 flowchart TB
-    PLAN["Plan preventivo<br/>Define la revisión"] --> ASSIGN["Asignación del plan a la máquina<br/>con su calendario"]
-    MACHINE["Máquina<br/>Identifica el activo"] --> ASSIGN
-    ASSIGN --> GEN["Generación<br/>Comprueba si corresponde generar"]
-    GEN --> PREV["Preventivo generado"]
-    GEN -.->|Actualiza el próximo vencimiento| ASSIGN
+    PLAN["Plan preventivo<br/>Describe la revisión"] --> ASSIGN["Asignación<br/>Plan, máquina y calendario"]
+    MACHINE["Máquina<br/>Activo que se revisa"] --> ASSIGN
+    ASSIGN --> GEN["Generación<br/>Comprueba si ya se puede generar"]
+    GEN --> PREV["Preventivo<br/>Ejecución concreta"]
+    GEN -.->|Suma el intervalo al vencimiento| ASSIGN
+
+    classDef recursos fill:#E7F4EE,stroke:#638D77,color:#263849
+    classDef preventivos fill:#FBF3DB,stroke:#A18A4C,color:#263849
+
+    class PLAN,MACHINE recursos
+    class ASSIGN,GEN,PREV preventivos

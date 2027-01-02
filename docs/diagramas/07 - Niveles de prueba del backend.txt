@@ -12,3 +12,9 @@ flowchart LR
     ROOT --- REPO["Repositorio<br/>Consultas y persistencia"]
     ROOT --- CTRL["Controlador<br/>Contrato HTTP, validación y permisos"]
     ROOT --- INTEG["Integración<br/>Recorridos entre componentes"]
+
+    classDef backend fill:#EAF2FA,stroke:#6487A7,color:#263849
+    classDef soporte fill:#F2F4F7,stroke:#788597,color:#263849
+
+    class ROOT backend
+    class UNIT,REPO,CTRL,INTEG soporte

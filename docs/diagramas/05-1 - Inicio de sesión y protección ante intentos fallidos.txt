@@ -1,16 +1,22 @@
----
-title: Inicio de sesión y protección ante intentos fallidos
-config:
-  flowchart:
-    curve: linear
-    nodeSpacing: 30
-    rankSpacing: 42
----
-flowchart TB
-    A["Inicio de sesión<br/>Correo y contraseña"] --> B{"¿Hay un bloqueo vigente<br/>para este correo e IP?"}
-    B -->|Sí| H["Bloqueo temporal · HTTP 429"]
-    B -->|No| C["Comprobar credenciales"]
-    C --> D{"¿Autenticación correcta?"}
-    D -->|Sí| E["Emitir JWT con el rol<br/>y limpiar el recuento"]
-    D -->|No| F["Registrar el intento fallido"]
-    F --> G["Responder con un error<br/>de autenticación"]
+    ---
+    title: Inicio de sesión y protección ante intentos fallidos
+    config:
+      flowchart:
+        curve: linear
+        nodeSpacing: 30
+        rankSpacing: 42
+    ---
+    flowchart TB
+        A["Inicio de sesión<br/>Correo y contraseña"] --> B{"¿Hay un bloqueo vigente<br/>para este correo e IP?"}
+        B -->|Sí| H["Bloqueo temporal · HTTP 429"]
+        B -->|No| C["Comprobar credenciales"]
+        C --> D{"¿Autenticación correcta?"}
+        D -->|Sí| E["Emitir JWT con el rol<br/>y limpiar el recuento"]
+        D -->|No| F["Registrar el intento fallido"]
+        F --> G["Responder con un error<br/>de autenticación"]
+
+        classDef acceso fill:#E7F4EE,stroke:#638D77,color:#263849
+        classDef error fill:#F9ECEA,stroke:#AC7973,color:#263849
+
+        class A,B,C,D,E,F acceso
+        class G,H error

@@ -22,3 +22,17 @@ flowchart LR
     INFO --- NOTIF["Notificaciones · Correo y Telegram"]
     SUPPORT --- COMMON["Componentes comunes · Respuestas y errores"]
     SUPPORT --- CONFIG["Configuración · Seguridad y OpenAPI"]
+
+    classDef backend fill:#EAF2FA,stroke:#6487A7,color:#263849
+    classDef acceso fill:#E7F4EE,stroke:#638D77,color:#263849
+    classDef preventivos fill:#FBF3DB,stroke:#A18A4C,color:#263849
+    classDef incidencias fill:#FAEFE4,stroke:#AC8566,color:#263849
+    classDef informacion fill:#F0EDF8,stroke:#8B82AA,color:#263849
+    classDef soporte fill:#F2F4F7,stroke:#788597,color:#263849
+
+    class APP backend
+    class BASE,AUTH,USER,MACHINE acceso
+    class MANT,PREV preventivos
+    class INC incidencias
+    class INFO,DASH,NOTIF informacion
+    class SUPPORT,COMMON,CONFIG soporte

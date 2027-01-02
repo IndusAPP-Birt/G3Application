@@ -15,3 +15,11 @@ flowchart TB
     F -->|Sí| G["Incidencia cerrada"]
     F -->|No| H["Rechazo registrado<br/>en el historial · REJ"]
     H -->|Nueva actuación| D
+
+    classDef preventivos fill:#FBF3DB,stroke:#A18A4C,color:#263849
+    classDef incidencias fill:#FAEFE4,stroke:#AC8566,color:#263849
+    classDef error fill:#F9ECEA,stroke:#AC7973,color:#263849
+
+    class A preventivos
+    class B,C,D,E,F,G incidencias
+    class H error
