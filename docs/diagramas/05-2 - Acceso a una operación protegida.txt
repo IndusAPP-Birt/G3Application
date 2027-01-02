@@ -12,3 +12,11 @@ flowchart TB
     B -->|Sí| C{"¿El rol permite<br/>acceder a la ruta?"}
     C -->|No| E["Acceso denegado · HTTP 403"]
     C -->|Sí| D["El controlador delega en el servicio<br/>para procesar la operación"]
+
+    classDef acceso fill:#E7F4EE,stroke:#638D77,color:#263849
+    classDef backend fill:#EAF2FA,stroke:#6487A7,color:#263849
+    classDef error fill:#F9ECEA,stroke:#AC7973,color:#263849
+
+    class A,B,C acceso
+    class D backend
+    class U,E error

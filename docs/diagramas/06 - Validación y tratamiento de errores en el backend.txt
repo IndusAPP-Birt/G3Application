@@ -17,3 +17,11 @@ flowchart TB
     H --> J["Gestor global de excepciones"]
     I --> J
     J --> K["Respuesta de error<br/>Estado HTTP y cuerpo JSON"]
+
+    classDef backend fill:#EAF2FA,stroke:#6487A7,color:#263849
+    classDef soporte fill:#F2F4F7,stroke:#788597,color:#263849
+    classDef error fill:#F9ECEA,stroke:#AC7973,color:#263849
+
+    class B,C,D,E,F,G backend
+    class J soporte
+    class H,I,K error

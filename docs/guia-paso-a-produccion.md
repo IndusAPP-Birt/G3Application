@@ -39,7 +39,7 @@ spring.jpa.hibernate.ddl-auto=validate
 spring.sql.init.mode=never
 ```
 
-Al desplegar, configurar en el entorno del backend `SPRING_PROFILES_ACTIVE=prod` y proporcionar `DB_URL` (URL JDBC que empieza por `jdbc:postgresql://`), `DB_USERNAME` y `DB_PASSWORD`. Los valores reales se configurarán cuando esté disponible Neon. Las propiedades de H2 permanecen en la configuración común para el arranque local y el perfil de pruebas.
+Al desplegar, configurar en el entorno del backend `SPRING_PROFILES_ACTIVE=prod` y proporcionar `DB_URL` (URL JDBC que empieza por `jdbc:postgresql://`), `DB_USERNAME` y `DB_PASSWORD`. Los valores reales se configurarán cuando esté disponible Neon. La configuración de H2 está en los perfiles [dev](../src/main/resources/application-dev.properties) y [test](../src/test/resources/application-test.properties).
 
 Con `validate`, Hibernate necesita que las tablas ya existan. Con `never`, Spring omite la ejecución automática de `data.sql`.
 
@@ -148,7 +148,7 @@ Comparar las columnas, su nulabilidad, los índices y las relaciones con la [ent
 
 ## Paso 7. Comprobar la estructura de `preventives` en Neon
 
-**Estado:** completado. Las 15 columnas coinciden en tipo, longitud y nulabilidad con la entidad. La restricción de estado admite los cuatro valores de `PreventiveStatus`. Se verificaron la clave primaria, los tres índices declarados y las tres claves foráneas. El índice único sobre `(preventive_plan_assignment_id, due_date)` impide generar dos preventivos para la misma asignación y fecha de vencimiento.
+**Estado:** completado. Las 14 columnas coinciden en tipo, longitud y nulabilidad con la entidad. La restricción de estado admite los cuatro valores de `PreventiveStatus`. Se verificaron la clave primaria, los tres índices declarados y las tres claves foráneas. El índice único sobre `(preventive_plan_assignment_id, due_date)` impide generar dos preventivos para la misma asignación y fecha de vencimiento.
 
 En la misma sesión de `psql`, consultar la definición del preventivo al que se vincula cada incidencia:
 
@@ -422,11 +422,11 @@ La prueba local del 31 de diciembre de 2026 produjo las mismas cantidades en amb
 
 ## Paso 23. Confirmar el destino del despliegue
 
-**Estado:** destino acordado. El equipo integrará `develop` en `main` y publicará manualmente en Render con el [Dockerfile de la raíz](../Dockerfile). El despliegue automático está desactivado. Antes de publicar, comprobar que el servicio está vinculado a `main` y al repositorio previsto. El [entorno de Postman](../postman/G3-Render.postman_environment.json) identifica el servicio como `g3application.onrender.com`.
+**Estado:** completado. El destino es el servicio de IndusApp en Render. El despliegue es manual y utiliza el [Dockerfile de la raíz](../Dockerfile). La versión de producción se integra en `main` antes de seleccionar en Render el commit que se va a publicar. El [entorno de Postman](../postman/G3-Render.postman_environment.json) identifica el servicio como `g3application.onrender.com`.
 
 ## Paso 24. Revisar las variables de producción en Render
 
-**Estado:** pendiente. Revisar los nombres y los valores en la configuración privada del servicio antes del despliegue manual.
+**Estado:** variables preparadas en Render para el primer despliegue. La conexión a Neon quedó confirmada en el registro de arranque del paso 26.
 
 El arranque local desde el terminal con `.env` y el perfil `dev` está verificado con H2. En Render, configurar las variables de producción por separado en **Environment**, con `SPRING_PROFILES_ACTIVE=prod` explícito, ya que el perfil predeterminado del proyecto es `dev`. Si se modifica alguna variable, elegir **Save only** para guardarla hasta el siguiente despliegue manual. [Documentación de Render](https://render.com/docs/configure-environment-variables)
 
@@ -444,6 +444,20 @@ El arranque local desde el terminal con `.env` y el perfil `dev` está verificad
 
 ## Paso 25. Preparar la versión 1.0.0
 
-**Estado:** primera versión preparada para producción y verificada en local con Java 21.0.13.1. Surefire registró 1.483 pruebas, sin fallos, errores ni omisiones. El manifiesto de `target/g3-1.0.0.jar` confirma la versión `1.0.0` y el lanzador de Spring Boot. Quedan pendientes la integración en `main`, el tag y el despliegue.
+**Estado:** primera versión preparada para producción y verificada en local con Java 21.0.13.1. Surefire registró 1.483 pruebas, sin fallos, errores ni omisiones. El manifiesto de `target/g3-1.0.0.jar` confirma la versión `1.0.0` y el lanzador de Spring Boot. Se integró en `main` y el tag anotado `v1.0.0` identifica el commit `c6476db`.
 
 Desde la raíz del proyecto, con Java 21, ejecutar `./mvnw clean verify`. La compilación debe terminar con `BUILD SUCCESS` y generar `target/g3-1.0.0.jar`. Tras integrar la versión en `main`, crear el tag anotado `v1.0.0` sobre el commit de publicación. La versión que muestra OpenAPI se obtiene de los metadatos de compilación de Maven.
+
+## Paso 26. Desplegar y comprobar la versión 1.0.0 en Render
+
+**Estado:** desplegada y comprobada desde el frontend. El registro de Hibernate confirmó el endpoint JDBC de Neon, el driver PostgreSQL y el esquema `neondb/public` en PostgreSQL 18.7.
+
+En Render, utilizar **Manual Deploy → Deploy a specific commit** y seleccionar el commit del tag de la versión. Tras el arranque, comprobar el perfil `prod`, la conexión a Neon y el acceso desde la interfaz web. La generación programada se deja desactivada durante la comprobación inicial con `PREVENTIVE_GENERATION_CRON=-`. [Despliegue manual en Render](https://render.com/docs/deploys#deploying-a-specific-commit)
+
+La comprobación independiente de `GET /actuator/health` en la URL pública queda por registrar en la guía. El resultado esperado es HTTP `200` con estado `UP`.
+
+## Paso 27. Publicar la Release de GitHub
+
+**Estado:** el tag `v1.0.0` existe. Queda por confirmar que se ha publicado la Release asociada.
+
+En el repositorio de GitHub, abrir **Releases → Draft a new release**, seleccionar el tag existente `v1.0.0` y usar el título **IndusApp 1.0.0 — Primera versión de producción**. Publicarla como versión estable, con **This is a pre-release** desmarcado. [Publicación de releases en GitHub](https://docs.github.com/en/repositories/releasing-projects-on-github/managing-releases-in-a-repository#creating-a-release)

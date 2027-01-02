@@ -12,3 +12,13 @@ flowchart LR
     ROOT --- PLAN["Planificación<br/>Generación preventiva ante reprogramaciones"]
     ROOT --- TEST["Pruebas<br/>Ampliación de los casos cubiertos"]
     ROOT --- OPS["Operación<br/>Seguimiento y diagnóstico de fallos"]
+
+    classDef backend fill:#EAF2FA,stroke:#6487A7,color:#263849
+    classDef acceso fill:#E7F4EE,stroke:#638D77,color:#263849
+    classDef preventivos fill:#FBF3DB,stroke:#A18A4C,color:#263849
+    classDef soporte fill:#F2F4F7,stroke:#788597,color:#263849
+
+    class ROOT backend
+    class SEC acceso
+    class PLAN preventivos
+    class TEST,OPS soporte

@@ -1,22 +1,29 @@
 ---
-title: Recorrido de una petición en el backend
 config:
   flowchart:
     curve: linear
     nodeSpacing: 30
-    rankSpacing: 42
+    rankSpacing: 72
+  layout: fixed
+title: Recorrido de una petición en el backend
 ---
 flowchart TB
-    UI["Interfaz web"]
-    subgraph BACK["Backend · Spring Boot"]
-        SEC["Seguridad<br/>Autenticación y permisos"]
-        CTRL["Controlador REST<br/>Recibe y valida la petición"]
-        SVC["Servicio<br/>Aplica las reglas de negocio"]
-        REPO["Repositorio<br/>Lee o guarda entidades"]
-        SEC <--> CTRL
-        CTRL <--> SVC
-        SVC <--> REPO
-    end
-    UI -->|Petición HTTP| SEC
-    SEC -->|Respuesta JSON| UI
-    REPO <--> DB[("Base de datos")]
+ subgraph BACK["Backend&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;&nbsp;Spring Boot"]
+        SEC["Seguridad<br>Autenticación y permisos"]
+        CTRL["Controlador REST<br>Recibe y valida la petición"]
+        SVC["Servicio<br>Aplica las reglas de negocio"]
+        REPO["Repositorio<br>Lee o guarda entidades"]
+  end
+    SEC <-- Petición y respuesta --> CTRL
+    CTRL <-- Operación y resultado --> SVC
+    SVC <-- Consulta y datos --> REPO
+    UI["Interfaz web"] <-- Petición HTTP / Respuesta JSON --> SEC
+    REPO <-- Acceso a datos --> DB[("Base de datos")]
+
+    style BACK fill:#EAF2FA,stroke:#6487A7,color:#263849
+
+    classDef acceso fill:#E7F4EE,stroke:#638D77,color:#263849
+    classDef soporte fill:#F2F4F7,stroke:#788597,color:#263849
+
+    class SEC acceso
+    class DB soporte
